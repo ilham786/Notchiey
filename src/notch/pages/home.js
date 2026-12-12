@@ -118,6 +118,11 @@ export function createHomeModule({ router, mascot, playChime }) {
 
   const dockWrap = document.getElementById("homeDockWrap");
   const dockEl = document.getElementById("homeSectionDock");
+  const powerGrp = document.getElementById("homePowerGrp");
+  const hideBtn = document.getElementById("homeHideBtn");
+  const hideTxt = document.getElementById("homeHideTxt");
+  const powerBtn = document.getElementById("homePowerBtn");
+  const powerTxt = document.getElementById("homePowerTxt");
 
   let showSeconds = true;
   let showWeather = true;
@@ -395,6 +400,7 @@ export function createHomeModule({ router, mascot, playChime }) {
 
   function renderDock() {
     if (dockWrap) dockWrap.style.display = showNav ? "flex" : "none";
+    if (powerGrp) powerGrp.classList.toggle("solo", !showNav);
     if (!showNav || !dockEl) return;
     const enabled = router.getEnabledPages().filter((id) => id !== "home");
     dockEl.innerHTML = "";
@@ -451,6 +457,10 @@ export function createHomeModule({ router, mascot, playChime }) {
     if (pinBtn) pinBtn.title = t("home.pin_tip");
     if (settingsBtn) settingsBtn.title = t("home.settings_tip");
     if (lineNextBtn) lineNextBtn.title = t("home.next_line_tip");
+    if (hideTxt) hideTxt.textContent = t("home.hide");
+    if (hideBtn) hideBtn.title = t("home.hide_tip");
+    if (powerTxt) powerTxt.textContent = t("home.off");
+    if (powerBtn) powerBtn.title = t("home.off_tip");
     updateClockDetails();
     renderWeatherUI();
     renderDock();
@@ -483,7 +493,7 @@ export function createHomeModule({ router, mascot, playChime }) {
   layer?.addEventListener(
     "pointermove",
     (e) => {
-      const target = e.target.closest?.(".home-stat-pill, .home-nav-btn, .home-pet-card");
+      const target = e.target.closest?.(".home-stat-pill, .home-nav-btn, .home-pet-card, .home-ctrl-pill");
       if (!target) return;
       const r = target.getBoundingClientRect();
       target.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
@@ -566,6 +576,25 @@ export function createHomeModule({ router, mascot, playChime }) {
     if (!btn) return;
     e.stopPropagation();
     router.goToPage(btn.dataset.target);
+  });
+
+  hideBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    mascot.bumpActivity();
+    playChime?.("water_tap");
+    if (router.state.isPinned) router.setPinned(false);
+    invoke("set_notch_hidden", { hidden: true }).catch(() => {});
+  });
+
+  powerBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    powerBtn.disabled = true;
+    mascot.bumpActivity();
+    playChime?.("water_tap");
+    if (powerTxt) powerTxt.textContent = t("home.turning_off");
+    setTimeout(() => {
+      invoke("quit_notch_app").catch(() => {});
+    }, 150);
   });
 
   refreshLanguage();

@@ -329,17 +329,6 @@
 }
 @keyframes npeekCount { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-.notif-dot-badge.min {
-  right: 6px; top: 50%; transform: translateY(-50%) scale(0);
-  width: 5px; height: 5px;
-}
-.mn.has-unread .notif-dot-badge.min { transform: translateY(-50%) scale(1); }
-.dots i.has-unread {
-  background: var(--c1);
-  box-shadow: 0 0 8px var(--c1);
-  animation: notifDotPulse 2.2s ease-in-out infinite;
-}
-
 /* Header, Battery Ring, EQ & Dots */
 .ring {
   width: 15px; height: 15px; border-radius: 50%;
@@ -404,24 +393,4 @@
   0%, 100% { margin-left: 0; }
   35% { margin-left: 5px; }
   70% { margin-left: -4px; }
-}
-
-/* Resting Unread Notification Badge */
-.notif-dot-badge {
-  position: absolute; right: 9px; top: 6px;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--c1);
-  box-shadow: 0 0 8px var(--c1);
-  opacity: 0; transform: scale(0);
-  pointer-events: none;
-  transition: opacity .22s ease, transform .28s var(--spring-pop);
-}
-.notif-dot-badge.live { position: static; margin-left: 4px; flex-shrink: 0; }
-.mn.has-unread .notif-dot-badge {
-  opacity: 1; transform: scale(1);
-  animation: notifDotPulse 2.4s ease-in-out infinite;
-}
-@keyframes notifDotPulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c1) 65%, transparent); }
-  55% { box-shadow: 0 0 0 5px transparent; }
 }

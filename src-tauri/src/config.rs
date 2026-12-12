@@ -329,7 +329,7 @@ impl Default for AppConfig {
             notif_capture_peeks: true,
             notif_peek_toast: true,
             notif_sound: true,
-            notif_show_badge: true,
+            notif_show_badge: false,
             enable_system_stats: true,
             enable_shortcuts: true,
             section_order: default_section_order(),

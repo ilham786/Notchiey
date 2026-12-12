@@ -20,6 +20,15 @@ let appVersion = "2.1.2";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;
+let notchHiddenState = false;
+const toggleNotchVisBtn = document.getElementById("toggleNotchVisBtn");
+const toggleNotchVisTxt = document.getElementById("toggleNotchVisTxt");
+
+function syncNotchVisBtn() {
+  if (!toggleNotchVisBtn || !toggleNotchVisTxt) return;
+  toggleNotchVisTxt.textContent = notchHiddenState ? t("ctrl.show_notch") : t("ctrl.hide_notch");
+  toggleNotchVisBtn.classList.toggle("accent", notchHiddenState);
+}
 
 function updateStaticChrome() {
   document.getElementById("settingsSearch").placeholder = t("app.search");
@@ -29,6 +38,7 @@ function updateStaticChrome() {
   document.getElementById("heroSubtitle").textContent = t("app.subtitle");
   document.getElementById("forcedTitle").textContent = t("app.force_title");
   document.getElementById("forcedUpdateBtn").textContent = t("app.force_btn");
+  syncNotchVisBtn();
 }
 
 function updateHeroPreview() {
@@ -364,6 +374,21 @@ window.addEventListener("keydown", (e) => {
   }
 });
 syncSearchChrome();
+toggleNotchVisBtn?.addEventListener("click", () => {
+  const next = !notchHiddenState;
+  notchHiddenState = next;
+  syncNotchVisBtn();
+  invoke("set_notch_hidden", { hidden: next }).catch(() => {});
+});
+invoke("get_notch_hidden").then((h) => {
+  notchHiddenState = !!h;
+  syncNotchVisBtn();
+}).catch(() => {});
+listen("notch-hidden-changed", (ev) => {
+  notchHiddenState = !!ev.payload;
+  syncNotchVisBtn();
+});
+
 document.getElementById("clearShelfBtn").addEventListener("click", () => {
   updateConfig({ shelf: [] });
 });

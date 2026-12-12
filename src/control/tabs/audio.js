@@ -217,15 +217,6 @@ export function renderAudioTab(ctx) {
         ),
       ),
       createRow(
-        t("notif.badge"),
-        t("notif.badge_desc"),
-        createSwitch(
-          cfg.notif_show_badge !== false,
-          (val) => updateConfig({ notif_show_badge: val }),
-          cfg.enable_notifications === false,
-        ),
-      ),
-      createRow(
         t("notif.sound"),
         t("notif.sound_desc"),
         createSwitch(

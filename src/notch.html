@@ -32,7 +32,6 @@
       <!-- Minimal Line -->
       <div class="ly l-min">
         <span class="min-pill"></span>
-        <span class="notif-dot-badge min js-notif-dot" aria-hidden="true"></span>
       </div>
 
       <!-- Resting: Mascot -->
@@ -51,7 +50,6 @@
             <b class="js-hh">00</b><i class="pet-col">:</i><b class="js-mm">00</b><em class="pet-ampm js-ampm"></em>
           </span>
         </div>
-        <span class="notif-dot-badge js-notif-dot" aria-hidden="true"></span>
       </div>
 
       <!-- Resting: Clock & Equalizer -->
@@ -59,7 +57,6 @@
         <span class="a ring c" style="left:20px;top:15px"></span>
         <span class="a b c js-time" style="left:77px;top:15px;font-size:14.5px">00:00</span>
         <span class="a bars c js-bars" style="left:134px;top:15px"><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="notif-dot-badge js-notif-dot" aria-hidden="true"></span>
       </div>
 
       <!-- Dynamic Island Live Pill -->
@@ -71,7 +68,6 @@
         </svg>
         <span class="bars js-bars live-bars"><i></i><i></i><i></i><i></i><i></i></span>
         <span class="live-time" id="liveTime">25:00</span>
-        <span class="notif-dot-badge live js-notif-dot" aria-hidden="true"></span>
       </div>
 
       <!-- Compact Idle 1-Line Lyrics -->
@@ -86,7 +82,6 @@
           <div class="idle-lyr-right">
             <svg class="music-note-svg" style="flex-shrink:0;color:var(--c1)" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
             <span class="idle-lyr-text mq-box" id="idleLyrText" data-maxw="135" data-font="700 12px Segoe UI">...</span>
-            <span class="notif-dot-badge live js-notif-dot" aria-hidden="true"></span>
           </div>
         </div>
       </div>
@@ -204,8 +199,20 @@
 
           <div class="home-rule" id="homeRuleBot" aria-hidden="true"><i></i></div>
 
-          <div class="home-dock-wrap" id="homeDockWrap">
-            <div class="home-dock" id="homeSectionDock"></div>
+          <div class="home-bottom-row">
+            <div class="home-dock-wrap" id="homeDockWrap">
+              <div class="home-dock" id="homeSectionDock"></div>
+            </div>
+            <div class="home-power-grp" id="homePowerGrp">
+              <button type="button" class="home-ctrl-pill is-hide" id="homeHideBtn" title="Hide Notch (Tray or Alt+N to restore)">
+                <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+                <span id="homeHideTxt">Hide</span>
+              </button>
+              <button type="button" class="home-ctrl-pill is-off" id="homePowerBtn" title="Turn Off Notchiey">
+                <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
+                <span id="homePowerTxt">Off</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

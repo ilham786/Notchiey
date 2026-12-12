@@ -73,7 +73,6 @@ export function createNotificationsModule({ router, mascot, playChime }) {
     enabled: true,
     peekToast: true,
     sound: true,
-    showBadge: true,
   };
 
   const reduceMotion = window.matchMedia?.(
@@ -99,11 +98,10 @@ export function createNotificationsModule({ router, mascot, playChime }) {
       unreadPill.classList.toggle("zero", unreadCount === 0);
     }
     if (mn) {
-      const hasUnr = cfgFlags.enabled && cfgFlags.showBadge && unreadCount > 0;
-      mn.classList.toggle("has-unread", hasUnr);
-      const dot = document.querySelector('#pageDots i[data-name="notifications"]');
-      if (dot) dot.classList.toggle("has-unread", hasUnr);
+      mn.classList.remove("has-unread");
     }
+    const dot = document.querySelector('#pageDots i[data-name="notifications"]');
+    if (dot) dot.classList.remove("has-unread");
   }
 
   function triggerNotchPulse() {
@@ -246,7 +244,8 @@ export function createNotificationsModule({ router, mascot, playChime }) {
       } else if (
         cfgFlags.peekToast &&
         !router.isNotchExpanded() &&
-        mn?.dataset.s !== "peek"
+        mn?.dataset.s !== "peek" &&
+        mn?.dataset.s !== "notif-peek"
       ) {
         const ico = ICON_PATHS[latest.icon] || ICON_PATHS.bell;
         const col = ACCENT_COLORS[latest.accent] || ACCENT_COLORS.c1;
@@ -299,7 +298,6 @@ export function createNotificationsModule({ router, mascot, playChime }) {
     cfgFlags.enabled = cfg.enable_notifications !== false;
     cfgFlags.peekToast = cfg.notif_peek_toast !== false;
     cfgFlags.sound = cfg.notif_sound !== false;
-    cfgFlags.showBadge = cfg.notif_show_badge !== false;
     syncBadges();
   }
 
