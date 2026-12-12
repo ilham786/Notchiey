@@ -1,0 +1,92 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Rust / Cargo / Tauri build artifacts
+src-tauri/target/
+src-tauri/WixTools/
+src-tauri/gen/schemas/
+**/*.rs.bk
+
+# Keep Cargo.lock tracked for reproducible application builds
+# Cargo.lock
+
+# Distribution / Frontend build outputs
+dist/
+dist-ssr/
+*.local
+/release/
+
+# Tauri / Windows packaging outputs
+dist-msix/
+store-assets/
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.msi
+*.exe
+*.wixpdb
+*.wxs
+*.wixobj
+*.appinstaller
+AppPackages/
+BundleArtifacts/
+Packaging/
+
+# Signing certificates and private keys
+*.pfx
+*.p12
+*.key
+*.cer
+devcert.pfx
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE & Editor directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+
+# Rust / native debugging files
+core
+core.*
+
+# Test and coverage outputs
+coverage/
+.nyc_output/
+
+# TypeScript / bundler caches
+.turbo/
+.next/
+.cache/
+.parcel-cache/
+*.tsbuildinfo
+
+# Development-only local configuration
+.env.development.local
+.env.test.local
+.env.production.local
