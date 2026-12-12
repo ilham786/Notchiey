@@ -130,12 +130,12 @@
 .mochi-blush.r { right: 3px; }
 .mochi-mouth { position: absolute; left: 50%; top: 12px; width: 5px; height: 3px; margin-left: -2.5px; border-bottom: 1.5px solid #2a1c33; border-radius: 0 0 5px 5px; }
 
-.kitsune-wrap { position: relative; display: flex; gap: 18px; align-items: center; animation: nekoLookAround 6s ease-in-out infinite; }
+.kitsune-wrap { position: relative; width: 44px; height: 24px; display: flex; gap: 18px; align-items: center; justify-content: center; animation: nekoLookAround 6s ease-in-out infinite; }
 .kit-eye { width: 9px; height: 12px; background: #fff; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); filter: drop-shadow(0 0 6px var(--c1)); animation: nekoBlinkLive 4s infinite; }
 
 @keyframes nekoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.8px); } }
 @keyframes nekoLookAround { 0%, 18%, 100% { transform: translate(0, 0); } 24%, 38% { transform: translate(-4.5px, -.5px); } 44%, 56% { transform: translate(0, 0); } 62%, 78% { transform: translate(4.5px, -.5px); } }
-@keyframes nekoBlinkLive { 0%, 44%, 48%, 90%, 94%, 98%, 100% { transform: scaleY(1); } 46%, 92%, 96% { transform: scaleY(.08); } }
+@keyframes nekoBlinkLive { 0%, 44%, 48%, 90%, 94%, 98%, 100% { transform: scaleY(1); } 46%, 92%, 96% { transform: scaleY(.15); } }
 @keyframes earTwitchL { 0%, 82%, 90%, 100% { transform: rotate(-20deg); } 85% { transform: rotate(-36deg) scale(1.08); } }
 @keyframes earTwitchR { 0%, 36%, 44%, 100% { transform: rotate(20deg); } 39% { transform: rotate(36deg) scale(1.08); } }
 @keyframes mochiHop { 0%, 100% { transform: translateY(0) scale(1.04, .94); } 45% { transform: translateY(-2.5px) scale(.96, 1.05); } }

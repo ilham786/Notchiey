@@ -1719,7 +1719,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   --mx: 50%;
   --my: 50%;
   position: relative;
-  width: 46px;
+  width: 50px;
   height: 36px;
   border: 0;
   border-radius: 12px;
@@ -1727,15 +1727,15 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
+  display: block;
   background-color: var(--comp-surface);
   background-image:
-    radial-gradient(46px circle at var(--mx) var(--my), color-mix(in srgb, var(--c1) 28%, transparent), transparent 74%),
+    radial-gradient(46px circle at var(--mx) var(--my), color-mix(in srgb, var(--c1) 30%, transparent), transparent 74%),
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--c1) 18%, transparent), transparent 72%),
     var(--comp-sheen);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-rim) * 1.2)),
-    inset 0 0 0 1px color-mix(in srgb, var(--c1) 30%, rgba(255, 255, 255, .10)),
+    inset 0 0 0 1px color-mix(in srgb, var(--c1) 32%, rgba(255, 255, 255, .10)),
     0 6px 14px -8px color-mix(in srgb, var(--c1) 45%, rgba(0, 0, 0, .55));
   transition: transform .24s var(--spring-pop), box-shadow .2s ease;
 }
@@ -1748,12 +1748,133 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 }
 .home-pet-card:active { transform: scale(.93); }
 .home-pet-inner {
-  display: grid;
-  place-items: center;
-  transform: scale(.58);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform-origin: center center;
   pointer-events: none;
 }
+
+/* Native Home mini-proportions for every mascot (dead-center, unclipped) */
+.neko-stage.hp-mini {
+  width: 40px;
+  height: 24px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.neko-stage.hp-mini .neko-ear {
+  top: 1px;
+  width: 7.5px;
+  height: 6.5px;
+}
+.neko-stage.hp-mini .neko-ear.left { left: 2.5px; }
+.neko-stage.hp-mini .neko-ear.right { right: 2.5px; }
+.neko-stage.hp-mini .neko-eye-wrap {
+  gap: 8px;
+  margin-top: 5px;
+  animation: nekoMiniLook 7s ease-in-out infinite;
+}
+.neko-stage.hp-mini .neko-eye {
+  width: 8px;
+  height: 8.5px;
+  border-radius: 2.5px 7px 2.5px 7px;
+  box-shadow: 0 0 6px var(--c1), 0 0 11px var(--c2);
+  animation: nekoMiniBlink 4.2s infinite;
+}
+.neko-stage.hp-mini .neko-eye.right {
+  border-radius: 7px 2.5px 7px 2.5px;
+}
+.neko-stage.hp-mini.happy .neko-eye,
+.neko-stage.hp-mini.party .neko-eye {
+  width: 9px;
+  height: 5px;
+  border-top-width: 2.2px;
+}
+.neko-stage.hp-mini.surprised .neko-eye {
+  width: 8px;
+  height: 10.5px;
+}
+
+.mochi-stage.hp-mini {
+  width: 36px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.mochi-stage.hp-mini .mochi-body {
+  width: 30px;
+  height: 19px;
+}
+.mochi-stage.hp-mini .mochi-face {
+  animation: mochiMiniLook 7s ease-in-out infinite;
+}
+.mochi-stage.hp-mini .mochi-eye {
+  top: 6px;
+  width: 3.5px;
+  height: 5.5px;
+  animation: nekoMiniBlink 4.4s infinite;
+}
+.mochi-stage.hp-mini .mochi-eye.l { left: 7.5px; }
+.mochi-stage.hp-mini .mochi-eye.r { right: 7.5px; }
+.mochi-stage.hp-mini .mochi-blush {
+  top: 10.5px;
+  width: 5px;
+  height: 2.5px;
+}
+.mochi-stage.hp-mini .mochi-blush.l { left: 2.5px; }
+.mochi-stage.hp-mini .mochi-blush.r { right: 2.5px; }
+.mochi-stage.hp-mini .mochi-mouth {
+  top: 10.5px;
+  width: 4.5px;
+  height: 2.5px;
+  margin-left: -2.25px;
+}
+.mochi-stage.hp-mini.happy .mochi-eye,
+.mochi-stage.hp-mini.party .mochi-eye {
+  width: 4.5px;
+  height: 3px;
+}
+.mochi-stage.hp-mini.sleepy .mochi-eye {
+  top: 9px;
+  width: 4.5px;
+  height: 1.8px;
+}
+
+.kitsune-wrap.hp-mini {
+  width: 34px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  animation: nekoMiniLook 6s ease-in-out infinite;
+}
+.kitsune-wrap.hp-mini .kit-eye {
+  width: 8px;
+  height: 10.5px;
+  animation: nekoMiniBlink 4s infinite;
+}
+
+@keyframes nekoMiniLook {
+  0%, 18%, 100% { transform: translate(0, 0); }
+  24%, 38% { transform: translate(-2.2px, -.4px); }
+  44%, 56% { transform: translate(0, 0); }
+  62%, 78% { transform: translate(2.2px, -.4px); }
+}
+@keyframes mochiMiniLook {
+  0%, 20%, 100% { transform: translateX(0); }
+  30%, 42% { transform: translateX(-1.6px); }
+  74%, 86% { transform: translateX(1.6px); }
+}
+@keyframes nekoMiniBlink {
+  0%, 44%, 48%, 90%, 94%, 98%, 100% { transform: scaleY(1); }
+  46%, 92%, 96% { transform: scaleY(.18); }
+}
+
 .home-pet-spark {
   position: absolute;
   top: 2px;
@@ -1772,9 +1893,9 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   animation: homeSparkFloat .72s var(--spring-soft);
 }
 @keyframes homePetBounce {
-  0%, 100% { transform: scale(.58) translateY(0); }
-  38% { transform: scale(.68, .52) translateY(-3px); }
-  68% { transform: scale(.54, .64) translateY(-1px); }
+  0%, 100% { transform: scale(1) translateY(0); }
+  38% { transform: scale(1.14, .88) translateY(-3px); }
+  68% { transform: scale(.92, 1.1) translateY(-1px); }
 }
 @keyframes homeSparkFloat {
   0% { opacity: 0; transform: translateY(5px) scale(.4); }
