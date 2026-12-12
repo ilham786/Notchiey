@@ -45,6 +45,7 @@ const DWMSBT_TABBEDWINDOW: u32 = 4; // Mica Alt
 pub static TEXT_INPUT_HWND: AtomicIsize = AtomicIsize::new(0);
 pub static TEXT_INPUT_PIN_OPEN: AtomicBool = AtomicBool::new(false);
 pub static PINNED_NOTCH_HWND: AtomicIsize = AtomicIsize::new(0);
+pub static NOTCH_USER_HIDDEN: AtomicBool = AtomicBool::new(false);
 pub static NOTCH_PREV_FG: AtomicIsize = AtomicIsize::new(0);
 pub static CONTROL_HWND: AtomicIsize = AtomicIsize::new(0);
 

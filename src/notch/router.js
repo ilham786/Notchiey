@@ -1,4 +1,19 @@
+import { t } from "../shared/i18n.js";
+
 const { invoke } = window.__TAURI__.core;
+
+const DOT_LABEL_KEYS = {
+  home: "sec_tile.home",
+  music: "sec_tile.music",
+  pomo: "sec_tile.pomo",
+  water: "sec_tile.water",
+  shelf: "sec_tile.shelf",
+  todo: "sec_tile.todo",
+  calendar: "sec_tile.cal",
+  notifications: "sec_tile.notif",
+  system: "sec_tile.sys",
+  shortcuts: "sec_tile.sc",
+};
 
 export const DEFAULT_PAGES = [
   "home",
@@ -261,6 +276,9 @@ export function createNotchRouter(mn) {
     } else if (next === "peek") {
       w = 320;
       h = 62;
+    } else if (next === "notif-peek") {
+      w = 352;
+      h = 68;
     } else if (next === "lyrics") {
       w = state.lyricsPinnedOpen ? 600 : state.dynLyricsW;
       h = 140;
@@ -270,8 +288,10 @@ export function createNotchRouter(mn) {
     } else if (next === "home") {
       w = 492;
       h = 192;
+    } else if (next === "notifications") {
+      w = 476;
+      h = 192;
     } else if (
-      next === "notifications" ||
       next === "system" ||
       next === "shortcuts"
     ) {
@@ -370,6 +390,7 @@ export function createNotchRouter(mn) {
     state.isLyricsOpen = false;
     state.pageIdx = normalized;
     renderActivePage();
+    pulseDots(false);
   }
 
   function nextPage() {
@@ -411,6 +432,18 @@ export function createNotchRouter(mn) {
     pulseDots(false);
     return true;
   }
+  function refreshDotLabels() {
+    document.querySelectorAll("#pageDots i[data-name]").forEach((dot) => {
+      const name = dot.dataset.name || "";
+      const key = DOT_LABEL_KEYS[name];
+      const lbl = key ? t(key) : name.charAt(0).toUpperCase() + name.slice(1);
+      dot.title = lbl;
+      dot.setAttribute("aria-label", lbl);
+      const span = dot.querySelector(".dot-lbl");
+      if (span) span.textContent = lbl;
+    });
+  }
+
   function syncDotsOrder() {
     const dotsBox = document.getElementById("pageDots");
     if (!dotsBox) return;
@@ -422,10 +455,10 @@ export function createNotchRouter(mn) {
       const dot = byName.get(name);
       if (dot) {
         dot.dataset.page = String(idx);
-        dot.title = name.charAt(0).toUpperCase() + name.slice(1);
         dotsBox.appendChild(dot);
       }
     });
+    refreshDotLabels();
   }
 
   function setPageOrder(order) {
@@ -501,6 +534,44 @@ export function createNotchRouter(mn) {
     }, state.peekDurationMs);
   }
 
+  function showNotificationPeek(opts) {
+    if (isNotchExpanded() || state.bootPhase !== "done") return;
+    const layer = document.getElementById("notifPeekLayer");
+    const icoEl = document.getElementById("npeekIco");
+    const catEl = document.getElementById("npeekCat");
+    const srcEl = document.getElementById("npeekSrc");
+    const musicEl = document.getElementById("npeekMusic");
+    const titleEl = document.getElementById("npeekTitle");
+    const bodyEl = document.getElementById("npeekBody");
+    const fillEl = document.getElementById("npeekTimerFill");
+    if (!layer || !icoEl || !catEl || !srcEl || !titleEl || !bodyEl) return;
+
+    layer.style.setProperty("--na", opts.color || "var(--c1)");
+    icoEl.innerHTML = `<svg viewBox="0 0 24 24">${opts.svgInner || ""}</svg>`;
+    catEl.textContent = (opts.category || "APP").toUpperCase();
+    srcEl.textContent = opts.source || "Windows";
+    titleEl.textContent = opts.title || "Notification";
+    bodyEl.textContent = opts.body || "";
+    if (musicEl) {
+      musicEl.classList.toggle("on", !!state.isPlaying);
+    }
+
+    const dur = Math.max(2400, Number(opts.durationMs) || state.peekDurationMs || 3200);
+    if (fillEl) {
+      fillEl.style.setProperty("--npeek-dur", `${dur}ms`);
+      fillEl.classList.remove("run");
+      void fillEl.offsetWidth;
+      fillEl.classList.add("run");
+    }
+
+    applyNotchState("notif-peek");
+    clearPeek();
+    peekTimer = setTimeout(() => {
+      peekTimer = null;
+      renderActivePage();
+    }, dur);
+  }
+
   function setDynamicWidths(expW, idleW) {
     state.dynLyricsW = state.lyricsPinnedOpen ? 600 : expW;
     state.dynIdleLyricsW = idleW;
@@ -540,10 +611,12 @@ export function createNotchRouter(mn) {
     prevPage,
     stepPage,
     setPageOrder,
+    refreshDotLabels,
     setDotsAlign,
     setEnabledPages,
     clearPeek,
     showCustomPeek,
+    showNotificationPeek,
     setDynamicWidths,
     setCalExpanded,
   };

@@ -2,18 +2,19 @@ use crate::extra_peeks::ExtraPeeksMonitor;
 use crate::notifications::record_notification;
 use crate::state::SharedState;
 use crate::window_manager::{
-    set_hwnd_click_through, set_text_input_for_window, CONTROL_HWND, PINNED_NOTCH_HWND,
-    TEXT_INPUT_HWND, TEXT_INPUT_PIN_OPEN,
+    set_hwnd_click_through, set_text_input_for_window, CONTROL_HWND, NOTCH_USER_HIDDEN,
+    PINNED_NOTCH_HWND, TEXT_INPUT_HWND, TEXT_INPUT_PIN_OPEN,
 };
 use serde::Serialize;
 use std::collections::HashMap;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
 #[cfg(windows)]
 use windows::Win32::{
-    Foundation::{BOOL, HWND, LPARAM, RECT},
+    Foundation::{BOOL, HWND, LPARAM, LRESULT, RECT, WPARAM},
     Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO},
     Media::Audio::{
         eCapture, eConsole, eRender,
@@ -22,8 +23,9 @@ use windows::Win32::{
     },
     System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED},
     UI::WindowsAndMessaging::{
-        SetWindowPos, ShowWindow, HWND_TOPMOST, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOMOVE,
-        SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE,
+        CallNextHookEx, DispatchMessageW, GetMessageW, SetWindowPos, SetWindowsHookExW,
+        ShowWindow, TranslateMessage, HHOOK, HWND_TOPMOST, MSG, MSLLHOOKSTRUCT, SWP_ASYNCWINDOWPOS,
+        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE, WH_MOUSE_LL,
     },
 };
 
@@ -39,6 +41,126 @@ struct PeekPayload {
 struct VolumeSyncPayload {
     volume: u32,
     muted: bool,
+}
+
+#[derive(Clone, Serialize)]
+struct OsWheelPayload {
+    #[serde(rename = "deltaX")]
+    delta_x: f64,
+    #[serde(rename = "deltaY")]
+    delta_y: f64,
+    x: f64,
+    y: f64,
+}
+
+#[cfg(windows)]
+static WHEEL_TARGET_ACTIVE: AtomicBool = AtomicBool::new(false);
+#[cfg(windows)]
+static WHEEL_LEFT: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_TOP: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_RIGHT: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_BOTTOM: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_WIN_LEFT: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_WIN_TOP: AtomicI32 = AtomicI32::new(0);
+#[cfg(windows)]
+static WHEEL_DPI_MILLI: AtomicI32 = AtomicI32::new(1000);
+#[cfg(windows)]
+static WHEEL_TARGET_LABEL: OnceLock<Mutex<String>> = OnceLock::new();
+#[cfg(windows)]
+static WHEEL_TX: OnceLock<std::sync::mpsc::SyncSender<(bool, i32, i32, i32)>> = OnceLock::new();
+
+#[cfg(windows)]
+unsafe extern "system" fn mouse_ll_proc(n_code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    const WM_MOUSEWHEEL: u32 = 0x020A;
+    const WM_MOUSEHWHEEL: u32 = 0x020E;
+
+    if n_code >= 0 && WHEEL_TARGET_ACTIVE.load(Ordering::Relaxed) {
+        let msg = wparam.0 as u32;
+        if (msg == WM_MOUSEWHEEL || msg == WM_MOUSEHWHEEL) && lparam.0 != 0 {
+            let msll = &*(lparam.0 as *const MSLLHOOKSTRUCT);
+            let px = msll.pt.x;
+            let py = msll.pt.y;
+            if px >= WHEEL_LEFT.load(Ordering::Relaxed)
+                && px <= WHEEL_RIGHT.load(Ordering::Relaxed)
+                && py >= WHEEL_TOP.load(Ordering::Relaxed)
+                && py <= WHEEL_BOTTOM.load(Ordering::Relaxed)
+            {
+                let raw_delta = ((msll.mouseData >> 16) as i16) as i32;
+                if raw_delta != 0 {
+                    if let Some(tx) = WHEEL_TX.get() {
+                        let _ = tx.try_send((msg == WM_MOUSEHWHEEL, raw_delta, px, py));
+                        return LRESULT(1);
+                    }
+                }
+            }
+        }
+    }
+    CallNextHookEx(HHOOK::default(), n_code, wparam, lparam)
+}
+
+#[cfg(windows)]
+fn spawn_wheel_hook(app: AppHandle) {
+    let (tx, rx) = std::sync::mpsc::sync_channel::<(bool, i32, i32, i32)>(64);
+    if WHEEL_TX.set(tx).is_err() {
+        return;
+    }
+
+    // Worker emitting wheel events to the hovered Notch webview without blocking WH_MOUSE_LL
+    let app_emit = app.clone();
+    std::thread::spawn(move || {
+        while let Ok((is_horiz, raw_delta, px, py)) = rx.recv() {
+            let label = WHEEL_TARGET_LABEL
+                .get_or_init(|| Mutex::new(String::new()))
+                .lock()
+                .ok()
+                .map(|g| g.clone())
+                .unwrap_or_default();
+            if label.is_empty() {
+                continue;
+            }
+            let win_l = WHEEL_WIN_LEFT.load(Ordering::Relaxed);
+            let win_t = WHEEL_WIN_TOP.load(Ordering::Relaxed);
+            let dpi_scale = (WHEEL_DPI_MILLI.load(Ordering::Relaxed).max(500) as f64) / 1000.0;
+            let lx = ((px - win_l) as f64) / dpi_scale;
+            let ly = ((py - win_t) as f64) / dpi_scale;
+
+            // Win32 WM_MOUSEWHEEL: positive = up/forward (-deltaY in DOM); WM_MOUSEHWHEEL: positive = right (+deltaX)
+            let step = (raw_delta as f64) * 0.42;
+            let (delta_x, delta_y) = if is_horiz {
+                (step, 0.0)
+            } else {
+                (0.0, -step)
+            };
+            let _ = app_emit.emit_to(
+                &label,
+                "notch-os-wheel",
+                OsWheelPayload {
+                    delta_x,
+                    delta_y,
+                    x: lx,
+                    y: ly,
+                },
+            );
+        }
+    });
+
+    // Dedicated OS hook thread with standard Win32 message pump
+    std::thread::spawn(move || unsafe {
+        let Ok(hook) = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_ll_proc), None, 0) else {
+            return;
+        };
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, HWND::default(), 0, 0).0 > 0 {
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        let _ = hook;
+    });
 }
 
 // --- Tuning hitbox / drag (px logis; dikalikan skala DPI lewat scale_px) ---
@@ -61,6 +183,7 @@ struct MonitorPollState {
     outside_ticks: u32,
     is_obstructed: bool,
     is_fullscreen_hidden: bool,
+    is_user_hidden: bool,
     hotkey_pinned_open: bool,
 }
 
@@ -611,6 +734,8 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
 
         #[cfg(windows)]
         let mut visible_wins: Vec<VisibleAppWin> = Vec::new();
+        #[cfg(windows)]
+        spawn_wheel_hook(app.clone());
 
         let mut last_vol: Option<(u32, bool)> = None;
         let mut last_mic_muted: Option<bool> = None;
@@ -696,6 +821,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                 }
 
                 // === PER-MONITOR LOOP ===
+                let mut wheel_box: Option<(String, i32, i32, i32, i32, i32, i32, i32)> = None;
                 for inst in &notches_snap {
                     if !inst.positioned || inst.hwnd == 0 {
                         continue;
@@ -838,9 +964,49 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         }
                     }
 
-                    if poll.is_fullscreen_hidden {
-                        continue;
-                    }
+                        let user_hidden_now = NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
+                        if hotkey_pressed && has_cursor && user_hidden_now {
+                            let cursor_on_mon = mon_opt.map_or(false, |m| {
+                                pt.x >= m.x
+                                    && pt.x < m.x + m.width
+                                    && pt.y >= m.y
+                                    && pt.y < m.y + m.height
+                            });
+                            if cursor_on_mon {
+                                NOTCH_USER_HIDDEN.store(false, Ordering::SeqCst);
+                                let _ = app.emit("notch-hidden-changed", false);
+                            }
+                        }
+
+                        let user_hidden = NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
+                        if user_hidden != poll.is_user_hidden {
+                            poll.is_user_hidden = user_hidden;
+                            if user_hidden {
+                                poll.is_hovered = false;
+                                poll.hotkey_pinned_open = false;
+                                if PINNED_NOTCH_HWND.load(Ordering::SeqCst) == inst.hwnd {
+                                    PINNED_NOTCH_HWND.store(0, Ordering::SeqCst);
+                                }
+                                if TEXT_INPUT_HWND.load(Ordering::SeqCst) == inst.hwnd {
+                                    set_text_input_for_window(
+                                        &app,
+                                        inst.label.clone(),
+                                        false,
+                                        false,
+                                    );
+                                }
+                                set_hwnd_click_through(hwnd, true);
+                                poll.captured = false;
+                                let _ = app.emit_to(&inst.label, "notch-hover", false);
+                                let _ = ShowWindow(hwnd, SW_HIDE);
+                            } else if !poll.is_fullscreen_hidden {
+                                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                            }
+                        }
+
+                        if poll.is_fullscreen_hidden || poll.is_user_hidden {
+                            continue;
+                        }
 
                     if tick % TOPMOST_REASSERT_TICKS == 0 && !poll.is_hovered {
                         let _ = SetWindowPos(
@@ -1065,7 +1231,40 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             poll.captured = want_capture;
                             set_hwnd_click_through(hwnd, !want_capture);
                         }
+                        if poll.is_hovered
+                            && rt.scroll_nav_enabled
+                            && !typing_here
+                            && !is_dragging_shelf
+                            && over_notch
+                        {
+                            wheel_box = Some((
+                                inst.label.clone(),
+                                notch_center_x - scale_px(effective_w / 2 + CAPTURE_PAD_X),
+                                win_rect.top - scale_px(CAPTURE_PAD_TOP),
+                                notch_center_x + scale_px(effective_w / 2 + CAPTURE_PAD_X),
+                                win_rect.top + scale_px(effective_h + CAPTURE_PAD_BOTTOM),
+                                win_rect.left,
+                                win_rect.top,
+                                (dpi_scale * 1000.0).round() as i32,
+                            ));
+                        }
                     }
+                }
+
+                if let Some((lbl, l, t, r, b, wl, wt, dm)) = wheel_box {
+                    WHEEL_LEFT.store(l, Ordering::Relaxed);
+                    WHEEL_TOP.store(t, Ordering::Relaxed);
+                    WHEEL_RIGHT.store(r, Ordering::Relaxed);
+                    WHEEL_BOTTOM.store(b, Ordering::Relaxed);
+                    WHEEL_WIN_LEFT.store(wl, Ordering::Relaxed);
+                    WHEEL_WIN_TOP.store(wt, Ordering::Relaxed);
+                    WHEEL_DPI_MILLI.store(dm, Ordering::Relaxed);
+                    if let Ok(mut tg) = WHEEL_TARGET_LABEL.get_or_init(|| Mutex::new(String::new())).lock() {
+                        *tg = lbl;
+                    }
+                    WHEEL_TARGET_ACTIVE.store(true, Ordering::Release);
+                } else {
+                    WHEEL_TARGET_ACTIVE.store(false, Ordering::Release);
                 }
 
                 // === GLOBAL SYSTEM PEEKS ===

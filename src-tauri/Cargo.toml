@@ -21,9 +21,12 @@ base64 = "0.22"
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = [
     "Foundation",
+    "Foundation_Collections",
     "ApplicationModel",
     "Media_Control",
     "Storage_Streams",
+    "UI_Notifications",
+    "UI_Notifications_Management",
     "Web_Http",
     "Web_Http_Headers",
     "Win32_Foundation",

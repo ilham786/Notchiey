@@ -158,117 +158,192 @@ document.querySelectorAll(".js-next-page").forEach((b) => {
     router.nextPage();
   });
 });
-document.getElementById("pageDots")?.addEventListener("click", (e) => {
+const dotsNavEl = document.getElementById("pageDots");
+const dotHoverTipEl = document.getElementById("dotHoverTip");
+let dotTipHideTimer = null;
+
+function showDotTipFor(dot, autoHideMs = 0) {
+  if (!dot || !dotHoverTipEl) return;
+  clearTimeout(dotTipHideTimer);
+  const lbl = dot.querySelector(".dot-lbl")?.textContent || dot.title || dot.dataset.name;
+  const mnRect = mn.getBoundingClientRect();
+  const dRect = dot.getBoundingClientRect();
+  const cx = Math.max(46, Math.min(mnRect.width - 46, dRect.left - mnRect.left + dRect.width / 2));
+  dotHoverTipEl.textContent = lbl;
+  dotHoverTipEl.style.left = `${cx.toFixed(1)}px`;
+  dotHoverTipEl.classList.add("on");
+  if (autoHideMs > 0) {
+    dotTipHideTimer = setTimeout(() => dotHoverTipEl.classList.remove("on"), autoHideMs);
+  }
+}
+
+dotsNavEl?.addEventListener("click", (e) => {
   e.stopPropagation();
   const dot = e.target.closest("i[data-page]");
-  if (dot) router.goToPage(parseInt(dot.dataset.page, 10));
+  if (!dot) return;
+  const target = dot.dataset.name || parseInt(dot.dataset.page, 10);
+  router.goToPage(target);
+  requestAnimationFrame(() => showDotTipFor(dot, 950));
 });
 
-// Wheel navigation & scroll
+dotsNavEl?.addEventListener("pointerover", (e) => {
+  const dot = e.target.closest("i[data-name]");
+  if (dot) showDotTipFor(dot, 0);
+});
+dotsNavEl?.addEventListener("pointerleave", () => {
+  clearTimeout(dotTipHideTimer);
+  dotHoverTipEl?.classList.remove("on");
+});
+
+// Wheel navigation & scroll (supports both DOM wheel and OS-level WH_MOUSE_LL fallback)
 let wheelCooldown = 0;
 let wheelAccum = 0;
 let wheelIdleTimer = null;
+let lastOsWheelAt = 0;
+
+function canScrollYAt(el, dy) {
+  if (!el || el.scrollHeight <= el.clientHeight + 2) return false;
+  if (dy < 0) return el.scrollTop > 1;
+  if (dy > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+  return false;
+}
+
+function canScrollXAt(el, dx) {
+  if (!el || el.scrollWidth <= el.clientWidth + 2) return false;
+  if (dx < 0) return el.scrollLeft > 1;
+  if (dx > 0) return el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+  return false;
+}
+
+function handleNotchScroll(target, deltaX, deltaY, rawEvent = null) {
+  if (
+    (!router.state.isHovered && !router.isNotchExpanded()) ||
+    document.activeElement?.tagName === "INPUT"
+  ) {
+    return;
+  }
+
+  const dx = Number(deltaX) || 0;
+  const dy = Number(deltaY) || 0;
+  if (!dx && !dy) return;
+
+  const isHoriz = Math.abs(dx) > Math.abs(dy);
+  const hitEl = target && typeof target.closest === "function" ? target : mn;
+
+  // Vertical scroll inside scrollable lists when not at boundary
+  if (!isHoriz) {
+    const inTodo = hitEl.closest("#todoList");
+    if (inTodo && todo.getItems().length > 2) {
+      if (todo.getStyle() === "horizontal" && canScrollXAt(inTodo, dy)) {
+        inTodo.scrollLeft += dy * 1.2;
+        rawEvent?.preventDefault?.();
+        return;
+      }
+      if (todo.getStyle() !== "horizontal" && canScrollYAt(inTodo, dy)) {
+        if (!rawEvent) inTodo.scrollTop += dy;
+        return;
+      }
+    }
+
+    const inShelf = hitEl.closest("#shelfItems");
+    if (inShelf && shelf.getCount() > 4 && canScrollXAt(inShelf, dy)) {
+      inShelf.scrollLeft += dy * 1.2;
+      rawEvent?.preventDefault?.();
+      return;
+    }
+
+    const inNotif = hitEl.closest("#notifList");
+    if (inNotif && canScrollYAt(inNotif, dy)) {
+      if (!rawEvent) inNotif.scrollTop += dy;
+      return;
+    }
+
+    const inSc = hitEl.closest("#scGrid");
+    if (inSc && canScrollYAt(inSc, dy)) {
+      if (!rawEvent) inSc.scrollTop += dy;
+      return;
+    }
+
+    if (hitEl.closest("#volWrap")) {
+      rawEvent?.preventDefault?.();
+      media.handleVolumeWheel(dy);
+      return;
+    }
+  } else {
+    const inDock = hitEl.closest("#homeSectionDock");
+    if (inDock && canScrollXAt(inDock, dx)) {
+      if (!rawEvent) inDock.scrollLeft += dx;
+      return;
+    }
+  }
+
+  if (!router.state.scrollNavEnabled || router.state.isLyricsOpen) return;
+
+  const rawDelta = isHoriz ? dx : dy;
+  if (!rawDelta) return;
+
+  rawEvent?.preventDefault?.();
+  mascot.bumpActivity();
+
+  if (!router.isNotchExpanded() && router.state.isHovered) {
+    router.state.isExpandedByClick = true;
+    router.clearPeek();
+    media.syncVolumeFromSystem();
+    router.renderActivePage();
+    wheelCooldown = performance.now() + 180;
+    wheelAccum = 0;
+    return;
+  }
+
+  const now = performance.now();
+  if (now < wheelCooldown) return;
+
+  const signed = router.state.scrollNavInvert ? -rawDelta : rawDelta;
+  wheelAccum =
+    Math.sign(signed) === Math.sign(wheelAccum)
+      ? wheelAccum + signed
+      : signed;
+  clearTimeout(wheelIdleTimer);
+  wheelIdleTimer = setTimeout(() => {
+    wheelAccum = 0;
+  }, 140);
+
+  if (Math.abs(wheelAccum) >= 22) {
+    const dir = wheelAccum > 0 ? 1 : -1;
+    wheelAccum = 0;
+    if (router.stepPage(dir)) {
+      wheelCooldown = now + 165;
+    } else {
+      wheelCooldown = now + 125;
+    }
+  }
+}
+
 window.addEventListener(
   "wheel",
   (e) => {
-    if (
-      (!router.state.isHovered && !router.isNotchExpanded()) ||
-      document.activeElement?.tagName === "INPUT"
-    )
-      return;
-
-    const inTodo = e.target.closest("#todoList");
-    if (inTodo && todo.getItems().length > 2) {
-      e.stopPropagation();
-      if (
-        todo.getStyle() === "horizontal" &&
-        Math.abs(e.deltaY) > Math.abs(e.deltaX)
-      ) {
-        inTodo.scrollLeft += e.deltaY * 1.3;
-        e.preventDefault();
-      }
-      return;
-    }
-
-    const inShelf = e.target.closest("#shelfItems");
-    if (inShelf && shelf.getCount() > 4) {
-      e.stopPropagation();
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        inShelf.scrollLeft += e.deltaY * 1.2;
-        e.preventDefault();
-      }
-      return;
-    }
-
-    const inNotif = e.target.closest("#notifList");
-    if (inNotif && inNotif.scrollHeight > inNotif.clientHeight + 2) {
-      e.stopPropagation();
-      return;
-    }
-
-    const inSc = e.target.closest("#scGrid");
-    if (inSc && inSc.scrollHeight > inSc.clientHeight + 2) {
-      e.stopPropagation();
-      return;
-    }
-
-    const inDock = e.target.closest("#homeSectionDock");
-    if (inDock && inDock.scrollWidth > inDock.clientWidth + 2 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-      e.stopPropagation();
-      return;
-    }
-
-    if (e.target.closest("#volWrap")) {
-      e.stopPropagation();
+    // Ignore native DOM wheel if OS hook already delivered the same tick
+    if (performance.now() - lastOsWheelAt < 35) {
       e.preventDefault();
-      media.handleVolumeWheel(e.deltaY);
       return;
     }
-
-    if (!router.state.scrollNavEnabled || router.state.isLyricsOpen) return;
-
-    const rawDelta =
-      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (!rawDelta) return;
-
-    e.preventDefault();
-    mascot.bumpActivity();
-
-    if (!router.isNotchExpanded() && router.state.isHovered) {
-      router.state.isExpandedByClick = true;
-      router.clearPeek();
-      media.syncVolumeFromSystem();
-      router.renderActivePage();
-      wheelCooldown = performance.now() + 200;
-      wheelAccum = 0;
-      return;
-    }
-
-    const now = performance.now();
-    if (now < wheelCooldown) return;
-
-    const signed = router.state.scrollNavInvert ? -rawDelta : rawDelta;
-    wheelAccum =
-      Math.sign(signed) === Math.sign(wheelAccum)
-        ? wheelAccum + signed
-        : signed;
-    clearTimeout(wheelIdleTimer);
-    wheelIdleTimer = setTimeout(() => {
-      wheelAccum = 0;
-    }, 140);
-
-    if (Math.abs(wheelAccum) >= 22) {
-      const dir = wheelAccum > 0 ? 1 : -1;
-      wheelAccum = 0;
-      if (router.stepPage(dir)) {
-        wheelCooldown = now + 175;
-      } else {
-        wheelCooldown = now + 140;
-      }
-    }
+    const mult = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 120 : 1;
+    handleNotchScroll(e.target, e.deltaX * mult, e.deltaY * mult, e);
   },
   { passive: false },
 );
+
+appWin.listen("notch-os-wheel", (ev) => {
+  const p = ev.payload;
+  if (!p) return;
+  lastOsWheelAt = performance.now();
+  const target =
+    document.elementFromPoint(
+      Math.max(1, Math.min(window.innerWidth - 2, p.x || window.innerWidth / 2)),
+      Math.max(1, Math.min(window.innerHeight - 2, p.y || 24)),
+    ) || mn;
+  handleNotchScroll(target, p.deltaX, p.deltaY, null);
+});
 
 async function applyConfigData(cfg) {
   const resolvedLang = await setLanguage(cfg.language || "auto");
@@ -333,6 +408,7 @@ async function applyConfigData(cfg) {
     notifications.refreshLanguage();
     systemStats.refreshLanguage();
     shortcuts.refreshLanguage();
+    router.refreshDotLabels();
   }
   updateClock();
 
@@ -565,7 +641,11 @@ setInterval(() => {
   const liveEl = document.getElementById("mmLive");
   if (router.state.dynamicIsland && k !== lastLiveKind) {
     lastLiveKind = k;
-    if (!router.isNotchExpanded() && mn.dataset.s !== "peek")
+    if (
+      !router.isNotchExpanded() &&
+      mn.dataset.s !== "peek" &&
+      mn.dataset.s !== "notif-peek"
+    )
       router.renderActivePage();
   }
   if (k && liveEl) {

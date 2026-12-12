@@ -32,6 +32,7 @@
       <!-- Minimal Line -->
       <div class="ly l-min">
         <span class="min-pill"></span>
+        <span class="notif-dot-badge min js-notif-dot" aria-hidden="true"></span>
       </div>
 
       <!-- Resting: Mascot -->
@@ -85,8 +86,31 @@
           <div class="idle-lyr-right">
             <svg class="music-note-svg" style="flex-shrink:0;color:var(--c1)" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
             <span class="idle-lyr-text mq-box" id="idleLyrText" data-maxw="135" data-font="700 12px Segoe UI">...</span>
+            <span class="notif-dot-badge live js-notif-dot" aria-hidden="true"></span>
           </div>
         </div>
+      </div>
+
+      <!-- Notification Pop-Up Peek (Shrink / Music Playing State) -->
+      <div class="ly l-notif-peek" id="notifPeekLayer">
+        <div class="ambient"></div>
+        <div class="npeek-wrap" id="npeekCard">
+          <span class="npeek-ico" id="npeekIco"></span>
+          <div class="npeek-main">
+            <div class="npeek-meta">
+              <span class="npeek-cat" id="npeekCat">SOCIAL</span>
+              <span class="npeek-src" id="npeekSrc">WhatsApp</span>
+              <span class="npeek-music" id="npeekMusic" aria-hidden="true">
+                <i class="npeek-bars"><s></s><s></s><s></s></i>
+                <span id="npeekMusicTxt">Playing</span>
+              </span>
+            </div>
+            <div class="npeek-title" id="npeekTitle">New Message</div>
+            <div class="npeek-body" id="npeekBody">Detail preview...</div>
+          </div>
+          <button type="button" class="npeek-close" id="npeekCloseBtn" title="Dismiss" aria-label="Dismiss">&times;</button>
+        </div>
+        <div class="npeek-timer-track"><i class="npeek-timer-fill" id="npeekTimerFill"></i></div>
       </div>
 
       <!-- System Peek Overlay -->
@@ -107,17 +131,18 @@
         <span class="a bars c js-bars" style="left:394px;top:19px"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
       <div class="ly l-dots">
+        <span class="dot-hover-tip" id="dotHoverTip" aria-hidden="true"></span>
         <span class="a dots" id="pageDots">
-          <i data-page="0" data-name="home"></i>
-          <i data-page="1" data-name="music"></i>
-          <i data-page="2" data-name="pomo"></i>
-          <i data-page="3" data-name="water"></i>
-          <i data-page="4" data-name="shelf"></i>
-          <i data-page="5" data-name="todo"></i>
-          <i data-page="6" data-name="calendar"></i>
-          <i data-page="7" data-name="notifications"></i>
-          <i data-page="8" data-name="system"></i>
-          <i data-page="9" data-name="shortcuts"></i>
+          <i data-page="0" data-name="home"><b class="dot-lbl">Home</b></i>
+          <i data-page="1" data-name="music"><b class="dot-lbl">Music</b></i>
+          <i data-page="2" data-name="pomo"><b class="dot-lbl">Pomodoro</b></i>
+          <i data-page="3" data-name="water"><b class="dot-lbl">Water</b></i>
+          <i data-page="4" data-name="shelf"><b class="dot-lbl">Shelf</b></i>
+          <i data-page="5" data-name="todo"><b class="dot-lbl">To-Do</b></i>
+          <i data-page="6" data-name="calendar"><b class="dot-lbl">Calendar</b></i>
+          <i data-page="7" data-name="notifications"><b class="dot-lbl">Notifications</b></i>
+          <i data-page="8" data-name="system"><b class="dot-lbl">System</b></i>
+          <i data-page="9" data-name="shortcuts"><b class="dot-lbl">Shortcuts</b></i>
         </span>
       </div>
 
@@ -408,8 +433,8 @@
       <!-- PAGE 7: NOTIFICATIONS -->
       <div class="ly l-notifications" id="notifLayer">
         <div class="ambient"></div>
-        <span class="a arw c js-prev-page" style="left:14px;top:92px"><svg viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></span>
-        <span class="a arw c js-next-page" style="left:434px;top:92px"><svg viewBox="0 0 10 10"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></span>
+        <span class="a arw c js-prev-page" style="left:14px;top:96px"><svg viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg></span>
+        <span class="a arw c js-next-page" style="left:462px;top:96px"><svg viewBox="0 0 10 10"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></span>
 
         <div class="notif-shell">
           <div class="notif-top">
@@ -417,14 +442,20 @@
               <span class="notif-title" id="notifHdrTitle">NOTIFICATIONS</span>
               <span class="notif-unread-pill" id="notifUnreadPill">0</span>
             </div>
-            <button type="button" class="notif-clear" id="notifClearBtn" title="Clear all notifications" aria-label="Clear all notifications">
-              <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
-            </button>
+            <div class="notif-hdr-actions">
+              <button type="button" class="notif-sync" id="notifSyncBtn" title="Sync Windows Notifications" aria-label="Sync Windows Notifications">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              </button>
+              <button type="button" class="notif-clear" id="notifClearBtn" title="Clear all notifications" aria-label="Clear all notifications">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
           </div>
 
           <div class="notif-filters" id="notifFilters">
             <span class="notif-filter-pill" id="notifFilterPill" aria-hidden="true"></span>
             <button type="button" class="nf-btn active" data-cat="all"><span class="nf-lbl" data-i18n="all">All</span><b class="nf-cnt" id="nfCntAll">0</b></button>
+            <button type="button" class="nf-btn" data-cat="social"><span class="nf-lbl" data-i18n="social">Social</span><b class="nf-cnt" id="nfCntSocial">0</b></button>
             <button type="button" class="nf-btn" data-cat="apps"><span class="nf-lbl" data-i18n="apps">Apps</span><b class="nf-cnt" id="nfCntApps">0</b></button>
             <button type="button" class="nf-btn" data-cat="system"><span class="nf-lbl" data-i18n="system">System</span><b class="nf-cnt" id="nfCntSystem">0</b></button>
             <button type="button" class="nf-btn" data-cat="network"><span class="nf-lbl" data-i18n="network">Network</span><b class="nf-cnt" id="nfCntNetwork">0</b></button>

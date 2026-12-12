@@ -91,12 +91,15 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="live"]        { --w: 164px; --h: 34px; --r: 17px; --e: 10px; }
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
+.mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
 .mn[data-s="home"]        { --w: 492px; --h: 192px; --r: 30px; --e: 18px; }
 .mn[data-s="music"], .mn[data-s="pomo"], .mn[data-s="water"],
 .mn[data-s="shelf"], .mn[data-s="todo"], .mn[data-s="calendar"] {
   --w: 420px; --h: 140px; --r: 30px; --e: 18px;
 }
-.mn[data-s="notifications"],
+.mn[data-s="notifications"] {
+  --w: 476px; --h: 192px; --r: 30px; --e: 18px;
+}
 .mn[data-s="system"],
 .mn[data-s="shortcuts"] {
   --w: 448px; --h: 170px; --r: 30px; --e: 18px;
@@ -148,6 +151,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="idle-lyrics"] .l-idle-lyrics,
 .mn[data-s="live"] .l-live,
 .mn[data-s="peek"] .l-peek,
+.mn[data-s="notif-peek"] .l-notif-peek,
 .mn[data-s="home"] .l-home,
 .mn[data-s="home"] .l-dots,
 .mn[data-s="music"] .l-music,
@@ -172,7 +176,9 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 }
 
 .l-hdr, .l-dots { pointer-events: none !important; transform: none !important; }
+.ly.l-dots { z-index: 60; }
 .ly:not(.l-dots) * { pointer-events: none; }
+.mn[data-s="notif-peek"] .l-notif-peek *,
 .mn[data-s="home"] .l-home *,
 .mn[data-s="home"] .l-dots .dots,
 .mn[data-s="home"] .l-dots .dots *,

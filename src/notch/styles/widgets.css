@@ -769,7 +769,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
    ========================================================================== */
 .notif-shell {
   position: absolute;
-  inset: 11px 29px 17px 29px;
+  inset: 12px 30px 21px 30px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -816,6 +816,49 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   opacity: 0;
   transform: scale(.65);
   pointer-events: none;
+}
+
+.notif-hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.notif-sync {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-2);
+  background-color: var(--btn-surface);
+  background-image: var(--btn-sheen);
+  box-shadow: var(--btn-shadow);
+  transition: transform .22s var(--spring-pop), background-color .18s ease, color .18s ease;
+}
+.notif-sync:hover {
+  transform: scale(1.07);
+  color: var(--c1);
+  background-color: var(--btn-surface-hover);
+}
+.notif-sync:active { transform: scale(.9); }
+.notif-sync svg {
+  width: 11.5px;
+  height: 11.5px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.notif-sync.spinning svg {
+  animation: notifSpin .55s var(--spring);
+}
+@keyframes notifSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .notif-clear {
@@ -930,6 +973,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   min-height: 36px;
   padding: 5px 9px;
   border-radius: 11px;
+  cursor: pointer;
   background-color: var(--comp-surface);
   background-image: var(--comp-sheen);
   box-shadow: var(--comp-shadow);
@@ -938,6 +982,22 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
     background-color .18s ease,
     box-shadow .22s ease,
     opacity .22s ease;
+}
+.ncard.expanded {
+  align-items: flex-start;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-rim) * 1.35)),
+    inset 0 0 0 1px color-mix(in srgb, var(--na, var(--c1)) 42%, rgba(255, 255, 255, .18)),
+    0 10px 22px -12px rgba(0, 0, 0, .55);
+}
+.ncard.expanded .ncard-title,
+.ncard.expanded .ncard-sub {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
 }
 .ncard:hover {
   transform: translateY(-.5px);
@@ -1112,7 +1172,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
    ========================================================================== */
 .sys-shell {
   position: absolute;
-  inset: 10px 30px 16px 30px;
+  inset: 10px 30px 19px 30px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1313,7 +1373,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
    ========================================================================== */
 .sc-shell {
   position: absolute;
-  inset: 10px 29px 15px 29px;
+  inset: 10px 29px 19px 29px;
   display: flex;
   flex-direction: column;
   gap: 6px;

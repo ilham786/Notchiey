@@ -29,7 +29,8 @@ use tauri::{
 };
 use window_manager::{
     enumerate_monitors, reconcile_notch_windows, set_pinned_for_window, set_text_input_for_window,
-    show_control_center_safe, CONTROL_HWND, NOTCH_REVEAL_DELAY_MS,
+    show_control_center_safe, CONTROL_HWND, NOTCH_REVEAL_DELAY_MS, NOTCH_USER_HIDDEN,
+    PINNED_NOTCH_HWND,
 };
 
 #[cfg(windows)]
@@ -135,29 +136,79 @@ fn shell_open(target: &str) {
     }
 }
 
-fn tray_labels(lang: &str) -> (&'static str, &'static str) {
+fn tray_labels(lang: &str, hidden: bool) -> (&'static str, &'static str, &'static str) {
     match resolve_language(lang).as_str() {
-        "id" => ("Buka Control Center", "Keluar Notchiey"),
-        "ja" => ("コントロールセンターを開く", "Notchiey を終了"),
-        "ko" => ("제어 센터 열기", "Notchiey 종료"),
-        "zh-CN" => ("打开控制中心", "退出 Notchiey"),
-        "zh-TW" => ("開啟控制中心", "結束 Notchiey"),
-        "ms" => ("Buka Pusat Kawalan", "Keluar Notchiey"),
-        "es" => ("Abrir Centro de control", "Salir de Notchiey"),
-        "de" => ("Kontrollzentrum öffnen", "Notchiey beenden"),
-        "nl" => ("Bedieningspaneel openen", "Notchiey afsluiten"),
-        "fr" => ("Ouvrir le Centre de contrôle", "Quitter Notchiey"),
-        "ru" => ("Открыть Центр управления", "Выход из Notchiey"),
-        _ => ("Open Control Center", "Quit Notchiey"),
+        "id" => (
+            if hidden { "Tampilkan Notch" } else { "Sembunyikan Notch" },
+            "Buka Control Center",
+            "Keluar Notchiey",
+        ),
+        "ja" => (
+            if hidden { "Notch を表示" } else { "Notch を隠す" },
+            "コントロールセンターを開く",
+            "Notchiey を終了",
+        ),
+        "ko" => (
+            if hidden { "Notch 표시" } else { "Notch 숨기기" },
+            "제어 센터 열기",
+            "Notchiey 종료",
+        ),
+        "zh-CN" => (
+            if hidden { "显示 Notch" } else { "隐藏 Notch" },
+            "打开控制中心",
+            "退出 Notchiey",
+        ),
+        "zh-TW" => (
+            if hidden { "顯示 Notch" } else { "隱藏 Notch" },
+            "開啟控制中心",
+            "結束 Notchiey",
+        ),
+        "ms" => (
+            if hidden { "Tunjuk Notch" } else { "Sembunyi Notch" },
+            "Buka Pusat Kawalan",
+            "Keluar Notchiey",
+        ),
+        "es" => (
+            if hidden { "Mostrar Notch" } else { "Ocultar Notch" },
+            "Abrir Centro de control",
+            "Salir de Notchiey",
+        ),
+        "de" => (
+            if hidden { "Notch anzeigen" } else { "Notch ausblenden" },
+            "Kontrollzentrum öffnen",
+            "Notchiey beenden",
+        ),
+        "nl" => (
+            if hidden { "Notch tonen" } else { "Notch verbergen" },
+            "Bedieningspaneel openen",
+            "Notchiey afsluiten",
+        ),
+        "fr" => (
+            if hidden { "Afficher Notch" } else { "Masquer Notch" },
+            "Ouvrir le Centre de contrôle",
+            "Quitter Notchiey",
+        ),
+        "ru" => (
+            if hidden { "Показать Notch" } else { "Скрыть Notch" },
+            "Открыть Центр управления",
+            "Выход из Notchiey",
+        ),
+        _ => (
+            if hidden { "Show Notch" } else { "Hide Notch" },
+            "Open Control Center",
+            "Quit Notchiey",
+        ),
     }
 }
 
 fn build_tray_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry>> {
-    let (lbl_open, lbl_quit) = tray_labels(lang);
+    let hidden = NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
+    let (lbl_toggle, lbl_open, lbl_quit) = tray_labels(lang, hidden);
+    let toggle_item = MenuItem::with_id(app, "toggle_notch", lbl_toggle, true, None::<&str>)?;
     let open_item = MenuItem::with_id(app, "open_ctrl", lbl_open, true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", lbl_quit, true, None::<&str>)?;
-    Menu::with_items(app, &[&open_item, &sep, &quit_item])
+    Menu::with_items(app, &[&toggle_item, &open_item, &sep, &quit_item])
 }
 
 fn apply_tray_language(app: &AppHandle, lang: &str) {
@@ -1330,17 +1381,28 @@ fn push_notification(
 }
 
 #[tauri::command]
+fn sync_windows_notifications(
+    app: AppHandle,
+    state: State<'_, SharedState>,
+) -> notifications::NotificationsSyncPayload {
+    notifications::sync_from_windows_once(&app, state.inner(), false)
+}
+
+#[tauri::command]
 fn dismiss_notification(app: AppHandle, state: State<'_, SharedState>, id: u64) {
-    let snap = {
+    let (snap, win_id) = {
         let Ok(mut hub) = state.0.notifications.lock() else {
             return;
         };
-        if !hub.dismiss(id) {
+        let Some(wid) = hub.dismiss(id) else {
             return;
-        }
-        hub.snapshot(None)
+        };
+        (hub.snapshot(None), wid)
     };
     let _ = app.emit("notifications-sync", snap);
+    if win_id > 0 {
+        std::thread::spawn(move || notifications::remove_windows_notification(win_id));
+    }
 }
 
 #[tauri::command]
@@ -1349,16 +1411,25 @@ fn clear_notifications(
     state: State<'_, SharedState>,
     category: Option<String>,
 ) {
-    let snap = {
+    let (snap, removed_wids) = {
         let Ok(mut hub) = state.0.notifications.lock() else {
             return;
         };
-        if !hub.clear(category.as_deref()) {
+        let wids = hub.clear(category.as_deref());
+        if wids.is_empty() {
             return;
         }
-        hub.snapshot(None)
+        (hub.snapshot(None), wids)
     };
     let _ = app.emit("notifications-sync", snap);
+    let real_wids: Vec<u32> = removed_wids.into_iter().filter(|&w| w > 0).collect();
+    if !real_wids.is_empty() {
+        std::thread::spawn(move || {
+            for wid in real_wids {
+                notifications::remove_windows_notification(wid);
+            }
+        });
+    }
 }
 
 #[tauri::command]
@@ -1515,6 +1586,69 @@ fn copy_text_to_clipboard(text: String) -> bool {
 }
 
 #[tauri::command]
+fn get_notch_hidden() -> bool {
+    NOTCH_USER_HIDDEN.load(Ordering::SeqCst)
+}
+
+#[tauri::command]
+fn set_notch_hidden(app: AppHandle, state: State<'_, SharedState>, hidden: bool) {
+    NOTCH_USER_HIDDEN.store(hidden, Ordering::SeqCst);
+    if hidden {
+        PINNED_NOTCH_HWND.store(0, Ordering::SeqCst);
+    }
+
+    let app_m = app.clone();
+    let st_m = state.inner().clone();
+    let _ = app.run_on_main_thread(move || {
+        let lang = st_m
+            .0
+            .config
+            .lock()
+            .map(|c| c.language.clone())
+            .unwrap_or_else(|_| "auto".to_string());
+        apply_tray_language(&app_m, &lang);
+
+        if let Ok(notches) = st_m.0.notches.lock() {
+            for inst in notches.values() {
+                #[cfg(windows)]
+                if let Some(w) = app_m.get_webview_window(&inst.label) {
+                    if let Some(hwnd) = get_hwnd(&w) {
+                        use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE, SW_SHOWNOACTIVATE};
+                        if hidden {
+                            set_hwnd_click_through(hwnd, true);
+                            let _ = app_m.emit_to(&inst.label, "notch-hover", false);
+                            unsafe {
+                                let _ = ShowWindow(hwnd, SW_HIDE);
+                            }
+                        } else {
+                            unsafe {
+                                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    let _ = app.emit("notch-hidden-changed", hidden);
+}
+
+#[tauri::command]
+fn quit_notch_app(app: AppHandle) {
+    #[cfg(windows)]
+    restore_all_notch_wndprocs();
+    for (_, win) in app.webview_windows() {
+        let _ = win.destroy();
+    }
+    let app_c = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(120));
+        app_c.exit(0);
+    });
+}
+
+#[tauri::command]
 fn open_control_center_tab(app: AppHandle, state: State<'_, SharedState>, tab: Option<String>) {
     show_control_center_safe(&app, state.inner());
     if let Some(tab_id) = tab {
@@ -1657,21 +1791,17 @@ fn make_tray(app: &AppHandle, lang: &str) -> tauri::Result<()> {
         .tooltip("Notchiey")
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
+            "toggle_notch" => {
+                let st = app.state::<SharedState>();
+                let next = !NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
+                set_notch_hidden(app.clone(), st, next);
+            }
             "open_ctrl" => {
                 let st = app.state::<SharedState>();
                 show_control_center_safe(app, st.inner());
             }
             "quit" => {
-                #[cfg(windows)]
-                restore_all_notch_wndprocs();
-                for (_, win) in app.webview_windows() {
-                    let _ = win.destroy();
-                }
-                let app_c = app.clone();
-                std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_millis(120));
-                    app_c.exit(0);
-                });
+                quit_notch_app(app.clone());
             }
             _ => {}
         })
@@ -1722,7 +1852,8 @@ fn ensure_tray_with_retry(app: AppHandle, lang: String) {
 fn start_runtime_services(app: AppHandle, state: SharedState) {
     poller::start_poller(app.clone(), state.clone());
     media::spawn_media_poller(app.clone(), state.clone());
-    system_stats::spawn_stats_poller(app, state);
+    system_stats::spawn_stats_poller(app.clone(), state.clone());
+    notifications::spawn_windows_notification_watcher(app, state);
 }
 
 /// Kalau frontend tidak pernah memanggil notch_ready (JS error / renderer mati),
@@ -1946,6 +2077,7 @@ pub fn run() {
             reveal_shelf_file,
             start_file_drag,
             get_notifications,
+            sync_windows_notifications,
             push_notification,
             dismiss_notification,
             clear_notifications,
@@ -1957,6 +2089,9 @@ pub fn run() {
             set_shortcuts_pinned,
             toggle_alerts_setting,
             toggle_autohide_setting,
+            get_notch_hidden,
+            set_notch_hidden,
+            quit_notch_app,
             copy_text_to_clipboard,
             open_control_center_tab,
         ])
