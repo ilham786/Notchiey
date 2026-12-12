@@ -92,7 +92,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
 .mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
-.mn[data-s="home"]        { --w: 492px; --h: 192px; --r: 30px; --e: 18px; }
+.mn[data-s="home"]        { --w: 500px; --h: 192px; --r: 30px; --e: 18px; }
 .mn[data-s="music"], .mn[data-s="pomo"], .mn[data-s="water"],
 .mn[data-s="shelf"], .mn[data-s="todo"], .mn[data-s="calendar"] {
   --w: 420px; --h: 140px; --r: 30px; --e: 18px;

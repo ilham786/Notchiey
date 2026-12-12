@@ -70,6 +70,8 @@ export function createShelfModule({ router, syncWidgetData }) {
   let lastDropSig = "";
   let lastDropTime = 0;
   let lastRenderSig = "";
+  let clickFlowTimer = null;
+  let clickFlowActive = false;
 
   function isShelfActive() {
     const mn = document.getElementById("mn");
@@ -94,8 +96,61 @@ export function createShelfModule({ router, syncWidgetData }) {
 
   function syncFlowState() {
     if (reduceMotion) return;
-    area.classList.toggle("nd-active", pointerHovering || dragHovering);
+    area.classList.toggle(
+      "nd-active",
+      pointerHovering || dragHovering || clickFlowActive,
+    );
   }
+
+  function triggerClickBurst(clientX, clientY, strong = false) {
+    if (reduceMotion || getComputedStyle(area).visibility === "hidden") return;
+
+    clickFlowActive = true;
+    clearTimeout(clickFlowTimer);
+    syncFlowState();
+    clickFlowTimer = setTimeout(() => {
+      clickFlowActive = false;
+      syncFlowState();
+    }, strong ? 1400 : 1050);
+
+    const ar = area.getBoundingClientRect();
+    const rx = Number.isFinite(clientX) ? clientX - ar.left : ar.width / 2;
+    const ry = Number.isFinite(clientY) ? clientY - ar.top : ar.height / 2;
+
+    const ripple = document.createElement("div");
+    ripple.className = "nd-click-ripple";
+    ripple.style.left = `${rx}px`;
+    ripple.style.top = `${ry}px`;
+    area.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 760);
+
+    if (strong || !area.querySelector(".nd-burst")) {
+      const burst = document.createElement("div");
+      burst.className = "nd-burst nd-burst-soft";
+      area.appendChild(burst);
+      setTimeout(() => burst.remove(), 880);
+    }
+
+    area.querySelectorAll("#shelfZone, .sh-card").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const dist = Math.hypot(r.left + r.width / 2 - (ar.left + rx), r.top + r.height / 2 - (ar.top + ry));
+      el.style.setProperty("--bd", `${Math.min(180, Math.round(dist * 0.45))}ms`);
+      el.style.setProperty("--ba", strong ? "3.2px" : "2.2px");
+      el.classList.remove("nd-bump");
+      void el.offsetWidth;
+      el.classList.add("nd-bump");
+    });
+  }
+
+  area.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.button === 0 && isShelfActive()) {
+        triggerClickBurst(e.clientX, e.clientY, !!e.target.closest?.("#shelfZone, .sh-clear"));
+      }
+    },
+    { passive: true },
+  );
 
   function triggerDropBurst() {
     if (reduceMotion || getComputedStyle(area).visibility === "hidden") return;

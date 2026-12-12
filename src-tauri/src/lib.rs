@@ -4,6 +4,7 @@ mod lyrics_http;
 mod media;
 mod notifications;
 mod poller;
+mod recent_apps;
 mod shelf;
 mod shortcuts;
 mod state;
@@ -1649,6 +1650,18 @@ fn quit_notch_app(app: AppHandle) {
 }
 
 #[tauri::command]
+fn get_recent_apps() -> Vec<recent_apps::RecentAppItem> {
+    recent_apps::get_recent_apps()
+}
+
+#[tauri::command]
+fn open_recent_app(app: AppHandle, exe_path: String) -> Result<Vec<recent_apps::RecentAppItem>, String> {
+    let snap = recent_apps::open_recent_app(&exe_path)?;
+    let _ = app.emit("recent-apps-sync", snap.clone());
+    Ok(snap)
+}
+
+#[tauri::command]
 fn open_control_center_tab(app: AppHandle, state: State<'_, SharedState>, tab: Option<String>) {
     show_control_center_safe(&app, state.inner());
     if let Some(tab_id) = tab {
@@ -2092,6 +2105,8 @@ pub fn run() {
             get_notch_hidden,
             set_notch_hidden,
             quit_notch_app,
+            get_recent_apps,
+            open_recent_app,
             copy_text_to_clipboard,
             open_control_center_tab,
         ])

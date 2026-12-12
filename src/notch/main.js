@@ -476,6 +476,7 @@ listen("media-seek-sync", (ev) => media.syncSeekFromRemote(ev.payload));
 listen("lyrics-data-sync", (ev) => lyrics.applySharedData(ev.payload));
 listen("lyrics-ui-sync", (ev) => lyrics.applySharedUi(ev.payload));
 listen("notifications-sync", (ev) => notifications.applySync(ev.payload));
+listen("recent-apps-sync", (ev) => home.applyRecentApps(ev.payload));
 listen("system-stats", (ev) => {
   systemStats.applyStats(ev.payload);
   home.applyStats(ev.payload);
@@ -748,11 +749,12 @@ appWin.listen("notch-revealed", () => setTimeout(startOpeningAnimation, 50));
 
 // Init utama
 async function boot() {
-  const [cfg, curMedia, curNotifs, curStats] = await Promise.all([
+  const [cfg, curMedia, curNotifs, curStats, curRecent] = await Promise.all([
     invoke("get_config"),
     invoke("get_current_media").catch(() => null),
     invoke("get_notifications").catch(() => null),
     invoke("get_system_stats").catch(() => null),
+    invoke("get_recent_apps").catch(() => null),
   ]);
   await applyConfigData(cfg);
   if (curMedia && curMedia.has_media) media.applyMediaPayload(curMedia);
@@ -761,6 +763,7 @@ async function boot() {
     systemStats.applyStats(curStats);
     home.applyStats(curStats);
   }
+  if (curRecent) home.applyRecentApps(curRecent);
   await lyrics.hydrateFromShared();
   media.syncVolumeFromSystem();
 

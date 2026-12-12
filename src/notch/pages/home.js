@@ -123,6 +123,8 @@ export function createHomeModule({ router, mascot, playChime }) {
   const hideTxt = document.getElementById("homeHideTxt");
   const powerBtn = document.getElementById("homePowerBtn");
   const powerTxt = document.getElementById("homePowerTxt");
+  const recentRow = document.getElementById("homeRecentRow");
+  const recentAppsEl = document.getElementById("homeRecentApps");
 
   let showSeconds = true;
   let showWeather = true;
@@ -131,7 +133,10 @@ export function createHomeModule({ router, mascot, playChime }) {
   let showLine = true;
   let lineMode = "mix";
   let showNav = true;
+  let showRecent = true;
   let mascotStyle = "neko";
+  let recentAppsList = [];
+  let recentRenderSig = "";
 
   let lineOffset = 0;
   let lastHourBucket = -1;
@@ -400,7 +405,8 @@ export function createHomeModule({ router, mascot, playChime }) {
 
   function renderDock() {
     if (dockWrap) dockWrap.style.display = showNav ? "flex" : "none";
-    if (powerGrp) powerGrp.classList.toggle("solo", !showNav);
+    if (recentRow) recentRow.classList.toggle("solo", !showNav);
+    if (powerGrp) powerGrp.classList.toggle("solo", !showNav && !showRecent);
     if (!showNav || !dockEl) return;
     const enabled = router.getEnabledPages().filter((id) => id !== "home");
     dockEl.innerHTML = "";
@@ -416,6 +422,56 @@ export function createHomeModule({ router, mascot, playChime }) {
       btn.innerHTML = `<svg viewBox="0 0 24 24">${meta.icon}</svg>`;
       dockEl.appendChild(btn);
     });
+  }
+
+  function renderRecentApps(force = false) {
+    if (recentRow) {
+      recentRow.style.display = showRecent ? "flex" : "none";
+      recentRow.classList.toggle("solo", !showNav);
+    }
+    if (powerGrp) powerGrp.classList.toggle("solo", !showNav && !showRecent);
+    if (!showRecent || !recentAppsEl) return;
+
+    const top = Array.isArray(recentAppsList) ? recentAppsList.slice(0, 4) : [];
+    if (recentRow) recentRow.style.display = showRecent && top.length ? "flex" : "none";
+    const sig = top
+      .map((a) => `${a.id}:${a.running ? 1 : 0}:${a.icon_data ? 1 : 0}`)
+      .join("|");
+    if (!force && sig === recentRenderSig) return;
+    recentRenderSig = sig;
+
+    if (!top.length) {
+      recentAppsEl.innerHTML = "";
+      return;
+    }
+
+    recentAppsEl.innerHTML = top
+      .map((app) => {
+        const ch = escHtml((app.name || "A").slice(0, 1).toUpperCase());
+        const ico = app.icon_data
+          ? `<img class="home-app-ico" src="${escHtml(app.icon_data)}" alt="" draggable="false">`
+          : `<span class="home-app-mono">${ch}</span>`;
+        const dot = app.running ? `<i class="home-app-dot" aria-hidden="true"></i>` : "";
+        return `
+          <button type="button" class="home-app-pill" data-exe="${escHtml(app.exe_path)}" aria-label="${escHtml(app.name)}" title="${escHtml(app.name)} — ${escHtml(t("home.recent_open_tip"))}">
+            ${ico}
+            ${dot}
+          </button>`;
+      })
+      .join("");
+  }
+
+  function applyRecentApps(list) {
+    if (!Array.isArray(list)) return;
+    recentAppsList = list;
+    renderRecentApps(false);
+  }
+
+  function fetchRecentApps() {
+    if (!showRecent) return;
+    invoke("get_recent_apps")
+      .then((list) => applyRecentApps(list))
+      .catch(() => {});
   }
 
   function syncPinState(pinned) {
@@ -434,6 +490,7 @@ export function createHomeModule({ router, mascot, playChime }) {
       ? cfg.home_line_mode
       : "mix";
     showNav = cfg.home_show_nav !== false;
+    showRecent = cfg.home_show_recent !== false;
 
     if (prevCity !== weatherCity) {
       lastCoords = null;
@@ -445,7 +502,12 @@ export function createHomeModule({ router, mascot, playChime }) {
     renderHourlyLine(prevMode !== lineMode);
     renderWeatherUI();
     renderDock();
+    renderRecentApps(true);
     syncPinState(router.state.isPinned);
+
+    if (showRecent && !recentAppsList.length) {
+      fetchRecentApps();
+    }
 
     if (showWeather && (prevCity !== weatherCity || !weatherCache)) {
       fetchWeather(prevCity !== weatherCity);
@@ -464,11 +526,13 @@ export function createHomeModule({ router, mascot, playChime }) {
     updateClockDetails();
     renderWeatherUI();
     renderDock();
+    renderRecentApps(true);
   }
 
   function onEnter() {
     updateClockDetails();
     renderDock();
+    fetchRecentApps();
     syncPinState(router.state.isPinned);
     fetchWeather(false);
     clearInterval(secTimer);
@@ -493,7 +557,7 @@ export function createHomeModule({ router, mascot, playChime }) {
   layer?.addEventListener(
     "pointermove",
     (e) => {
-      const target = e.target.closest?.(".home-stat-pill, .home-nav-btn, .home-pet-card, .home-ctrl-pill");
+      const target = e.target.closest?.(".home-stat-pill, .home-nav-btn, .home-pet-card, .home-ctrl-pill, .home-app-pill");
       if (!target) return;
       const r = target.getBoundingClientRect();
       target.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
@@ -578,6 +642,23 @@ export function createHomeModule({ router, mascot, playChime }) {
     router.goToPage(btn.dataset.target);
   });
 
+  recentAppsEl?.addEventListener("click", (e) => {
+    const pill = e.target.closest(".home-app-pill[data-exe]");
+    if (!pill) return;
+    e.stopPropagation();
+    const exePath = pill.dataset.exe;
+    if (!exePath) return;
+    mascot.bumpActivity();
+    mascot.setMood("happy", 1000);
+    playChime?.("water_tap");
+    pill.classList.add("launched");
+    setTimeout(() => pill.classList.remove("launched"), 550);
+    if (router.state.isPinned) router.setPinned(false);
+    invoke("open_recent_app", { exePath })
+      .then((list) => applyRecentApps(list))
+      .catch(() => {});
+  });
+
   hideBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
     mascot.bumpActivity();
@@ -604,6 +685,7 @@ export function createHomeModule({ router, mascot, playChime }) {
   return {
     onConfig,
     applyStats,
+    applyRecentApps,
     syncPinState,
     refreshLanguage,
     onEnter,

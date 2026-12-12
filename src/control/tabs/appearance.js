@@ -346,6 +346,13 @@ export function renderAppearanceTab(ctx) {
           updateConfig({ home_show_nav: val }),
         ),
       ),
+      createRow(
+        t("home_cfg.recent"),
+        t("home_cfg.recent_desc"),
+        createSwitch(cfg.home_show_recent !== false, (val) =>
+          updateConfig({ home_show_recent: val }),
+        ),
+      ),
     ]),
   );
 

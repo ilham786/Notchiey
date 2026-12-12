@@ -197,6 +197,8 @@ pub struct AppConfig {
     #[serde(default = "default_true")]
     pub home_show_nav: bool,
     #[serde(default = "default_true")]
+    pub home_show_recent: bool,
+    #[serde(default = "default_true")]
     pub enable_music: bool,
     #[serde(default = "default_true")]
     pub enable_pomo: bool,
@@ -319,6 +321,7 @@ impl Default for AppConfig {
             home_show_line: true,
             home_line_mode: default_home_line_mode(),
             home_show_nav: true,
+            home_show_recent: true,
             enable_music: true,
             enable_pomo: true,
             enable_water: true,

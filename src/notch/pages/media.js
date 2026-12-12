@@ -50,6 +50,7 @@ export function createMediaModule({
   let lastTickMs = performance.now();
   let albumArtGlow = true;
   let cachedAlbumGradient = "";
+  let cachedAlbumPalette = null;
 
   // Volume state
   let sysVol = 50;
@@ -59,11 +60,49 @@ export function createMediaModule({
   let pendingVol = null;
   let volTimer = null;
 
+  function applyMusicAuraPalette() {
+    const musicLayer = document.getElementById("musicLayer");
+    const lyricsLayer = document.getElementById("lyricsLayer");
+    const useAlbum = albumArtGlow && cachedAlbumPalette;
+    [musicLayer, lyricsLayer].forEach((el) => {
+      if (!el) return;
+      if (useAlbum) {
+        el.style.setProperty("--ma-1", cachedAlbumPalette.c1);
+        el.style.setProperty("--ma-2", cachedAlbumPalette.c2);
+        el.style.setProperty("--ma-3", cachedAlbumPalette.c3);
+        el.classList.add("has-album-aura");
+      } else {
+        el.style.removeProperty("--ma-1");
+        el.style.removeProperty("--ma-2");
+        el.style.removeProperty("--ma-3");
+        el.classList.remove("has-album-aura");
+      }
+    });
+  }
+
   function syncActiveMusicGlow() {
     document.documentElement.style.setProperty(
       "--lyr-glow",
       albumArtGlow && cachedAlbumGradient ? cachedAlbumGradient : "var(--glow)",
     );
+    applyMusicAuraPalette();
+  }
+
+  function triggerMusicAuraPulse(clientX, clientY) {
+    const layer = document.getElementById("musicLayer");
+    const aura = document.getElementById("musicAuraLayer");
+    if (!layer || !aura) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    const rect = layer.getBoundingClientRect();
+    const rx = Number.isFinite(clientX) ? clientX - rect.left : 74;
+    const ry = Number.isFinite(clientY) ? clientY - rect.top : 44;
+
+    const ripple = document.createElement("div");
+    ripple.className = "ma-click-ripple";
+    ripple.style.left = `${rx}px`;
+    ripple.style.top = `${ry}px`;
+    aura.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 780);
   }
 
   function setAlbumBackdrop(dataUrl) {
@@ -83,6 +122,7 @@ export function createMediaModule({
   function extractAlbumGradient(dataUrl) {
     if (!dataUrl) {
       cachedAlbumGradient = "";
+      cachedAlbumPalette = null;
       syncActiveMusicGlow();
       setAlbumBackdrop("");
       return;
@@ -100,15 +140,58 @@ export function createMediaModule({
         g = 0,
         b = 0,
         cnt = 0;
+      let bestVib = null;
+      let bestVibScore = -1;
+      let bestSec = null;
+      let bestSecScore = -1;
+
       for (let i = 0; i < d.length; i += 4) {
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
+        const pr = d[i],
+          pg = d[i + 1],
+          pb = d[i + 2];
+        r += pr;
+        g += pg;
+        b += pb;
         cnt++;
+
+        const mx = Math.max(pr, pg, pb);
+        const mn = Math.min(pr, pg, pb);
+        const sat = mx - mn;
+        const luma = (pr * 0.299 + pg * 0.587 + pb * 0.114);
+        // Favor luminous saturated cover tones without washed-out white
+        const score = sat * (luma > 32 && luma < 232 ? 1.25 : 0.45);
+        if (score > bestVibScore) {
+          bestVibScore = score;
+          bestVib = [pr, pg, pb];
+        } else if (score > bestSecScore && bestVib) {
+          const dist =
+            Math.abs(pr - bestVib[0]) +
+            Math.abs(pg - bestVib[1]) +
+            Math.abs(pb - bestVib[2]);
+          if (dist > 70) {
+            bestSecScore = score;
+            bestSec = [pr, pg, pb];
+          }
+        }
       }
+
       r = Math.round(r / cnt);
       g = Math.round(g / cnt);
       b = Math.round(b / cnt);
+
+      const vib = bestVib || [r, g, b];
+      const sec = bestSec || [
+        Math.min(255, Math.round(r * 0.8 + 42)),
+        Math.min(255, Math.round(g * 0.85 + 36)),
+        Math.min(255, Math.round(b * 0.9 + 48)),
+      ];
+
+      const lift = (v, amt) => Math.min(248, Math.max(28, Math.round(v + amt)));
+      const ac1 = `rgb(${lift(vib[0], 34)}, ${lift(vib[1], 34)}, ${lift(vib[2], 38)})`;
+      const ac2 = `rgb(${lift(r, 12)}, ${lift(g, 12)}, ${lift(b, 16)})`;
+      const ac3 = `rgb(${lift(sec[0], 28)}, ${lift(sec[1], 28)}, ${lift(sec[2], 34)})`;
+      cachedAlbumPalette = { c1: ac1, c2: ac2, c3: ac3 };
+
       const c1 = `rgb(${Math.min(255, r + 35)}, ${Math.min(255, g + 35)}, ${Math.min(255, b + 45)})`;
       const c2 = `rgb(${Math.max(16, r - 20)}, ${Math.max(16, g - 20)}, ${Math.max(24, b - 10)})`;
       cachedAlbumGradient = `linear-gradient(90deg, ${c2}, ${c1} 50%, ${c2})`;
@@ -169,6 +252,10 @@ export function createMediaModule({
     document
       .querySelectorAll(".js-bars")
       .forEach((b) => b.classList.toggle("playing", router.state.isPlaying));
+    const musicLayer = document.getElementById("musicLayer");
+    if (musicLayer) {
+      musicLayer.classList.toggle("is-playing", router.state.isPlaying);
+    }
     const playPath = router.state.isPlaying
       ? "M7 5h4v14H7zM13 5h4v14h-4z"
       : "M8 5v14l11-7z";
@@ -309,6 +396,7 @@ export function createMediaModule({
   document.querySelectorAll(".js-media-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      triggerMusicAuraPulse(e.clientX, e.clientY);
       invoke("media_action", { action: btn.dataset.act }).catch(() => {});
     });
   });
@@ -316,6 +404,7 @@ export function createMediaModule({
   document.querySelectorAll(".js-prog-bar").forEach((bar) => {
     bar.addEventListener("click", (e) => {
       e.stopPropagation();
+      triggerMusicAuraPulse(e.clientX, e.clientY);
       if (curDur <= 0) return;
       const rect = bar.getBoundingClientRect();
       const frac = Math.max(

@@ -1530,6 +1530,13 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
 
                 // G. 6 Extra System Peeks
                 extra_peeks.tick(&app, &state, &rt);
+
+                // H. Live Recent Windows Apps tracker (~480ms)
+                if tick == 2 || tick % 12 == 0 {
+                    if let Some(recent_snap) = crate::recent_apps::poll_foreground_change() {
+                        let _ = app.emit("recent-apps-sync", recent_snap);
+                    }
+                }
             }
         }
     });
