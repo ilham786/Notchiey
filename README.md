@@ -10,7 +10,7 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v2.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.0.0-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -28,6 +28,8 @@
 **Notchiey** transforms the top edge of your Windows 10 or Windows 11 display into a fast, living desktop companion. Running lightly in the background with deferred non-blocking startup, Notchiey keeps your media, lyrics, notifications, system health, files, quick shortcuts, and daily productivity tools one glance or hover away.
 
 Customize every detail from the **Control Center**—accessible from the **System Tray**, inside the Notch **Home Hub**, or gently introduced once on your very first launch via the inline **Quick Essentials** card.
+
+🌐 **Showcase Website:** Open [docs/index.html](docs/index.html) (GitHub Pages ready) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page.
 
 ---
 
@@ -101,7 +103,7 @@ Notchiey/
 │   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
 │   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
 └── src-tauri/
-    ├── tauri.conf.json              # App metadata (com.notchiey.app · v2.1.2)
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.0.0)
     ├── icons/                       # Unified Notchiey app logo & installer icons
     └── src/
         ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
@@ -144,11 +146,11 @@ pnpm tauri build --bundles nsis
 ```
 
 The installer output is generated at:
-`src-tauri/target/release/bundle/nsis/Notchiey_2.1.2_x64-setup.exe`
+`src-tauri/target/release/bundle/nsis/Notchiey_3.0.0_x64-setup.exe`
 
 ---
 
-## 📦 Release v2.1.2 Summary
+## 📦 Release v3.0.0 Summary
 
 - **Brand & Logo Unification:** Unified Notchiey identity, custom dark glass pill emblem (`src-tauri/icons/logo.png`), and Developer Credit **ILHAM FAROOQUE**.
 - **Smooth First-Launch Boot & Onboarding:** Deferred background initialization eliminates startup stutter and presents a calm, **once-only Quick Essentials** card in Control Center on first install.
@@ -169,9 +171,28 @@ Notchiey is open-source software licensed under the [MIT License](LICENSE) — C
 
 ---
 
+## 👨‍💻 Developer
+
+Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.instagram.com/relativistic.dev/)).
+
+<p>
+  <a href="https://www.instagram.com/relativistic.dev/">
+    <img src="https://img.shields.io/badge/Instagram-%40relativistic.dev-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram @relativistic.dev" />
+  </a>
+  <a href="https://github.com/ilham786/Notchiey">
+    <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
+  </a>
+  <a href="https://github.com/ilham786/Notchiey/releases">
+    <img src="https://img.shields.io/badge/Releases-v3.0.0-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
+  </a>
+</p>
+
+---
+
 <div align="center">
   <strong>Developed by ILHAM FAROOQUE</strong> &middot;
-  <a href="https://github.com/ilham786/Notchiey">GitHub Repository</a> &middot;
+  <a href="https://www.instagram.com/relativistic.dev/">Instagram (@relativistic.dev)</a> &middot;
+  <a href="https://github.com/ilham786/Notchiey">GitHub</a> &middot;
   <a href="https://github.com/ilham786/Notchiey/releases">Releases</a>
   <br/>
   <sub>Built with Rust, Tauri v2, and precision craft for Windows.</sub>
