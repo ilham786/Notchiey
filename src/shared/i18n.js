@@ -472,6 +472,13 @@ const BUILTIN = {
     "uninst.log_s2": "Removing selected local data / WebView cache...",
     "uninst.log_s2_skip": "Data & cache cleanup skipped per your settings.",
     "uninst.log_s3": "Starting PID-monitored Windows removal worker & exiting...",
+    "uninst.simple_wipe_d": "Also delete config, To-Dos, Calendar & File Shelf (cache and startup clean automatically)",
+    "uninst.simple_ready": "Click Uninstall Notchiey when ready",
+    "uninst.simple_confirm_btn": "Click Again to Confirm",
+    "uninst.simple_confirm_hint": "Click again within 5 seconds to start removal",
+    "uninst.simple_s1": "Stop Notch",
+    "uninst.simple_s2": "Clean Files",
+    "uninst.simple_s3": "Uninstall App",
 
     /* Kunci untuk Notch */
     "notch.no_media": "No media playing",
@@ -993,6 +1000,13 @@ const BUILTIN = {
     "uninst.log_s2": "Menghapus data lokal / cache WebView terpilih...",
     "uninst.log_s2_skip": "Pembersihan data & cache dilewati sesuai opsi Anda.",
     "uninst.log_s3": "Menjalankan worker pembersih Windows dan keluar dari aplikasi...",
+    "uninst.simple_wipe_d": "Hapus juga konfigurasi, To-Do, Kalender & File Shelf (cache & startup otomatis dibersihkan)",
+    "uninst.simple_ready": "Klik Copot Notchiey jika sudah siap",
+    "uninst.simple_confirm_btn": "Klik Lagi untuk Konfirmasi",
+    "uninst.simple_confirm_hint": "Klik sekali lagi dalam 5 detik untuk mulai mencopot",
+    "uninst.simple_s1": "Hentikan Notch",
+    "uninst.simple_s2": "Bersihkan File",
+    "uninst.simple_s3": "Copot Aplikasi",
 
     "notch.no_media": "Tidak ada media",
     "notch.play_hint": "Putar lagu di Spotify / Browser",

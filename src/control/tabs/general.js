@@ -371,13 +371,13 @@ export function renderGeneralTab(ctx) {
   const miniDotsWrap = document.createElement("div");
   miniDotsWrap.className = "sec-mini-dots";
 
-  function renderOrderStrip() {
+  function renderOrderStrip(orderArr = currentOrder) {
     orderStrip.innerHTML = "";
     miniDotsWrap.innerHTML = "";
     miniDotsWrap.dataset.align = cfg.section_dots_align || "center";
 
     let activeRank = 0;
-    currentOrder.forEach((id) => {
+    orderArr.forEach((id) => {
       const item = SECTION_BY_ID[id];
       const isOn = cfg[item.key] !== false;
       if (isOn) activeRank++;
@@ -402,10 +402,9 @@ export function renderGeneralTab(ctx) {
   stripRow.className = "row stack";
   stripRow.append(stripHeader, stripPreviewBox);
 
-  // Full-Width Sortable Section List
+  // Full-Width Sortable Section List (Pointer-Event 60fps Drag Reordering — immune to WebView2 DnD interception)
   const secList = document.createElement("div");
   secList.className = "sec-rows-list";
-  let dragSrcId = null;
 
   function moveSection(fromIdx, toIdx) {
     if (toIdx < 0 || toIdx >= currentOrder.length || fromIdx === toIdx) return;
@@ -415,16 +414,17 @@ export function renderGeneralTab(ctx) {
     updateConfig({ section_order: normalizeOrder(next) }, { rerender: true });
   }
 
+  const rowEls = [];
+
   currentOrder.forEach((id, idx) => {
     const item = SECTION_BY_ID[id];
     const isOn = cfg[item.key] !== false;
     const row = document.createElement("div");
     row.className = "sec-row" + (isOn ? " on" : "");
-    row.draggable = true;
     row.dataset.secId = id;
 
     row.innerHTML = `
-      <span class="sec-drag-grip" aria-hidden="true">⋮⋮</span>
+      <span class="sec-drag-grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span>
       <span class="sec-pos-badge">${idx + 1}</span>
       <span class="sec-row-ico"><svg viewBox="0 0 24 24">${item.icon}</svg></span>
       <span class="sec-row-info">
@@ -456,38 +456,131 @@ export function renderGeneralTab(ctx) {
       moveSection(idx, idx + 1);
     });
 
-    row.addEventListener("dragstart", (e) => {
-      dragSrcId = id;
-      row.classList.add("dragging");
-      if (e.dataTransfer) {
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", id);
-      }
-    });
-    row.addEventListener("dragend", () => {
-      dragSrcId = null;
-      row.classList.remove("dragging");
-      secList.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
-    });
-    row.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      if (!dragSrcId || dragSrcId === id) return;
-      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-      row.classList.add("drag-over");
-    });
-    row.addEventListener("dragleave", () => {
-      row.classList.remove("drag-over");
-    });
-    row.addEventListener("drop", (e) => {
-      e.preventDefault();
-      row.classList.remove("drag-over");
-      const srcId = dragSrcId || e.dataTransfer?.getData("text/plain");
-      if (!srcId || srcId === id) return;
-      const fromIdx = currentOrder.indexOf(srcId);
-      const toIdx = currentOrder.indexOf(id);
-      if (fromIdx !== -1 && toIdx !== -1) moveSection(fromIdx, toIdx);
+    row.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest("button, input, label, .switch, .sc-mv")) return;
+
+      const startIdx = idx;
+      const startY = e.clientY;
+      const pointerId = e.pointerId;
+      let started = false;
+      let targetIdx = startIdx;
+      let slotStep = 48;
+      let rowMids = [];
+
+      const measureSlots = () => {
+        const rects = rowEls.map((el) => el.getBoundingClientRect());
+        if (rects.length >= 2) {
+          slotStep = rects[1].top - rects[0].top;
+        } else if (rects.length === 1) {
+          slotStep = rects[0].height + 6;
+        }
+        rowMids = rects.map((r) => r.top + r.height / 2);
+      };
+
+      const applyDisplacement = (dy) => {
+        row.style.transform = `translate3d(0, ${dy}px, 0) scale(1.018)`;
+        const draggedCenter = rowMids[startIdx] + dy;
+        let nextTarget = startIdx;
+        for (let i = 0; i < rowMids.length; i++) {
+          if (i < startIdx && draggedCenter < rowMids[i]) {
+            nextTarget = Math.min(nextTarget, i);
+          } else if (i > startIdx && draggedCenter > rowMids[i]) {
+            nextTarget = Math.max(nextTarget, i);
+          }
+        }
+
+        if (nextTarget !== targetIdx) {
+          targetIdx = nextTarget;
+          rowEls.forEach((el, i) => {
+            if (i === startIdx) return;
+            let shift = 0;
+            if (startIdx < targetIdx && i > startIdx && i <= targetIdx) {
+              shift = -slotStep;
+            } else if (startIdx > targetIdx && i >= targetIdx && i < startIdx) {
+              shift = slotStep;
+            }
+            el.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : "";
+            const badge = el.querySelector(".sec-pos-badge");
+            if (badge) {
+              const displayIdx =
+                startIdx < targetIdx && i > startIdx && i <= targetIdx
+                  ? i
+                  : startIdx > targetIdx && i >= targetIdx && i < startIdx
+                    ? i + 2
+                    : i + 1;
+              badge.textContent = String(displayIdx);
+            }
+          });
+
+          const selfBadge = row.querySelector(".sec-pos-badge");
+          if (selfBadge) selfBadge.textContent = String(targetIdx + 1);
+
+          const liveOrder = [...currentOrder];
+          const [moved] = liveOrder.splice(startIdx, 1);
+          liveOrder.splice(targetIdx, 0, moved);
+          renderOrderStrip(liveOrder);
+        }
+      };
+
+      const cleanup = (commit) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        if (started) {
+          try {
+            if (row.hasPointerCapture(pointerId)) row.releasePointerCapture(pointerId);
+          } catch {}
+          secList.classList.remove("is-dragging");
+          row.classList.remove("dragging");
+          rowEls.forEach((el) => {
+            el.style.transform = "";
+          });
+          if (commit && targetIdx !== startIdx) {
+            moveSection(startIdx, targetIdx);
+          } else {
+            rowEls.forEach((el, i) => {
+              const badge = el.querySelector(".sec-pos-badge");
+              if (badge) badge.textContent = String(i + 1);
+            });
+            renderOrderStrip(currentOrder);
+          }
+        }
+      };
+
+      const onMove = (ev) => {
+        if (ev.pointerId !== pointerId) return;
+        const dy = ev.clientY - startY;
+        if (!started) {
+          if (Math.abs(dy) < 5) return;
+          started = true;
+          measureSlots();
+          secList.classList.add("is-dragging");
+          row.classList.add("dragging");
+          try {
+            row.setPointerCapture(pointerId);
+          } catch {}
+        }
+        ev.preventDefault();
+        applyDisplacement(dy);
+      };
+
+      const onUp = (ev) => {
+        if (ev.pointerId !== pointerId) return;
+        cleanup(true);
+      };
+
+      const onCancel = (ev) => {
+        if (ev.pointerId !== pointerId) return;
+        cleanup(false);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
     });
 
+    rowEls.push(row);
     secList.appendChild(row);
   });
 

@@ -580,12 +580,16 @@ input:disabled { opacity: .4; cursor: not-allowed; }
 .sec-mini-dots i { display: block; width: 5px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .28); }
 .sec-mini-dots i.on { width: 14px; background: var(--c1); box-shadow: 0 0 8px color-mix(in srgb, var(--c1) 50%, transparent); }
 
-.sec-rows-list { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
+.sec-rows-list { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; position: relative; }
+.sec-rows-list.is-dragging { user-select: none; }
+.sec-rows-list.is-dragging .sec-row:not(.dragging) {
+  transition: transform .22s cubic-bezier(0.23, 1, 0.32, 1), opacity .18s ease;
+}
 .sec-row {
   display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px;
   background-color: var(--comp-surface);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(var(--glass-rim) * .45));
-  cursor: grab; opacity: .58;
+  cursor: grab; opacity: .58; touch-action: none; user-select: none;
   transition: transform .18s var(--spring-soft), box-shadow .18s ease, background .18s ease, opacity .18s ease;
 }
 .sec-row.on {
@@ -596,13 +600,25 @@ input:disabled { opacity: .4; cursor: not-allowed; }
     inset 0 0 0 1px color-mix(in srgb, var(--c1) 24%, rgba(255, 255, 255, calc(var(--glass-rim) * .55)));
 }
 .sec-row:hover { background: rgba(255, 255, 255, .065); opacity: 1; }
-.sec-row:active { cursor: grabbing; }
-.sec-row.dragging { opacity: .4; transform: scale(.985); }
+.sec-row:hover .sec-drag-grip { opacity: 1; color: var(--c1); }
+.sec-row.dragging {
+  position: relative;
+  z-index: 60;
+  opacity: 1;
+  cursor: grabbing;
+  transition: none !important;
+  will-change: transform;
+  background-color: color-mix(in srgb, var(--c1) 14%, var(--comp-surface));
+  box-shadow:
+    0 18px 36px -8px rgba(0, 0, 0, .72),
+    0 0 0 1.5px var(--c1),
+    inset 0 1px 0 rgba(255, 255, 255, .28);
+}
 .sec-row.drag-over {
   opacity: 1;
   box-shadow: 0 0 0 2px var(--c1), 0 8px 20px -8px color-mix(in srgb, var(--c1) 55%, transparent);
 }
-.sec-drag-grip { font-size: 11px; letter-spacing: -.12em; color: var(--mist); opacity: .55; flex-shrink: 0; }
+.sec-drag-grip { font-size: 12px; letter-spacing: -.12em; color: var(--mist); opacity: .62; flex-shrink: 0; transition: color .16s ease, opacity .16s ease; }
 .sec-pos-badge {
   width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
   display: grid; place-items: center; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums;
@@ -763,17 +779,77 @@ input:disabled { opacity: .4; cursor: not-allowed; }
   font-size: 11px; color: var(--danger); margin-bottom: 10px;
   padding: 6px 10px; border-radius: 9px; background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
-.uninst-safety-bar {
+.uninst-simple-card {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.uninst-wipe-row {
+  margin: 0 !important;
+  padding: 4px 0 12px !important;
+  border-bottom: 1px solid var(--divider) !important;
+}
+.uninst-flow-wrap {
   display: flex; flex-direction: column; gap: 10px;
+}
+.uninst-flow-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.uninst-flow-msg {
+  font-size: 11.5px; color: var(--mist); line-height: 1.35;
+}
+.uninst-rail {
+  height: 5px; border-radius: 99px; overflow: hidden;
+  background: var(--well-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.uninst-rail-fill {
+  width: 0%; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--c1), #ff5c76);
+  transition: width .32s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.uninst-mini-steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.uninst-mstep {
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 550; color: var(--mist);
+  background: rgba(255, 255, 255, .03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.uninst-mstep i {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font: 700 9.5px var(--ui); font-style: normal;
+  background: rgba(255, 255, 255, .08); color: var(--mist);
+}
+.uninst-mstep[data-status="running"] {
+  color: #ffc857; background: rgba(255, 200, 87, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 87, .3);
+}
+.uninst-mstep[data-status="running"] i { color: #ffc857; background: rgba(255, 200, 87, .2); }
+.uninst-mstep[data-status="done"] {
+  color: #33e07a; background: rgba(51, 224, 122, .07);
+  box-shadow: inset 0 0 0 1px rgba(51, 224, 122, .25);
+}
+.uninst-mstep[data-status="done"] i { color: #33e07a; background: rgba(51, 224, 122, .2); }
+.uninst-mstep[data-status="error"] {
+  color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.uninst-simple-acts {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding-top: 8px; border-top: 1px solid var(--divider);
 }
-.uninst-arm-wrap {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 8px 10px; border-radius: 10px;
-  background: color-mix(in srgb, var(--danger) 7%, rgba(255, 255, 255, .03));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 24%, transparent);
+.uninst-exec-btn {
+  min-width: 172px;
+  transition: transform .18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow .2s ease, background .2s ease !important;
 }
-.uninst-act-btns { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.uninst-exec-btn.is-armed {
+  box-shadow: 0 0 0 2px #ff8da1, 0 10px 24px -6px rgba(255, 92, 118, .55) !important;
+  animation: uninstArmPulse 1.1s ease-in-out infinite;
+}
+@keyframes uninstArmPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
 .g-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Time & Date Tab Live Preview Capsule */

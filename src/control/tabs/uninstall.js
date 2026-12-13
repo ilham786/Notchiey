@@ -33,14 +33,12 @@ export function renderUninstallTab(ctx) {
 
   const frag = document.createDocumentFragment();
 
-  let clearCache = true;
   let removeData = false;
-  let silent = false;
-  let armed = false;
+  let confirmArmed = false;
+  let confirmTimer = null;
   let running = false;
-  let cachedInfo = null;
 
-  // 1. Dedicated Hero / System Scan Card
+  // 1. Hero / System Scan Card (exact clean layout as requested)
   const heroCard = document.createElement("div");
   heroCard.className = "card padded uninst-hero-card";
   heroCard.innerHTML = `
@@ -81,82 +79,47 @@ export function renderUninstallTab(ctx) {
   `;
   frag.appendChild(heroCard);
 
-  // 2. Removal Options Card
-  frag.appendChild(createSectionTitle(t("uninst.sec_opts")));
-
-  const swCache = createSwitch(clearCache, (v) => {
-    clearCache = !!v;
-    syncStepSummary();
-  });
-  const cacheRow = createRow(t("uninst.opt_cache_t"), t("uninst.opt_cache_d"), swCache);
+  // 2. Simple One-Card Action Panel
+  const actionCard = document.createElement("div");
+  actionCard.className = "card padded uninst-simple-card";
 
   const swData = createSwitch(removeData, (v) => {
     removeData = !!v;
-    syncStepSummary();
   });
-  const dataRow = createRow(t("about.uninst_wipe_t"), t("about.uninst_wipe_d"), swData);
+  const dataRow = createRow(
+    t("about.uninst_wipe_t"),
+    t("uninst.simple_wipe_d"),
+    swData,
+  );
+  dataRow.classList.add("uninst-wipe-row");
+  actionCard.appendChild(dataRow);
 
-  const swSilent = createSwitch(silent, (v) => {
-    silent = !!v;
-    syncStepSummary();
-  });
-  const silentRow = createRow(t("uninst.opt_silent_t"), t("uninst.opt_silent_d"), swSilent);
-
-  frag.appendChild(createCard([cacheRow, dataRow, silentRow]));
-
-  // 3. Live Multi-Step Execution Pipeline Card
-  const statusBadge = document.createElement("span");
-  statusBadge.className = "uninst-live-badge";
-  statusBadge.id = "uninstLiveBadge";
-  statusBadge.textContent = t("uninst.state_ready");
-  frag.appendChild(createSectionTitle(t("uninst.sec_pipeline"), statusBadge));
-
-  const pipeCard = document.createElement("div");
-  pipeCard.className = "card padded uninst-pipe-card";
-  pipeCard.innerHTML = `
-    <div class="uninst-step-list">
-      <div class="uninst-step-item" data-step="1" data-status="pending">
-        <span class="uninst-step-dot">1</span>
-        <div class="uninst-step-txt">
-          <b>${escHtml(t("uninst.s1_title"))}</b>
-          <small id="uninstS1Desc">${escHtml(t("uninst.s1_desc"))}</small>
-        </div>
-        <span class="uninst-step-state" id="uninstS1State">${escHtml(t("uninst.st_wait"))}</span>
-      </div>
-      <div class="uninst-step-item" data-step="2" data-status="pending">
-        <span class="uninst-step-dot">2</span>
-        <div class="uninst-step-txt">
-          <b>${escHtml(t("uninst.s2_title"))}</b>
-          <small id="uninstS2Desc">${escHtml(t("uninst.s2_desc_default"))}</small>
-        </div>
-        <span class="uninst-step-state" id="uninstS2State">${escHtml(t("uninst.st_wait"))}</span>
-      </div>
-      <div class="uninst-step-item" data-step="3" data-status="pending">
-        <span class="uninst-step-dot">3</span>
-        <div class="uninst-step-txt">
-          <b>${escHtml(t("uninst.s3_title"))}</b>
-          <small id="uninstS3Desc">${escHtml(t("about.uninst_step3"))}</small>
-        </div>
-        <span class="uninst-step-state" id="uninstS3State">${escHtml(t("uninst.st_wait"))}</span>
-      </div>
+  const flowWrap = document.createElement("div");
+  flowWrap.className = "uninst-flow-wrap";
+  flowWrap.innerHTML = `
+    <div class="uninst-flow-head">
+      <span class="uninst-flow-msg" id="uninstFlowMsg">${escHtml(t("uninst.simple_ready"))}</span>
+      <span class="uninst-live-badge" id="uninstLiveBadge">${escHtml(t("uninst.state_ready"))}</span>
     </div>
-
-    <div class="uninst-log" id="uninstLiveLog" aria-live="polite"></div>
-
+    <div class="uninst-rail">
+      <div class="uninst-rail-fill" id="uninstRailFill"></div>
+    </div>
+    <div class="uninst-mini-steps">
+      <span class="uninst-mstep" data-step="1"><i>1</i>${escHtml(t("uninst.simple_s1"))}</span>
+      <span class="uninst-mstep" data-step="2"><i>2</i>${escHtml(t("uninst.simple_s2"))}</span>
+      <span class="uninst-mstep" data-step="3"><i>3</i>${escHtml(t("uninst.simple_s3"))}</span>
+    </div>
     <div class="uninst-err" id="uninstErrBox" style="display:none"></div>
-
-    <div class="uninst-safety-bar">
-      <div class="uninst-arm-wrap" id="uninstArmSlot"></div>
-      <div class="uninst-act-btns">
-        <button type="button" class="g-btn" id="uninstResetBtn">${escHtml(t("about.uninst_reset_instead"))}</button>
-        <button type="button" class="g-btn danger-solid" id="uninstExecuteBtn" disabled>
-          <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-          <span id="uninstExecLbl">${escHtml(t("uninst.exec_btn"))}</span>
-        </button>
-      </div>
+    <div class="uninst-simple-acts">
+      <button type="button" class="g-btn" id="uninstResetBtn">${escHtml(t("about.uninst_reset_instead"))}</button>
+      <button type="button" class="g-btn danger-solid uninst-exec-btn" id="uninstExecuteBtn">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        <span id="uninstExecLbl">${escHtml(t("uninst.exec_btn"))}</span>
+      </button>
     </div>
   `;
-  frag.appendChild(pipeCard);
+  actionCard.appendChild(flowWrap);
+  frag.appendChild(actionCard);
 
   const channelPill = heroCard.querySelector("#uninstChannelPill");
   const rescanBtn = heroCard.querySelector("#uninstRescanBtn");
@@ -165,65 +128,34 @@ export function renderUninstallTab(ctx) {
   const cacheSizeEl = heroCard.querySelector("#uninstCacheSize");
   const autostartEl = heroCard.querySelector("#uninstAutostartState");
 
-  const s2DescEl = pipeCard.querySelector("#uninstS2Desc");
-  const s3DescEl = pipeCard.querySelector("#uninstS3Desc");
-  const logEl = pipeCard.querySelector("#uninstLiveLog");
-  const errEl = pipeCard.querySelector("#uninstErrBox");
-  const armSlot = pipeCard.querySelector("#uninstArmSlot");
-  const resetBtn = pipeCard.querySelector("#uninstResetBtn");
-  const execBtn = pipeCard.querySelector("#uninstExecuteBtn");
-  const execLbl = pipeCard.querySelector("#uninstExecLbl");
+  const flowMsgEl = flowWrap.querySelector("#uninstFlowMsg");
+  const statusBadge = flowWrap.querySelector("#uninstLiveBadge");
+  const railFill = flowWrap.querySelector("#uninstRailFill");
+  const errEl = flowWrap.querySelector("#uninstErrBox");
+  const resetBtn = flowWrap.querySelector("#uninstResetBtn");
+  const execBtn = flowWrap.querySelector("#uninstExecuteBtn");
+  const execLbl = flowWrap.querySelector("#uninstExecLbl");
 
-  const swArm = createSwitch(false, (v) => {
-    if (running) return;
-    armed = !!v;
-    execBtn.disabled = !armed;
-  });
-  armSlot.innerHTML = `<div class="lbl-wrap"><b>${escHtml(t("uninst.arm_t"))}</b><small>${escHtml(t("uninst.arm_d"))}</small></div>`;
-  armSlot.appendChild(swArm);
-
-  function appendLog(tag, msg) {
-    const line = document.createElement("div");
-    line.className = "uninst-log-line";
-    line.innerHTML = `<span class="uninst-ts">${escHtml(nowStamp())}</span><span class="uninst-tag">[${escHtml(tag)}]</span><span>${escHtml(msg)}</span>`;
-    logEl.appendChild(line);
-    logEl.scrollTop = logEl.scrollHeight;
-  }
-
-  function setStepState(num, status, stateText) {
-    const item = pipeCard.querySelector(`.uninst-step-item[data-step="${num}"]`);
-    const dot = item?.querySelector(".uninst-step-dot");
-    const st = pipeCard.querySelector(`#uninstS${num}State`);
-    if (!item || !dot || !st) return;
-    item.dataset.status = status;
-    st.textContent = stateText;
-    if (status === "done") dot.innerHTML = "&#10003;";
-    else if (status === "error") dot.textContent = "!";
-    else if (status === "skipped") dot.textContent = "—";
-    else dot.textContent = String(num);
-  }
-
-  function syncStepSummary() {
-    if (!clearCache && !removeData) {
-      s2DescEl.textContent = t("uninst.s2_desc_keep");
-    } else if (clearCache && removeData) {
-      s2DescEl.textContent = t("uninst.s2_desc_both");
-    } else if (removeData) {
-      s2DescEl.textContent = t("uninst.s2_desc_data");
-    } else {
-      s2DescEl.textContent = t("uninst.s2_desc_cache");
+  function setMiniStep(num, status) {
+    const el = flowWrap.querySelector(`.uninst-mstep[data-step="${num}"]`);
+    if (!el) return;
+    el.dataset.status = status;
+    const ico = el.querySelector("i");
+    if (ico) {
+      ico.innerHTML = status === "done" ? "&#10003;" : status === "error" ? "!" : String(num);
     }
+  }
 
-    if (cachedInfo) {
-      if (cachedInfo.channel === "dev") {
-        s3DescEl.textContent = t("about.uninst_step3_dev");
-      } else if (cachedInfo.channel === "msix") {
-        s3DescEl.textContent = t("about.uninst_step3_msix");
-      } else if (cachedInfo.channel === "nsis" || cachedInfo.channel === "msi") {
-        s3DescEl.textContent = `${t("about.uninst_step3")} (${cachedInfo.uninstaller_target || cachedInfo.channel.toUpperCase()})`;
-      } else {
-        s3DescEl.textContent = t("uninst.s3_desc_portable");
-      }
+  function disarmConfirm() {
+    confirmArmed = false;
+    if (confirmTimer) {
+      clearTimeout(confirmTimer);
+      confirmTimer = null;
+    }
+    execBtn.classList.remove("is-armed");
+    if (!running) {
+      execLbl.textContent = t("uninst.exec_btn");
+      flowMsgEl.textContent = t("uninst.simple_ready");
     }
   }
 
@@ -232,7 +164,6 @@ export function renderUninstallTab(ctx) {
     channelPill.textContent = t("about.uninst_detecting");
     try {
       const info = await getUninstallInfo?.();
-      cachedInfo = info || null;
       if (info) {
         channelPill.textContent = channelLabel(info.channel);
         installDirEl.textContent = info.install_dir || "—";
@@ -245,17 +176,11 @@ export function renderUninstallTab(ctx) {
           ? t("uninst.startup_on")
           : t("uninst.startup_off");
         autostartEl.classList.toggle("is-on", !!info.autostart_enabled);
-        appendLog(
-          "scan",
-          `${channelLabel(info.channel)} · Data ${formatKb(info.data_size_kb)} · Cache ${formatKb(info.cache_size_kb)} · Target: ${info.uninstaller_target}`,
-        );
       }
-    } catch (err) {
+    } catch {
       channelPill.textContent = channelLabel("portable");
-      appendLog("scan", `Scan warning: ${String(err)}`);
     } finally {
       rescanBtn.disabled = false;
-      syncStepSummary();
     }
   }
 
@@ -268,72 +193,71 @@ export function renderUninstallTab(ctx) {
   });
 
   execBtn.addEventListener("click", async () => {
-    if (!armed || running) return;
+    if (running) return;
+    if (!confirmArmed) {
+      confirmArmed = true;
+      execBtn.classList.add("is-armed");
+      execLbl.textContent = t("uninst.simple_confirm_btn");
+      flowMsgEl.textContent = t("uninst.simple_confirm_hint");
+      confirmTimer = setTimeout(disarmConfirm, 5000);
+      return;
+    }
+
+    if (confirmTimer) {
+      clearTimeout(confirmTimer);
+      confirmTimer = null;
+    }
+    confirmArmed = false;
     running = true;
+    execBtn.classList.remove("is-armed");
     execBtn.disabled = true;
     resetBtn.disabled = true;
     rescanBtn.disabled = true;
-    swArm.disabled = true;
-    swCache.disabled = true;
     swData.disabled = true;
-    swSilent.disabled = true;
     errEl.style.display = "none";
     statusBadge.textContent = t("uninst.state_running");
     statusBadge.dataset.state = "running";
     execLbl.textContent = t("about.uninst_running");
 
     try {
-      // Step 1: Registry startup + shortcuts + detach notch overlay windows
-      setStepState(1, "running", t("uninst.st_run"));
-      appendLog("1/3", t("uninst.log_s1"));
-      const r1 = await uninstallCleanupStartup();
-      setStepState(1, "done", t("uninst.st_done"));
-      appendLog("1/3", `OK (${r1 || "cleaned"})`);
+      setMiniStep(1, "running");
+      railFill.style.width = "33%";
+      flowMsgEl.textContent = t("uninst.log_s1");
+      await uninstallCleanupStartup();
+      setMiniStep(1, "done");
 
-      // Step 2: User data & WebView cache cleanup
-      if (!clearCache && !removeData) {
-        setStepState(2, "skipped", t("uninst.st_skip"));
-        appendLog("2/3", t("uninst.log_s2_skip"));
-      } else {
-        setStepState(2, "running", t("uninst.st_run"));
-        appendLog("2/3", t("uninst.log_s2"));
-        const r2 = await uninstallCleanupData(removeData, clearCache);
-        setStepState(2, "done", t("uninst.st_done"));
-        appendLog("2/3", `OK (${r2 || "cleaned"})`);
-      }
+      setMiniStep(2, "running");
+      railFill.style.width = "68%";
+      flowMsgEl.textContent = t("uninst.log_s2");
+      await uninstallCleanupData(removeData, true);
+      setMiniStep(2, "done");
 
-      // Step 3: Spawn Windows removal worker & cleanly terminate app
-      setStepState(3, "running", t("uninst.st_run"));
-      appendLog("3/3", t("uninst.log_s3"));
-      const r3 = await uninstallExecuteRemoval(removeData, clearCache, silent);
-      setStepState(3, "done", t("uninst.st_exiting"));
+      setMiniStep(3, "running");
+      railFill.style.width = "100%";
+      flowMsgEl.textContent = t("uninst.log_s3");
+      await uninstallExecuteRemoval(removeData, true, false);
+      setMiniStep(3, "done");
       statusBadge.textContent = t("uninst.state_done");
       statusBadge.dataset.state = "done";
       execLbl.textContent = t("uninst.exec_exiting");
-      appendLog("3/3", `OK (${r3 || "removal_started"})`);
     } catch (err) {
       running = false;
-      execBtn.disabled = !armed;
+      execBtn.disabled = false;
       resetBtn.disabled = false;
       rescanBtn.disabled = false;
-      swArm.disabled = false;
-      swCache.disabled = false;
       swData.disabled = false;
-      swSilent.disabled = false;
+      railFill.style.width = "0%";
       statusBadge.textContent = t("uninst.state_error");
       statusBadge.dataset.state = "error";
       execLbl.textContent = t("uninst.exec_btn");
+      flowMsgEl.textContent = t("about.uninst_fail");
       errEl.textContent = String(err || t("about.uninst_fail"));
       errEl.style.display = "block";
-      appendLog("err", String(err || t("about.uninst_fail")));
-      const activeEl = pipeCard.querySelector('.uninst-step-item[data-status="running"]');
-      if (activeEl) setStepState(activeEl.dataset.step, "error", t("uninst.st_err"));
+      const active = flowWrap.querySelector('.uninst-mstep[data-status="running"]');
+      if (active) setMiniStep(active.dataset.step, "error");
     }
   });
 
-  appendLog("init", t("uninst.log_ready"));
-  syncStepSummary();
   scanSystem();
-
   return frag;
 }
