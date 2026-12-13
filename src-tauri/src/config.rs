@@ -268,7 +268,7 @@ impl Default for AppConfig {
 
             hide_on_fullscreen: true,
             smart_proximity: true,
-            start_with_windows: false,
+            start_with_windows: true,
             interaction_mode: "hover".to_string(),
             hover_close_speed: "normal".to_string(),
             enable_hotkey: true,
@@ -280,7 +280,7 @@ impl Default for AppConfig {
             show_pet_time: true,
             pet_time_format: "24h".to_string(),
             show_pet_date: true,
-            show_pet_year: true,
+            show_pet_year: false,
             pet_date_style: "full".to_string(),
             pet_chrono_swap: false,
             mascot_style: "neko".to_string(),

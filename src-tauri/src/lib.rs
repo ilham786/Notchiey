@@ -14,14 +14,14 @@ mod window_manager;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use config::debug_log;
 use config::{
-    apply_autostart, get_config_dir, load_config_from_disk, resolve_language, save_config_to_disk,
-    AppConfig, MonitorItem, ShelfItem, ShortcutItem, TodoItem,
+    apply_autostart, get_config_dir, get_config_path, load_config_from_disk, resolve_language,
+    save_config_to_disk, AppConfig, MonitorItem, ShelfItem, ShortcutItem, TodoItem,
 };
 use media::MediaPayload;
 use serde::Serialize;
 use state::{LyricsSyncState, SharedState};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
@@ -222,6 +222,8 @@ fn apply_tray_language(app: &AppHandle, lang: &str) {
 
 // === CONFIG & SYSTEM COMMANDS ===
 
+static UNINSTALLING: AtomicBool = AtomicBool::new(false);
+
 #[tauri::command]
 fn get_config(state: State<'_, SharedState>) -> AppConfig {
     state.0.config.lock().unwrap().clone()
@@ -229,6 +231,9 @@ fn get_config(state: State<'_, SharedState>) -> AppConfig {
 
 #[tauri::command]
 fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: AppConfig) {
+    if UNINSTALLING.load(Ordering::SeqCst) {
+        return;
+    }
     new_cfg.sanitize();
     let (prev_autostart, prev_mon_mode, prev_mon_list, prev_backdrop, prev_ctrl_solid) = {
         let mut cfg = state.0.config.lock().unwrap();
@@ -368,20 +373,62 @@ fn find_local_uninstaller(exe_dir: &std::path::Path) -> Option<std::path::PathBu
 }
 
 #[cfg(windows)]
+fn extract_reg_str(txt: &str) -> Option<String> {
+    for ql in txt.lines() {
+        if let Some(pos) = ql.find("REG_EXPAND_SZ") {
+            let val = ql[pos + 13..].trim();
+            if !val.is_empty() {
+                return Some(val.to_string());
+            }
+        } else if let Some(pos) = ql.find("REG_SZ") {
+            let val = ql[pos + 6..].trim();
+            if !val.is_empty() {
+                return Some(val.to_string());
+            }
+        }
+    }
+    None
+}
+
+#[cfg(windows)]
 fn query_registry_uninstall_string() -> Option<String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let direct_keys = [
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey",
+        r"HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey",
+        r"HKLM\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey",
+    ];
+    for dk in direct_keys {
+        for val_name in ["QuietUninstallString", "UninstallString"] {
+            if let Ok(q) = std::process::Command::new("reg.exe")
+                .args(["query", dk, "/v", val_name])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+            {
+                if q.status.success() {
+                    if let Some(s) = extract_reg_str(&String::from_utf8_lossy(&q.stdout)) {
+                        return Some(s);
+                    }
+                }
+            }
+        }
+    }
+
     let roots = [
         r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall",
         r"HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall",
         r"HKLM\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
     ];
     for root in roots {
-        let out = std::process::Command::new("reg.exe")
+        let Ok(out) = std::process::Command::new("reg.exe")
             .args(["query", root, "/s", "/f", "Notchiey", "/d"])
             .creation_flags(CREATE_NO_WINDOW)
             .output()
-            .ok()?;
+        else {
+            continue;
+        };
         let text = String::from_utf8_lossy(&out.stdout);
         let mut cur_key: Option<String> = None;
         for line in text.lines() {
@@ -390,22 +437,15 @@ fn query_registry_uninstall_string() -> Option<String> {
                 cur_key = Some(trimmed.to_string());
             } else if trimmed.starts_with("DisplayName") && trimmed.contains("Notchiey") {
                 if let Some(ref k) = cur_key {
-                    if let Ok(q) = std::process::Command::new("reg.exe")
-                        .args(["query", k, "/v", "UninstallString"])
-                        .creation_flags(CREATE_NO_WINDOW)
-                        .output()
-                    {
-                        let qtxt = String::from_utf8_lossy(&q.stdout);
-                        for ql in qtxt.lines() {
-                            if let Some(pos) = ql.find("REG_SZ") {
-                                let val = ql[pos + 6..].trim();
-                                if !val.is_empty() {
-                                    return Some(val.to_string());
-                                }
-                            } else if let Some(pos) = ql.find("REG_EXPAND_SZ") {
-                                let val = ql[pos + 13..].trim();
-                                if !val.is_empty() {
-                                    return Some(val.to_string());
+                    for val_name in ["QuietUninstallString", "UninstallString"] {
+                        if let Ok(q) = std::process::Command::new("reg.exe")
+                            .args(["query", k, "/v", val_name])
+                            .creation_flags(CREATE_NO_WINDOW)
+                            .output()
+                        {
+                            if q.status.success() {
+                                if let Some(s) = extract_reg_str(&String::from_utf8_lossy(&q.stdout)) {
+                                    return Some(s);
                                 }
                             }
                         }
@@ -605,6 +645,8 @@ fn uninstall_cleanup_startup(app: AppHandle, state: State<'_, SharedState>) -> R
 
 #[tauri::command]
 fn uninstall_cleanup_data(remove_data: bool, clear_cache: bool) -> Result<String, String> {
+    // Only remove unlocked files pre-exit; locked WebView2 cache and final %AppData%\Notchiey dir
+    // are guaranteed to be wiped cleanly by the detached post-exit worker in uninstall_execute_removal.
     if remove_data {
         let dir = get_config_dir();
         if dir.exists() {
@@ -623,6 +665,11 @@ fn uninstall_cleanup_data(remove_data: bool, clear_cache: bool) -> Result<String
     Ok("data_step_done".to_string())
 }
 
+#[cfg(windows)]
+fn ps_sq(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "''"))
+}
+
 #[tauri::command]
 fn uninstall_execute_removal(
     app: AppHandle,
@@ -630,16 +677,24 @@ fn uninstall_execute_removal(
     clear_cache: bool,
     silent: bool,
 ) -> Result<String, String> {
+    UNINSTALLING.store(true, Ordering::SeqCst);
+
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const DETACHED_PROCESS: u32 = 0x0000_0008;
 
         let pid = std::process::id();
         let exe_pb = std::env::current_exe().unwrap_or_default();
         let exe_dir = exe_pb.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         let exe_str = exe_pb.to_string_lossy().to_string();
-        let data_str = get_config_dir().to_string_lossy().to_string();
+        let exe_dir_str = exe_dir.to_string_lossy().to_string();
+        let data_str = std::env::var("APPDATA")
+            .map(|b| PathBuf::from(b).join("Notchiey"))
+            .unwrap_or_else(|_| get_config_dir())
+            .to_string_lossy()
+            .to_string();
         let cache_str = get_cache_dir().to_string_lossy().to_string();
 
         let local_uninst = find_local_uninstaller(&exe_dir)
@@ -651,83 +706,98 @@ fn uninstall_execute_removal(
             String::new()
         };
 
-        let mut lines = vec![
-            "@echo off".to_string(),
-            format!("set \"MN_PID={pid}\""),
-            "set /a tries=0".to_string(),
-            ":waitloop".to_string(),
-            "tasklist /FI \"PID eq %MN_PID%\" 2>nul | find \"%MN_PID%\" >nul".to_string(),
-            "if not errorlevel 1 (".to_string(),
-            "  set /a tries+=1".to_string(),
-            "  if %tries% GEQ 25 goto afterwait".to_string(),
-            "  ping 127.0.0.1 -n 1 -w 200 >nul".to_string(),
-            "  goto waitloop".to_string(),
-            ")".to_string(),
-            ":afterwait".to_string(),
-            "ping 127.0.0.1 -n 1 -w 350 >nul".to_string(),
+        let _ = silent;
+        let is_packaged = is_packaged_app();
+        let is_debug = cfg!(debug_assertions);
+        let install_dir_owned = exe_dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|n| n.eq_ignore_ascii_case("Notchiey"))
+            .unwrap_or(false);
+
+        let mut ps_lines = vec![
+            "$ErrorActionPreference = 'SilentlyContinue'".to_string(),
+            format!("$targetPid = {pid}"),
+            format!("$exePath = {}", ps_sq(&exe_str)),
+            format!("$exeDir = {}", ps_sq(&exe_dir_str)),
+            format!("$localUninst = {}", ps_sq(&local_uninst)),
+            format!("$regUninst = {}", ps_sq(&reg_uninst)),
+            format!("$dataDir = {}", ps_sq(&data_str)),
+            format!("$cacheDir = {}", ps_sq(&cache_str)),
+            format!("$removeData = ${}", if remove_data { "true" } else { "false" }),
+            format!("$clearCache = ${}", if clear_cache { "true" } else { "false" }),
+            format!("$isPackaged = ${}", if is_packaged { "true" } else { "false" }),
+            format!("$isDebug = ${}", if is_debug { "true" } else { "false" }),
+            format!("$dirOwned = ${}", if install_dir_owned { "true" } else { "false" }),
+            "Set-Location $env:TEMP".to_string(),
+            // Wait up to 6s for app_exit.exit(0) to finish naturally, then ensure all Notchiey instances & WebView2 locks are released
+            "for ($i = 0; $i -lt 30; $i++) { if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) { break }; Start-Sleep -Milliseconds 200 }".to_string(),
+            "Get-Process -Name 'notchiey' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue".to_string(),
+            "Start-Sleep -Milliseconds 650".to_string(),
+            // Helper to retry directory removal after WebView2 releases file handles
+            "function Remove-DirRetry([string]$p) { if (-not $p -or -not (Test-Path -LiteralPath $p)) { return }; for ($r = 0; $r -lt 6; $r++) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue; if (-not (Test-Path -LiteralPath $p)) { break }; Start-Sleep -Milliseconds 350 } }".to_string(),
         ];
 
-        if is_packaged_app() {
-            lines.push(
-                "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"Get-AppxPackage | Where-Object { $_.PackageFamilyName -like '*Notchiey*' -or $_.Name -eq 'com.notchiey.app' } | Remove-AppxPackage -ErrorAction SilentlyContinue\""
-                    .to_string(),
-            );
-        } else if cfg!(debug_assertions) {
-            // Dev mode: keep cargo build outputs untouched; data/cache cleanup handles selected wipes below.
-        } else if !local_uninst.is_empty() {
-            if silent {
-                lines.push("\"%MN_UNINST%\" /S".to_string());
-            } else {
-                lines.push("start \"\" \"%MN_UNINST%\"".to_string());
-            }
-        } else if !reg_uninst.is_empty() {
-            let low = reg_uninst.to_ascii_lowercase();
-            if low.contains("msiexec") {
-                if let (Some(lb), Some(rb)) = (reg_uninst.find('{'), reg_uninst.find('}')) {
-                    let guid = &reg_uninst[lb..=rb];
-                    let qn = if silent { " /qn /norestart" } else { "" };
-                    lines.push(format!("msiexec.exe /X{guid}{qn}"));
-                } else {
-                    lines.push(reg_uninst);
-                }
-            } else if silent {
-                lines.push(format!("{reg_uninst} /S"));
-            } else {
-                lines.push(format!("start \"\" {reg_uninst}"));
-            }
-        } else {
-            // Standalone portable exe self-cleanup
-            lines.push("if exist \"%MN_EXE%\" del /f /q \"%MN_EXE%\"".to_string());
-            if exe_dir
-                .file_name()
-                .and_then(|n| n.to_str())
-                .map(|n| n.eq_ignore_ascii_case("Notchiey"))
-                .unwrap_or(false)
-            {
-                lines.push("rmdir /s /q \"%MN_EXE_DIR%\" 2>nul".to_string());
-            }
+        if is_packaged {
+            ps_lines.push("Get-AppxPackage | Where-Object { $_.PackageFamilyName -like '*Notchiey*' -or $_.Name -eq 'com.notchiey.app' } | Remove-AppxPackage -ErrorAction SilentlyContinue".to_string());
+        } else if !is_debug {
+            // Run NSIS uninstaller cleanly in-process (/S _?=exeDir) so Start-Process -Wait finishes completely,
+            // falling back to MSI or Registry uninstall strings cleanly, then sweeping any leftover dir/registry keys.
+            ps_lines.push(r#"if ($localUninst -and (Test-Path -LiteralPath $localUninst)) {
+  $uProc = Start-Process -FilePath $localUninst -ArgumentList @('/S', "_?=$exeDir") -WindowStyle Hidden -PassThru -ErrorAction SilentlyContinue
+  if ($uProc) { $null = $uProc.WaitForExit(45000) }
+} elseif ($regUninst) {
+  if ($regUninst -match 'msiexec' -and $regUninst -match '(\{[0-9A-Fa-f-]+\})') {
+    $null = Start-Process -FilePath 'msiexec.exe' -ArgumentList @("/X$($Matches[1])", '/qn', '/norestart') -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+  } else {
+    $cleanCmd = $regUninst.Trim().Trim('"')
+    if (Test-Path -LiteralPath $cleanCmd) {
+      $null = Start-Process -FilePath $cleanCmd -ArgumentList @('/S') -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+    }
+  }
+}"#.to_string());
+            ps_lines.push(r#"Start-Sleep -Milliseconds 350
+if ($exePath -and (Test-Path -LiteralPath $exePath)) { Remove-Item -LiteralPath $exePath -Force -ErrorAction SilentlyContinue }
+if ($localUninst -and (Test-Path -LiteralPath $localUninst)) { Remove-Item -LiteralPath $localUninst -Force -ErrorAction SilentlyContinue }
+if ($dirOwned) { Remove-DirRetry $exeDir }
+foreach ($rk in @(
+  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey',
+  'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey',
+  'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Notchiey'
+)) { if (Test-Path $rk) { Remove-Item -Path $rk -Recurse -Force -ErrorAction SilentlyContinue } }
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Notchiey' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'Notchiey' -ErrorAction SilentlyContinue
+$lnkTargets = @(
+  (Join-Path $env:USERPROFILE 'Desktop\Notchiey.lnk'),
+  (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Notchiey.lnk'),
+  (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Notchiey'),
+  (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Notchiey.lnk'),
+  (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Notchiey')
+)
+foreach ($lt in $lnkTargets) { if (Test-Path -LiteralPath $lt) { Remove-Item -LiteralPath $lt -Recurse -Force -ErrorAction SilentlyContinue } }"#.to_string());
         }
 
-        if remove_data {
-            lines.push("if exist \"%MN_DATA_DIR%\" rmdir /s /q \"%MN_DATA_DIR%\" 2>nul".to_string());
-        }
-        if clear_cache {
-            lines.push("if exist \"%MN_CACHE_DIR%\" rmdir /s /q \"%MN_CACHE_DIR%\" 2>nul".to_string());
-        }
-        lines.push("del /f /q \"%~f0\" >nul 2>&1".to_string());
+        ps_lines.push("if ($clearCache) { Remove-DirRetry $cacheDir }".to_string());
+        ps_lines.push("if ($removeData) { Remove-DirRetry $dataDir }".to_string());
+        ps_lines.push("Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue".to_string());
 
-        let tmp_cmd = std::env::temp_dir().join(format!("notchiey_uninst_{pid}.cmd"));
-        std::fs::write(&tmp_cmd, lines.join("\r\n"))
+        let tmp_ps1 = std::env::temp_dir().join(format!("notchiey_uninst_{pid}.ps1"));
+        std::fs::write(&tmp_ps1, ps_lines.join("\r\n"))
             .map_err(|e| format!("Could not write cleanup script: {e}"))?;
 
-        std::process::Command::new("cmd.exe")
-            .args(["/d", "/c", &tmp_cmd.to_string_lossy()])
-            .env("MN_UNINST", local_uninst)
-            .env("MN_EXE", exe_str)
-            .env("MN_EXE_DIR", exe_dir.to_string_lossy().to_string())
-            .env("MN_DATA_DIR", data_str)
-            .env("MN_CACHE_DIR", cache_str)
-            .creation_flags(CREATE_NO_WINDOW)
+        std::process::Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-WindowStyle",
+                "Hidden",
+                "-File",
+                &tmp_ps1.to_string_lossy(),
+            ])
+            .current_dir(std::env::temp_dir())
+            .creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS)
             .spawn()
             .map_err(|e| format!("Failed to start removal worker: {e}"))?;
     }
@@ -737,7 +807,7 @@ fn uninstall_execute_removal(
 
     let app_exit = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(320));
+        std::thread::sleep(Duration::from_millis(260));
         app_exit.exit(0);
     });
 
@@ -1980,12 +2050,15 @@ pub fn run() {
 
     let run_result = tauri::Builder::default()
         .setup(move |app| {
+            let is_first_config = !get_config_path().exists();
             let mut cfg = load_config_from_disk();
             #[cfg(windows)]
             if is_packaged_app() {
                 if let Some(enabled) = query_packaged_startup() {
                     cfg.start_with_windows = enabled;
                 }
+            } else if is_first_config && cfg.start_with_windows {
+                apply_autostart(true);
             }
             let lang = cfg.language.clone();
             let shared_state = SharedState::new(cfg);

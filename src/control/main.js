@@ -16,7 +16,7 @@ const VERSION_MANIFEST_URL =
 
 let currentCfg = null;
 let monitors = [];
-let appVersion = "3.0.0";
+let appVersion = "3.0.1";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;
@@ -134,6 +134,7 @@ async function resetDefaultConfig() {
     selected_monitor_index: 0,
     hide_on_fullscreen: true,
     smart_proximity: true,
+    start_with_windows: true,
     interaction_mode: "hover",
     hover_close_speed: "normal",
     enable_hotkey: true,
@@ -144,7 +145,7 @@ async function resetDefaultConfig() {
     show_pet_time: true,
     pet_time_format: "24h",
     show_pet_date: true,
-    show_pet_year: true,
+    show_pet_year: false,
     pet_date_style: "full",
     pet_chrono_swap: false,
     mascot_style: "neko",

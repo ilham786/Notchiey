@@ -2,7 +2,7 @@
 
 **Effective Date:** December 14, 2026  
 **Developer:** ILHAM FAROOQUE  
-**Application:** Notchiey v3.0.0 (Windows Desktop Application)
+**Application:** Notchiey v3.0.1 (Windows Desktop Application)
 
 ---
 

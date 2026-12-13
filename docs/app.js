@@ -20,7 +20,7 @@
     palette: { name: "Notchiey Cyan", c1: "#38bdf8", r1: "56, 189, 248", c2: "#818cf8", r2: "129, 140, 248" },
     todos: [
       { text: "Polish Liquid Glass optics", done: true },
-      { text: "Ship Notchiey v3.0.0 release", done: false },
+      { text: "Ship Notchiey v3.0.1 release", done: false },
       { text: "Drink 250ml water", done: false },
     ],
     activePeek: null,
@@ -366,9 +366,9 @@
         </div>`;
     } else if (page.id === "notifications") {
       const notifs = [
-        { cat: "social", app: "WhatsApp", text: "Ilham: New v3.0.0 notch feels unreal!" },
+        { cat: "social", app: "WhatsApp", text: "Ilham: New v3.0.1 notch feels unreal!" },
         { cat: "system", app: "Windows", text: "Battery health check completed" },
-        { cat: "apps", app: "GitHub", text: "v3.0.0 release workflow passed" },
+        { cat: "apps", app: "GitHub", text: "v3.0.1 release workflow passed" },
         { cat: "network", app: "Wi-Fi 6E", text: "Connected · 866 Mbps" },
       ].filter((n) => state.notifCat === "all" || n.cat === state.notifCat);
       bodyHtml = `
