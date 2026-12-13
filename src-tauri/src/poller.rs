@@ -687,34 +687,88 @@ unsafe fn query_bluetooth(api: &BtApi) -> (bool, u32, String) {
 }
 
 #[cfg(windows)]
-unsafe fn read_audio_render() -> Option<(u32, bool, f32)> {
-    let enumerator: IMMDeviceEnumerator =
-        CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()?;
-    let device = enumerator.GetDefaultAudioEndpoint(eRender, eConsole).ok()?;
-    let vol = device
-        .Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)
-        .ok()?;
-    let scalar = vol.GetMasterVolumeLevelScalar().ok()?;
+#[derive(Default)]
+struct CachedAudioCom {
+    enumerator: Option<IMMDeviceEnumerator>,
+    render_vol: Option<IAudioEndpointVolume>,
+    render_meter: Option<IAudioMeterInformation>,
+    capture_vol: Option<IAudioEndpointVolume>,
+}
+
+#[cfg(windows)]
+unsafe fn ensure_audio_enumerator(cache: &mut CachedAudioCom) -> Option<&IMMDeviceEnumerator> {
+    if cache.enumerator.is_none() {
+        cache.enumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok();
+    }
+    cache.enumerator.as_ref()
+}
+
+#[cfg(windows)]
+unsafe fn read_audio_render(
+    cache: &mut CachedAudioCom,
+    want_peak: bool,
+    refresh_endpoint: bool,
+) -> Option<(u32, bool, f32)> {
+    if refresh_endpoint {
+        cache.render_vol = None;
+        cache.render_meter = None;
+    }
+    if cache.render_vol.is_none() {
+        let enumerator = ensure_audio_enumerator(cache)?;
+        let device = enumerator.GetDefaultAudioEndpoint(eRender, eConsole).ok()?;
+        cache.render_vol = device.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None).ok();
+        if want_peak {
+            cache.render_meter = device
+                .Activate::<IAudioMeterInformation>(CLSCTX_ALL, None)
+                .ok();
+        }
+    } else if want_peak && cache.render_meter.is_none() {
+        if let Some(enumerator) = ensure_audio_enumerator(cache) {
+            if let Ok(device) = enumerator.GetDefaultAudioEndpoint(eRender, eConsole) {
+                cache.render_meter = device
+                    .Activate::<IAudioMeterInformation>(CLSCTX_ALL, None)
+                    .ok();
+            }
+        }
+    }
+
+    let vol = cache.render_vol.as_ref()?;
+    let Ok(scalar) = vol.GetMasterVolumeLevelScalar() else {
+        cache.render_vol = None;
+        cache.render_meter = None;
+        return None;
+    };
     let muted = vol.GetMute().ok().map(|b| b.as_bool()).unwrap_or(false);
-    let peak = device
-        .Activate::<IAudioMeterInformation>(CLSCTX_ALL, None)
-        .ok()
-        .and_then(|m| m.GetPeakValue().ok())
-        .unwrap_or(0.0);
+    let peak = if want_peak {
+        cache
+            .render_meter
+            .as_ref()
+            .and_then(|m| m.GetPeakValue().ok())
+            .unwrap_or(0.0)
+    } else {
+        0.0
+    };
     Some(((scalar * 100.0).round() as u32, muted, peak))
 }
 
 #[cfg(windows)]
-unsafe fn read_mic_muted() -> Option<bool> {
-    let enumerator: IMMDeviceEnumerator =
-        CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()?;
-    let device = enumerator
-        .GetDefaultAudioEndpoint(eCapture, eConsole)
-        .ok()?;
-    let vol = device
-        .Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)
-        .ok()?;
-    vol.GetMute().ok().map(|b| b.as_bool())
+unsafe fn read_mic_muted(cache: &mut CachedAudioCom, refresh_endpoint: bool) -> Option<bool> {
+    if refresh_endpoint {
+        cache.capture_vol = None;
+    }
+    if cache.capture_vol.is_none() {
+        let enumerator = ensure_audio_enumerator(cache)?;
+        let device = enumerator.GetDefaultAudioEndpoint(eCapture, eConsole).ok()?;
+        cache.capture_vol = device.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None).ok();
+    }
+    let vol = cache.capture_vol.as_ref()?;
+    match vol.GetMute() {
+        Ok(b) => Some(b.as_bool()),
+        Err(_) => {
+            cache.capture_vol = None;
+            None
+        }
+    }
 }
 
 pub fn start_poller(app: AppHandle, state: SharedState) {
@@ -733,6 +787,8 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
 
         #[cfg(windows)]
         let bt_api = unsafe { load_bt_api() };
+        #[cfg(windows)]
+        let mut audio_cache = CachedAudioCom::default();
 
         #[cfg(windows)]
         let mut visible_wins: Vec<VisibleAppWin> = Vec::new();
@@ -816,10 +872,11 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         && per_mon.get(&n.label).map_or(true, |p| p.hwnd != n.hwnd)
                 });
 
-                // Scan semua window aktif berurutan Z-order (~240ms, pause saat notch kebuka)
+                // Scan semua window aktif berurutan Z-order (~320ms, pause saat notch kebuka/disembunyikan)
                 let any_hovered = per_mon.values().any(|p| p.is_hovered);
-                let scan_windows = tick == 1 || any_new_hwnd || (tick % 6 == 0 && !any_hovered);
-                if scan_windows && (rt.hide_on_fullscreen || rt.smart_proximity) {
+                let all_user_hidden = NOTCH_USER_HIDDEN.load(Ordering::Relaxed);
+                let scan_windows = tick == 1 || any_new_hwnd || (tick % 8 == 0 && !any_hovered);
+                if !all_user_hidden && scan_windows && (rt.hide_on_fullscreen || rt.smart_proximity) {
                     let notch_hwnds: Vec<isize> = notches_snap.iter().map(|n| n.hwnd).collect();
                     visible_wins = collect_visible_app_windows(ctrl_raw, &notch_hwnds);
                 }
@@ -1300,9 +1357,11 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
 
                 // === GLOBAL SYSTEM PEEKS ===
 
-                // A. Volume + Audio Beat Peak (~80ms)
+                // A. Volume + Audio Beat Peak (~80ms menggunakan cached COM handle)
                 if tick % 2 == 0 {
-                    if let Some((vol, muted, peak)) = read_audio_render() {
+                    let want_peak = rt.enable_audio_visualizer && !NOTCH_USER_HIDDEN.load(Ordering::Relaxed);
+                    let refresh_ep = tick % 50 == 0;
+                    if let Some((vol, muted, peak)) = read_audio_render(&mut audio_cache, want_peak, refresh_ep) {
                         if rt.enable_audio_visualizer && last_peak_emit.elapsed().as_millis() >= 70
                         {
                             if peak > 0.015 {
@@ -1396,9 +1455,10 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                     }
                 }
 
-                // D. Microphone Mute (~320ms)
+                // D. Microphone Mute (~320ms menggunakan cached COM handle)
                 if tick % 8 == 0 {
-                    if let Some(mm) = read_mic_muted() {
+                    let refresh_mic = tick % 56 == 0;
+                    if let Some(mm) = read_mic_muted(&mut audio_cache, refresh_mic) {
                         if let Some(prev) = last_mic_muted {
                             if prev != mm {
                                 last_mic_muted = Some(mm);
@@ -1512,8 +1572,8 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                     }
                 }
 
-                // F. Bluetooth (~1.6 detik)
-                if tick % 40 == 0 {
+                // F. Bluetooth (~3 detik, hanya saat peek Bluetooth aktif)
+                if tick % 75 == 0 && rt.enable_peeks && rt.peek_bluetooth {
                     if let Some(ref api) = bt_api {
                         let (bt_on, dev_cnt, dev_name) = query_bluetooth(api);
                         if let Some((prev_on, prev_cnt)) = last_bt {

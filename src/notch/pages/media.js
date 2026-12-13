@@ -207,19 +207,44 @@ export function createMediaModule({
     );
   }
 
-  function updateMediaUI() {
-    document.querySelectorAll(".js-pos").forEach((e) => {
-      e.textContent = fmtTime(curPos);
-    });
-    const rem = curDur > 0 ? Math.max(0, curDur - curPos) : 0;
-    document.querySelectorAll(".js-rem").forEach((e) => {
-      e.textContent = `-${fmtTime(rem)}`;
-    });
-    const pct = curDur > 0 ? Math.min(100, (curPos / curDur) * 100) : 0;
-    document.querySelectorAll(".js-prog").forEach((e) => {
-      e.style.width = `${pct}%`;
-    });
-    onTickSync();
+  const posEls = Array.from(document.querySelectorAll(".js-pos"));
+  const remEls = Array.from(document.querySelectorAll(".js-rem"));
+  const progEls = Array.from(document.querySelectorAll(".js-prog"));
+  let lastPosStr = "";
+  let lastRemStr = "";
+  let lastPctStr = "";
+
+  function updateMediaUI(force = false) {
+    const ds = document.getElementById("mn")?.dataset.s || "";
+    const barVisible = force || ds === "music" || ds === "lyrics";
+    if (barVisible) {
+      const posStr = fmtTime(curPos);
+      if (force || posStr !== lastPosStr) {
+        lastPosStr = posStr;
+        posEls.forEach((e) => {
+          e.textContent = posStr;
+        });
+      }
+      const rem = curDur > 0 ? Math.max(0, curDur - curPos) : 0;
+      const remStr = `-${fmtTime(rem)}`;
+      if (force || remStr !== lastRemStr) {
+        lastRemStr = remStr;
+        remEls.forEach((e) => {
+          e.textContent = remStr;
+        });
+      }
+      const pct = curDur > 0 ? Math.min(100, (curPos / curDur) * 100) : 0;
+      const pctStr = `${pct.toFixed(2)}%`;
+      if (force || pctStr !== lastPctStr) {
+        lastPctStr = pctStr;
+        progEls.forEach((e) => {
+          e.style.width = pctStr;
+        });
+      }
+    }
+    if (force || ds === "lyrics" || ds === "idle-lyrics") {
+      onTickSync();
+    }
   }
 
   function seekToSec(sec) {
@@ -430,7 +455,7 @@ export function createMediaModule({
     if (router.state.isPlaying && router.state.hasMedia) {
       curPos += dt;
       if (curDur > 0 && curPos > curDur) curPos = curDur;
-      updateMediaUI();
+      updateMediaUI(false);
     }
   }, 200);
 

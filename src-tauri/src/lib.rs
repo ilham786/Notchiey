@@ -1556,7 +1556,7 @@ fn copy_text_to_clipboard(text: String) -> bool {
         #[link(name = "kernel32")]
         extern "system" {
             fn GlobalAlloc(u_flags: u32, dw_bytes: usize) -> isize;
-            fn GlobalLock(h_mem: isize) -> *mut u8;
+            fn GlobalLock(h_mem: isize) -> *const u8;
             fn GlobalUnlock(h_mem: isize) -> i32;
             fn GlobalFree(h_mem: isize) -> isize;
         }

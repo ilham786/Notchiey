@@ -34,10 +34,17 @@ pub struct MediaPayload {
 }
 
 #[cfg(windows)]
-fn fetch_windows_media(last_key: &mut String, last_thumb: &mut String) -> (MediaPayload, bool) {
-    let Ok(manager) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
-        .and_then(|op| op.get())
-    else {
+fn fetch_windows_media(
+    manager_cache: &mut Option<GlobalSystemMediaTransportControlsSessionManager>,
+    last_key: &mut String,
+    last_thumb: &mut String,
+) -> (MediaPayload, bool) {
+    if manager_cache.is_none() {
+        *manager_cache = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
+            .and_then(|op| op.get())
+            .ok();
+    }
+    let Some(manager) = manager_cache.as_ref() else {
         *last_key = String::new();
         *last_thumb = String::new();
         return (MediaPayload::default(), false);
@@ -133,6 +140,9 @@ pub fn spawn_media_poller(app: AppHandle, state: SharedState) {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
 
+        #[cfg(windows)]
+        let mut manager_cache: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
+
         let mut last_key = String::new();
         let mut last_thumb = String::new();
         let mut prev_has = false;
@@ -140,11 +150,12 @@ pub fn spawn_media_poller(app: AppHandle, state: SharedState) {
         let mut prev_pos: f64 = -1.0;
 
         loop {
-            thread::sleep(Duration::from_millis(600));
+            let wait_ms = if prev_playing { 650 } else { 1400 };
+            thread::sleep(Duration::from_millis(wait_ms));
             #[cfg(windows)]
             {
                 let (full_payload, thumb_changed) =
-                    fetch_windows_media(&mut last_key, &mut last_thumb);
+                    fetch_windows_media(&mut manager_cache, &mut last_key, &mut last_thumb);
 
                 let changed = thumb_changed
                     || full_payload.has_media != prev_has

@@ -31,9 +31,6 @@ pub struct RuntimeConfig {
     pub peek_battery_low: bool,
     pub enable_notifications: bool,
     pub notif_capture_peeks: bool,
-    pub notif_peek_toast: bool,
-    pub notif_sound: bool,
-    pub notif_show_badge: bool,
     pub enable_system_stats: bool,
 }
 
@@ -67,9 +64,6 @@ impl From<&AppConfig> for RuntimeConfig {
             peek_battery_low: c.peek_battery_low,
             enable_notifications: c.enable_notifications,
             notif_capture_peeks: c.notif_capture_peeks,
-            notif_peek_toast: c.notif_peek_toast,
-            notif_sound: c.notif_sound,
-            notif_show_badge: c.notif_show_badge,
             enable_system_stats: c.enable_system_stats,
         }
     }

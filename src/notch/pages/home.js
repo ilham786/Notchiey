@@ -214,26 +214,28 @@ export function createHomeModule({ router, mascot, playChime }) {
     const ampm = is12h ? (rawH >= 12 ? "PM" : "AM") : "";
 
     layer?.querySelectorAll(".js-hh").forEach((el) => {
-      el.textContent = hh;
+      if (el.textContent !== hh) el.textContent = hh;
     });
     layer?.querySelectorAll(".js-mm").forEach((el) => {
-      el.textContent = mm;
+      if (el.textContent !== mm) el.textContent = mm;
     });
     layer?.querySelectorAll(".js-ss").forEach((el) => {
-      el.textContent = ss;
+      if (el.textContent !== ss) el.textContent = ss;
     });
     layer?.querySelectorAll(".js-ampm").forEach((el) => {
-      el.textContent = ampm;
+      if (el.textContent !== ampm) el.textContent = ampm;
     });
 
     if (secWrap) {
-      secWrap.style.display = showSeconds ? "inline-flex" : "none";
+      const disp = showSeconds ? "inline-flex" : "none";
+      if (secWrap.style.display !== disp) secWrap.style.display = disp;
     }
     if (dateEl) {
       const loc = getIntlLocale();
       const wd = d.toLocaleDateString(loc, { weekday: "short" }).toUpperCase();
       const mon = d.toLocaleDateString(loc, { month: "short" }).toUpperCase();
-      dateEl.textContent = `${wd} · ${mon} ${d.getDate()}, ${d.getFullYear()}`;
+      const dateStr = `${wd} · ${mon} ${d.getDate()}, ${d.getFullYear()}`;
+      if (dateEl.textContent !== dateStr) dateEl.textContent = dateStr;
     }
 
     const bucket = Math.floor(Date.now() / 3600000);

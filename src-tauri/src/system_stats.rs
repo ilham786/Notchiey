@@ -515,8 +515,8 @@ pub fn spawn_stats_poller(app: AppHandle, state: SharedState) {
                     (None, false)
                 };
 
-                // 5. Bluetooth (poll every 2 seconds)
-                if tick == 1 || tick % 2 == 0 {
+                // 5. Bluetooth (poll every 5 seconds to keep RPC overhead light)
+                if tick == 1 || tick % 5 == 0 {
                     if let Some(ref api) = bt_api {
                         cached_bt = query_bluetooth(api);
                     }

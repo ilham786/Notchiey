@@ -941,6 +941,15 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 .mn:not([data-s="lyrics"]) .lyr.mm-skel::before {
   animation-play-state: paused !important;
 }
+.mn:not([data-s="pet"]) .l-pet * {
+  animation-play-state: paused !important;
+}
+.mn:not([data-s="home"]) .l-home * {
+  animation-play-state: paused !important;
+}
+.mn:not([data-s="idle"]):not([data-s="live"]) .bars.playing i {
+  animation-play-state: paused !important;
+}
 
 /* ==========================================================================
    NOTIFICATIONS CENTER (.l-notifications)
