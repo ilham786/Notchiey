@@ -365,7 +365,7 @@ async function applyConfigData(cfg) {
 
   router.state.interactionMode = cfg.interaction_mode || "hover";
   router.state.scrollNavEnabled = cfg.scroll_nav_enabled !== false;
-  router.state.scrollNavWrap = cfg.scroll_nav_wrap !== false;
+  router.state.scrollNavWrap = !!cfg.scroll_nav_wrap;
   router.state.scrollNavInvert = !!cfg.scroll_nav_invert;
   router.state.restingMode = cfg.resting_mode || "pet";
   router.state.showPetTime = cfg.show_pet_time !== false;
@@ -757,7 +757,7 @@ function startOpeningAnimation() {
 
 appWin.listen("notch-revealed", () => setTimeout(startOpeningAnimation, 50));
 
-// Init utama
+// Staggered cold-start boot: render clock & mascot at 0ms, then hydrate heavy backends after opening animation
 async function boot() {
   invoke("get_app_logo")
     .then((logoUrl) => {
@@ -767,33 +767,57 @@ async function boot() {
       });
     })
     .catch(() => {});
-  const [cfg, curMedia, curNotifs, curStats, curRecent] = await Promise.all([
-    invoke("get_config"),
-    invoke("get_current_media").catch(() => null),
-    invoke("get_notifications").catch(() => null),
-    invoke("get_system_stats").catch(() => null),
-    invoke("get_recent_apps").catch(() => null),
-  ]);
+
+  const cfg = await invoke("get_config");
   await applyConfigData(cfg);
-  if (curMedia && curMedia.has_media) media.applyMediaPayload(curMedia);
-  if (curNotifs) notifications.applySync(curNotifs);
-  if (curStats) {
-    systemStats.applyStats(curStats);
-    home.applyStats(curStats);
-  }
-  if (curRecent) home.applyRecentApps(curRecent);
-  await lyrics.hydrateFromShared();
-  media.syncVolumeFromSystem();
 
   let sent = false;
   const sendReady = () => {
     if (sent) return;
     sent = true;
     invoke("notch_ready").catch(() => {});
-    setTimeout(startOpeningAnimation, 650);
+    setTimeout(startOpeningAnimation, 420);
   };
   requestAnimationFrame(() => requestAnimationFrame(sendReady));
-  setTimeout(sendReady, 300);
+  setTimeout(sendReady, 220);
+
+  // Stagger background state hydration cleanly after intro animation begins/settles
+  setTimeout(() => {
+    invoke("get_current_media")
+      .then((curMedia) => {
+        if (curMedia && curMedia.has_media) media.applyMediaPayload(curMedia);
+      })
+      .catch(() => {});
+    lyrics.hydrateFromShared().catch(() => {});
+    media.syncVolumeFromSystem();
+  }, 380);
+
+  setTimeout(() => {
+    invoke("get_system_stats")
+      .then((curStats) => {
+        if (curStats) {
+          systemStats.applyStats(curStats);
+          home.applyStats(curStats);
+        }
+      })
+      .catch(() => {});
+  }, 1100);
+
+  setTimeout(() => {
+    invoke("get_notifications")
+      .then((curNotifs) => {
+        if (curNotifs) notifications.applySync(curNotifs);
+      })
+      .catch(() => {});
+  }, 1450);
+
+  setTimeout(() => {
+    invoke("get_recent_apps")
+      .then((curRecent) => {
+        if (curRecent) home.applyRecentApps(curRecent);
+      })
+      .catch(() => {});
+  }, 1850);
 }
 
 boot();

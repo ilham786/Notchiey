@@ -508,11 +508,20 @@ export function createHomeModule({ router, mascot, playChime }) {
     syncPinState(router.state.isPinned);
 
     if (showRecent && !recentAppsList.length) {
-      fetchRecentApps();
+      setTimeout(() => {
+        if (!recentAppsList.length) fetchRecentApps();
+      }, 1850);
     }
 
     if (showWeather && (prevCity !== weatherCity || !weatherCache)) {
-      fetchWeather(prevCity !== weatherCity);
+      const forceWx = prevCity !== weatherCity;
+      if (forceWx || router.isNotchExpanded()) {
+        fetchWeather(forceWx);
+      } else {
+        setTimeout(() => {
+          if (!weatherCache) fetchWeather(false);
+        }, 2100);
+      }
     }
   }
 

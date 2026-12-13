@@ -1357,13 +1357,12 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
 
                 // === GLOBAL SYSTEM PEEKS ===
 
-                // A. Volume + Audio Beat Peak (~80ms menggunakan cached COM handle)
-                if tick % 2 == 0 {
+                // A. Volume + Audio Beat Peak (~120ms, skipped during initial 1.4s cold boot)
+                if tick >= 35 && tick % 3 == 0 {
                     let want_peak = rt.enable_audio_visualizer && !NOTCH_USER_HIDDEN.load(Ordering::Relaxed);
-                    let refresh_ep = tick % 50 == 0;
+                    let refresh_ep = tick % 60 == 0;
                     if let Some((vol, muted, peak)) = read_audio_render(&mut audio_cache, want_peak, refresh_ep) {
-                        if rt.enable_audio_visualizer && last_peak_emit.elapsed().as_millis() >= 70
-                        {
+                        if rt.enable_audio_visualizer && last_peak_emit.elapsed().as_millis() >= 90 {
                             if peak > 0.015 {
                                 last_peak_zero = false;
                                 last_peak_emit = Instant::now();
@@ -1622,8 +1621,8 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                 // G. 6 Extra System Peeks
                 extra_peeks.tick(&app, &state, &rt);
 
-                // H. Live Recent Windows Apps tracker (~480ms)
-                if tick == 2 || tick % 12 == 0 {
+                // H. Live Recent Windows Apps tracker (~2s after initial boot settles)
+                if tick >= 50 && tick % 50 == 0 {
                     if let Some(recent_snap) = crate::recent_apps::poll_foreground_change() {
                         let _ = app.emit("recent-apps-sync", recent_snap);
                     }

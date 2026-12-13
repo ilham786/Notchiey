@@ -5,7 +5,7 @@ import {
 } from "../shared/theme.js";
 import { setLanguage, t } from "../shared/i18n.js";
 import { createRouter } from "./router.js";
-import { mascotMarkup, showToast } from "./ui.js";
+import { createSegmented, createSwitch, mascotMarkup, showToast } from "./ui.js";
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
@@ -106,6 +106,7 @@ function updateConfig(patch, opts = {}) {
   applyTheme(currentCfg.theme_preset, currentCfg);
   applyGlassConfig(currentCfg);
   updateHeroPreview();
+  if (!currentCfg.has_completed_onboarding) renderOnboardingCard(false);
   persistConfig(false);
   if (opts.rerender) router.renderAll(false);
 }
@@ -137,7 +138,7 @@ async function resetDefaultConfig() {
     hover_close_speed: "normal",
     enable_hotkey: true,
     scroll_nav_enabled: true,
-    scroll_nav_wrap: true,
+    scroll_nav_wrap: false,
     scroll_nav_invert: false,
     resting_mode: "pet",
     show_pet_time: true,
@@ -223,12 +224,14 @@ async function resetDefaultConfig() {
     calendar_json: keepCal,
     todos: keepTodos,
     shelf: keepShelf,
+    has_completed_onboarding: true,
   };
   await setLanguage(currentCfg.language);
   applyTheme(currentCfg.theme_preset, currentCfg);
   applyGlassConfig(currentCfg);
   updateStaticChrome();
   updateHeroPreview();
+  renderOnboardingCard(false);
   router.renderAll(false);
   persistConfig(false);
 }
@@ -318,6 +321,142 @@ async function checkAppUpdate() {
   } catch {}
 }
 
+function completeOnboarding(animate = true) {
+  if (!currentCfg || currentCfg.has_completed_onboarding) return;
+  currentCfg.has_completed_onboarding = true;
+  persistConfig(true);
+  const slot = document.getElementById("onboardSlot");
+  const card = slot?.querySelector(".onboard-card");
+  if (card && animate) {
+    card.classList.add("is-closing");
+    setTimeout(() => {
+      if (slot) slot.innerHTML = "";
+    }, 320);
+  } else if (slot) {
+    slot.innerHTML = "";
+  }
+}
+
+function renderOnboardingCard(animate = true) {
+  const slot = document.getElementById("onboardSlot");
+  if (!slot || !currentCfg) return;
+  if (currentCfg.has_completed_onboarding) {
+    slot.innerHTML = "";
+    return;
+  }
+
+  slot.innerHTML = "";
+  const card = document.createElement("section");
+  card.className = "onboard-card";
+  if (!animate) card.style.animation = "none";
+  card.setAttribute("aria-label", t("onb.kicker"));
+
+  const head = document.createElement("div");
+  head.className = "onboard-head";
+
+  const titleGroup = document.createElement("div");
+  titleGroup.className = "onboard-title-group";
+
+  const kicker = document.createElement("span");
+  kicker.className = "onboard-kicker";
+  kicker.innerHTML = `<span class="onboard-kicker-dot"></span>`;
+  kicker.appendChild(document.createTextNode(t("onb.kicker")));
+
+  const h3 = document.createElement("h3");
+  h3.textContent = t("onb.title");
+
+  const sub = document.createElement("p");
+  sub.textContent = t("onb.sub");
+
+  titleGroup.append(kicker, h3, sub);
+
+  const skipBtn = document.createElement("button");
+  skipBtn.type = "button";
+  skipBtn.className = "onboard-skip";
+  skipBtn.textContent = `${t("onb.skip")} ×`;
+  skipBtn.addEventListener("click", () => completeOnboarding(true));
+
+  head.append(titleGroup, skipBtn);
+
+  const makeItem = (title, desc, controlEl) => {
+    const item = document.createElement("div");
+    item.className = "onboard-item";
+    const copy = document.createElement("div");
+    copy.className = "onboard-item-copy";
+    const b = document.createElement("b");
+    b.textContent = title;
+    const sm = document.createElement("small");
+    sm.textContent = desc;
+    copy.append(b, sm);
+    item.append(copy, controlEl);
+    return item;
+  };
+
+  const grid = document.createElement("div");
+  grid.className = "onboard-grid";
+
+  grid.append(
+    makeItem(
+      t("onb.startup"),
+      t("onb.startup_d"),
+      createSwitch(!!currentCfg.start_with_windows, (val) =>
+        updateConfig({ start_with_windows: val }, { rerender: true }),
+      ),
+    ),
+    makeItem(
+      t("onb.mode"),
+      t("onb.mode_d"),
+      createSegmented(
+        [
+          { value: "hover", label: t("gen.hover") },
+          { value: "click", label: t("gen.click") },
+        ],
+        currentCfg.interaction_mode || "hover",
+        (val) => updateConfig({ interaction_mode: val }, { rerender: true }),
+      ),
+    ),
+    makeItem(
+      t("onb.oled"),
+      t("onb.oled_d"),
+      createSwitch(!!currentCfg.notch_solid_dark, (val) =>
+        updateConfig({ notch_solid_dark: val }, { rerender: true }),
+      ),
+    ),
+    makeItem(
+      t("onb.clock"),
+      t("onb.clock_d"),
+      createSwitch(
+        Boolean(currentCfg.show_pet_time || currentCfg.show_pet_date),
+        (val) =>
+          updateConfig(
+            { show_pet_time: val, show_pet_date: val },
+            { rerender: true },
+          ),
+      ),
+    ),
+  );
+
+  const foot = document.createElement("div");
+  foot.className = "onboard-foot";
+
+  const tip = document.createElement("div");
+  tip.className = "onboard-tip";
+  tip.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>`;
+  const tipSpan = document.createElement("span");
+  tipSpan.textContent = t("onb.tip");
+  tip.appendChild(tipSpan);
+
+  const doneBtn = document.createElement("button");
+  doneBtn.type = "button";
+  doneBtn.className = "g-btn accent onboard-done";
+  doneBtn.textContent = t("onb.done");
+  doneBtn.addEventListener("click", () => completeOnboarding(true));
+
+  foot.append(tip, doneBtn);
+  card.append(head, grid, foot);
+  slot.appendChild(card);
+}
+
 async function init() {
   try {
     appVersion = await invoke("get_app_version");
@@ -339,6 +478,7 @@ async function init() {
   applyGlassConfig(currentCfg);
   updateStaticChrome();
   updateHeroPreview();
+  renderOnboardingCard(true);
   router.renderAll(false);
 
   checkAppUpdate();
@@ -393,7 +533,11 @@ listen("notch-hidden-changed", (ev) => {
 document.getElementById("clearShelfBtn").addEventListener("click", () => {
   updateConfig({ shelf: [] });
 });
-document.getElementById("closeBtn").addEventListener("click", () => {
+document.getElementById("closeBtn").addEventListener("click", async () => {
+  if (currentCfg && !currentCfg.has_completed_onboarding) {
+    currentCfg.has_completed_onboarding = true;
+    await invoke("save_full_config", { newCfg: currentCfg }).catch(() => {});
+  }
   appWin.close();
 });
 

@@ -661,12 +661,12 @@ fn seed_initial_system_status(app: &AppHandle, state: &SharedState) {
 
 pub fn spawn_windows_notification_watcher(app: AppHandle, state: SharedState) {
     std::thread::spawn(move || {
-        // Give system_stats one initial sample first so initial Network status is accurate
-        std::thread::sleep(Duration::from_millis(900));
+        // Let WebView2 finish cold UI init and opening animation smoothly first
+        std::thread::sleep(Duration::from_millis(2200));
         seed_initial_system_status(&app, &state);
 
         loop {
-            std::thread::sleep(Duration::from_millis(2400));
+            std::thread::sleep(Duration::from_millis(3500));
             let enabled = state
                 .0
                 .runtime

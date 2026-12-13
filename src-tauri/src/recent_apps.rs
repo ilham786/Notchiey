@@ -89,6 +89,8 @@ struct RecentAppsState {
     icons: HashMap<String, String>,
     loaded: bool,
     last_fg_id: String,
+    last_fg_hwnd: isize,
+    last_poll_ms: u64,
     last_emit_sig: String,
 }
 
@@ -895,6 +897,14 @@ pub fn poll_foreground_change() -> Option<Vec<RecentAppItem>> {
         if fg.0.is_null() {
             return None;
         }
+        let fg_raw = fg.0 as isize;
+        let now = now_ms();
+        {
+            let st = state_lock().lock().unwrap_or_else(|e| e.into_inner());
+            if fg_raw == st.last_fg_hwnd && now.saturating_sub(st.last_poll_ms) < 4000 {
+                return None;
+            }
+        }
         let valid = unsafe { is_valid_app_window(fg) };
         if !valid {
             return None;
@@ -906,11 +916,13 @@ pub fn poll_foreground_change() -> Option<Vec<RecentAppItem>> {
 
         let mut st = state_lock().lock().unwrap_or_else(|e| e.into_inner());
         load_persisted(&mut st);
+        st.last_fg_hwnd = fg_raw;
+        st.last_poll_ms = now;
 
         let changed_fg = st.last_fg_id != id;
         if changed_fg {
             st.last_fg_id = id.clone();
-            upsert_entry(&mut st, exe_path, name, now_ms());
+            upsert_entry(&mut st, exe_path, name, now);
             save_persisted(&st.entries);
         }
 

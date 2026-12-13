@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="src-tauri/icons/logo.png" alt="Notchiey Logo" width="112" height="112" />
+  <img src="src-tauri/icons/logo.png" alt="Notchiey Logo" width="116" height="116" />
 
   <h1>Notchiey</h1>
 
@@ -10,179 +10,169 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Download-v2.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v2.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
+    <img src="https://img.shields.io/badge/Languages-16-A855F7?style=for-the-badge" alt="16 Languages" />
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License" />
+    </a>
   </p>
 </div>
 
 ---
 
-## ✨ About MangNotch
+## ✨ Overview
 
-**MangNotch** transforms the top edge of your Windows 10 or Windows 11 screen into a living, interactive desktop companion.
+**Notchiey** transforms the top edge of your Windows 10 or Windows 11 display into a fast, living desktop companion. Running lightly in the background with deferred non-blocking startup, Notchiey keeps your media, lyrics, notifications, system health, files, quick shortcuts, and daily productivity tools one glance or hover away.
 
-Designed to run lightly in the background and managed through the Windows **System Tray**, MangNotch brings media controls, synchronized lyrics, a built-in calendar, file shelf, system peeks, and productivity tools together in a customizable **Soft Light Glass** interface inspired by the **MangNime Dusk** aesthetic.
-
-Now supporting **multi-monitor setups** with lower memory usage and **16 languages**, MangNotch keeps everyday tools close at hand across your desktop without getting in the way of your workflow.
-
-🌐 **Try the Interactive Browser Simulator:** [mangnotch.vercel.app](https://mangnotch.vercel.app/)
+Customize every detail from the **Control Center**—accessible from the **System Tray**, inside the Notch **Home Hub**, or gently introduced once on your very first launch via the inline **Quick Essentials** card.
 
 ---
 
-## 🚀 Key Features
+## 🚀 Feature Highlights
 
-### 🖥️ Multi-Monitor Support & Smart Proximity
+### 🏠 Home Hub & Idle Chrono Bar
+- **Idle Clock, Date & Mascot:** Display minimal live time (`12h` / `24h`), weekday, date, and year pills alongside reactive animated mascots, with a one-click swap between Time and Date alignment.
+- **Smart Home Overview:** Live seconds counter, battery indicator, Open-Meteo local weather pill, hourly auto-refreshing quote & joke bar, quick section launcher, **Recent Windows Apps** quick-launch row with native app icons, plus **Pin**, **Hide**, and **Off** controls.
 
-- **Multi-Display Ready** — Display MangNotch on your **Primary** monitor, **All** connected monitors, or a **Custom** selection of displays simultaneously.
-- **Per-Monitor Smart Proximity** — Independently monitors each display using native Win32 hit-testing (`WM_NCHITTEST`) so empty browser titlebars keep your mascot visible, while crowded tab bars or centered toolbars automatically shrink the Notch into a slim line.
-- **Accurate Fullscreen Auto-Hide** — Distinguishes normal maximized windows from true fullscreen games, `F11` browsers, and fullscreen videos independently on each monitor.
-- **Global Hotkey (`Alt+N`)** — Toggle the Notch open or closed on whichever monitor your cursor is currently on.
+### 🔔 Live Windows Notification Center & Toast Peeks
+- Captures real-time Windows notifications locally and organizes them cleanly into **All**, **Social**, **Apps**, **System**, and **Network** filters.
+- **Idle Toast Peek:** Whenever a new notification arrives, the shrunken Notch briefly surfaces the app badge and summary before gliding smoothly back to rest.
 
-### 📅 Calendar & Event Reminders *(New in v2.1.0)*
+### 📈 System Telemetry & Hardware Strip
+- Optional live **System** page showing **CPU**, **RAM usage**, **Battery %**, **Wi-Fi / LAN** connectivity, and **Bluetooth** status synced cleanly to your active theme.
 
-- Switch between a compact weekly strip and an expanded monthly grid with a quick month/year picker.
-- **Inline Glass Time Picker** — Set exact event times by typing, scrolling, or using `−`/`+` steppers, complete with repeat options (Once, Daily, Weekly) and customizable reminder lead times (`On time`, `5m`, `10m`, `30m`).
-- **Timezone-Aware Public Holidays** — Automatically detects local fixed-date public holidays from your OS timezone (independent of app language), plus manual region override for 20+ countries.
-- **Reminder Peeks** — Shows Notch notifications with optional chimes before and at scheduled times.
+### 🎵 Media Controls & Multi-Provider Karaoke Lyrics
+- Integrates natively with Windows Media Sessions (**GSMTC**) for Spotify, browsers, and desktop players with ambient album-art glow animations.
+- **Multi-Provider Lyrics Engine:** Uses **LRCLIB** as primary source with word-by-word karaoke upgrades when available, shared single-fetch caching across multi-monitor setups, manual `±0.5s` sync offsets, and compact idle lyrics mode.
 
-### 🎵 Media Controls & Synchronized Lyrics
+### 📂 Celestial File Shelf & Custom Shortcuts
+- **Drag & Drop File Shelf:** Drag files into the Notch with smooth wave feedback, view image thumbnails, copy/paste (`Ctrl+V`), multi-select, open, or drag files directly back out to other Windows apps.
+- **Quick Shortcuts:** Launch custom apps, folders, websites, or system actions right from the Notch.
 
-- Detects currently playing media via Windows media session integration (Spotify, browsers, and compatible desktop players).
-- **Multi-Provider Lyrics Engine** — Uses **LRCLIB** as a reliable primary source and automatically upgrades to **word-by-word karaoke sync** via **YouLyPlus**, **PaxSenix**, and **NetEase** when available.
-- **Shared Multi-Monitor Cache** — Fetches lyrics only once across all displays to save RAM and bandwidth while keeping seek positions and timing offsets (`±0.5s`) in sync.
-- **Compact Idle Lyrics & Album Glow** — Extracts ambient colors from album artwork, supports pinned lyrics mode, and collapses into a compact live lyrics bar when idle.
-
-### 📂 Celestial File Shelf
-
-- Drag files directly from Windows Explorer into the Notch with a continuous **Celestial NameDrop** optical wave aura.
-- Multi-select items, preview image thumbnails, open or reveal in Explorer, paste from clipboard, or drag files back out to other apps while preserving original file formats.
-
-### 🍅 Pomodoro & Focus Sessions
-
-- Built-in focus and short-break timer with circular progress ring, quick duration presets (`25/5`, `50/10`, `90/20`), auto-break toggle, chime feedback, and built-in ambient rain audio.
-
-### 💧 Water Tracker
-
-- Track daily hydration directly from the Notch with an animated water tank, customizable daily goal, cup size, reminder intervals, and automatic daily reset.
-
-### ✅ To-Do List
-
-- Add, complete, and delete daily tasks directly from the Notch with an embedded confirm (`✓`) button, horizontal/vertical scroll layouts, completion animations, and marquee scrolling for long task names.
+### 🍅 Productivity Suite (Pomodoro, Water, To-Do & Calendar)
+- **Pomodoro Focus Timer:** Circular progress ring, `25/5`, `50/10`, and `90/20` presets, optional auto-break, chime alerts, and built-in ambient rain audio.
+- **Water Tracker:** Animated daily hydration goal tracker with customizable cup sizes, intervals, and daily reset.
+- **To-Do List:** Add, complete, and manage daily tasks directly inside the Notch with horizontal or vertical layouts.
+- **Calendar & Event Reminders:** Weekly strip and expanded monthly grid, inline glass time picker, daily/weekly recurring events, timezone-aware public holidays, and pre-event peek reminders.
 
 ### ⚡ 12 Native System Peeks
+Non-intrusive pop-ups driven by lightweight native Win32 polling, each individually toggleable:
+`Volume & Mute` · `Display Brightness` · `Microphone Mute` · `Charging & Battery` · `Bluetooth` · `Caps Lock` · `Num Lock` · `Keyboard Layout` · `Clipboard Copy` · `USB & Drives` · `Network Status` · `Low Battery Alert`
 
-Non-intrusive status pop-ups powered by lightweight native Win32 APIs, each individually toggleable:
+### 🖱️ Smooth Navigation & Modular Sections
+- **Hover + Scroll Navigation:** Place your cursor inside the Notch and scroll your mouse wheel to glide across pages (enabled by default; loop wrap at section ends is optional and off by default).
+- **Interactive Indicator Dots & 1s Anti-Shrink Delay:** Click any pagination dot to jump directly to a page; clicking section controls holds the Notch open cleanly (`1s` debounce) so size transitions never accidentally collapse under your cursor.
+- **Show, Hide & Drag-to-Reorder All 10 Sections:** Reorder `Home`, `Music`, `Pomodoro`, `Water`, `Shelf`, `To-Do`, `Calendar`, `Notifications`, `System`, and `Shortcuts` in Control Center.
 
-- **Volume & Mute** · **Display Brightness** · **Microphone Mute** · **Charging & Battery** · **Bluetooth Status** · **Caps Lock**
-- **Num Lock** · **Keyboard Layout** · **Clipboard Copy** · **USB & Drives** · **Network Status** · **Low Battery Alert**
+### 🖥️ Multi-Monitor & Smart Proximity
+- Display Notchiey on your **Primary** display, **All** monitors, or a **Custom** subset simultaneously.
+- Native Win32 `WM_NCHITTEST` **Smart Proximity** automatically shrinks the Notch over crowded browser tabs/toolbars and keeps it resting gently over empty titlebars, with accurate per-monitor fullscreen auto-hide and global **`Alt+N`** hotkey toggle.
 
-### 🐾 Mascots, Custom Themes & Soft Light Glass Control Center
-
-- **Interactive Mascots:** MangCat (Cyber-Neko), Mochi (Cute Blob), and Kitsune (Spirit Orbs) that react to audio beats and system events.
-- **Themes & Custom Color Palette:** Pick from built-in presets (*MangNime Dusk*, *Matcha Emerald*, *Racing Red*, *Sunset*, *Ice Blue*, and more) or create your own 3-color **Custom Palette** (Primary, Secondary, Accent).
-- **Soft Light Glass Customizer:** Choose native Windows 11 DWM backdrop materials (**Acrylic**, **Mica**, **Mica Alt**, **Clear**) and fine-tune Control Center opacity, Notch opacity, component/button surfaces, glass specular rim, and Dynamic Island mode.
+### 🎨 Dual Appearance, Themes & Built-In Uninstaller
+- **Soft Light Glass & Independent Solid OLED Dark Mode:** Toggle true pitch-black / Obsidian surfaces independently for **Notch** and **Control Center**, or mix Windows 11 **Acrylic / Mica / Mica Alt / Clear** backdrops, blur depth, glass rim shine, and 3-color palettes.
+- **Resizable Window Chrome:** Control Center supports drag-edge resizing, Maximize/Restore, and one-click Compact mode.
+- **Built-In Clean Uninstaller:** Inspect install path, WebView cache size, auto-start state, and cleanly remove Notchiey right from Settings.
 
 ---
 
-## 🌐 Language Support
+## 🌐 Localization (`16` Languages + Auto)
 
-MangNotch automatically detects your system language and supports **16 languages** across the Notch, Control Center, and System Tray:
+Notchiey detects your Windows locale automatically and supports:
 
 `English` · `Bahasa Indonesia` · `日本語` · `한국어` · `简体中文` · `繁體中文` · `Español` · `Deutsch` · `Nederlands` · `Français` · `Русский` · `Bahasa Melayu` · `Filipino` · `ไทย` · `Tiếng Việt` · `हिन्दी`
 
 ---
 
-## 📦 Installation
+## 🏗️ Project Architecture
 
-### Option 1: Microsoft Store
-
-Install MangNotch through the [Microsoft Store](https://apps.microsoft.com/) if the listing is available in your region.
-
-If you already installed MangNotch from the Store, check your Store Library for available updates.
-
-### Option 2: GitHub Releases
-
-1. Open the [latest MangNotch release](https://github.com/MANG-CODER/MangNotch/releases/latest).
-2. Download the installer that matches your preferred installation method.
-3. Run the installer and follow the on-screen instructions.
-4. Once launched, access MangNotch settings through the Windows System Tray.
-
-Available release assets include:
-- **NSIS installer** (`.exe`)
-- **Windows Installer package** (`.msi`)
-- **MSIX package** (`.msix`)
-- **SHA-256 Checksums** (`SHA256SUMS.txt`)
-
-For existing installations, use the same distribution channel whenever possible to update MangNotch.
+```text
+Notchiey/
+├── src/                             # Frontend (Tauri WebView · Vanilla ES Modules + CSS)
+│   ├── notch.html                   # Top-screen living Notch window shell
+│   ├── control.html                 # Settings & Control Center shell (resizable + First-Time Quick Essentials)
+│   ├── notch/
+│   │   ├── main.js & router.js      # Notch lifecycle, scroll-wheel nav, dot nav, 1s hover grace, peeks
+│   │   └── pages/                   # home, media, lyrics, shelf, notifications, system, pomo, water, todo, calendar, shortcuts
+│   ├── control/
+│   │   ├── main.js & router.js      # Config sync, live theme preview, single-run onboarding card
+│   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
+│   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
+└── src-tauri/
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v2.1.2)
+    ├── icons/                       # Unified Notchiey app logo & installer icons
+    └── src/
+        ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
+        ├── config.rs                # Persistent %AppData%\Notchiey\config.json & startup task/registry sync
+        ├── poller.rs                # Native Win32 idle/proximity/fullscreen monitor & telemetry loop
+        ├── media.rs & lyrics_http.rs # Windows GSMTC media session & cached lyrics fetcher
+        ├── notifications.rs         # Local Windows notification listener & category classifier
+        ├── recent_apps.rs           # Local recent Windows applications + icon extraction
+        ├── system_stats.rs          # Real-time CPU, RAM, battery, Wi-Fi/LAN & Bluetooth stats
+        ├── extra_peeks.rs           # Brightness, USB, clipboard, layout, network & battery peeks
+        ├── shelf.rs & shortcuts.rs  # Drag-and-drop shelf operations & custom launcher commands
+        └── window_manager.rs        # Multi-monitor placement & Win32 window styling
+```
 
 ---
 
 ## 🛠️ Build from Source
 
-### Requirements
+### Prerequisites
+- **Node.js** + **pnpm** (recommended)
+- **Rust** (`rustup` stable toolchain)
+- **Visual Studio C++ Build Tools**
+- **Microsoft Edge WebView2** runtime (standard on Windows 10/11)
 
-- Node.js and npm
-- Rust with `rustup`
-- C++ Build Tools for Visual Studio
-- Windows WebView2 & Tauri v2 development prerequisites
-
-### Setup
+### Commands
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/MANG-CODER/MangNotch.git](https://github.com/MANG-CODER/MangNotch.git)
-cd MangNotch
+git clone https://github.com/ilham786/Notchiey.git
+cd Notchiey
 
-# 2. Install dependencies
-npm install
+# 2. Install CLI dependencies
+pnpm install
 
 # 3. Run in development mode
-npm run tauri dev
+pnpm tauri dev
 
-# 4. Build the application and installers
-npm run tauri build
+# 4. Build the release binary & NSIS Windows installer
+pnpm tauri build --bundles nsis
 ```
 
----
-
-## 🔒 Privacy & Security
-
-MangNotch is designed to run locally on your Windows device. Network requests are only used for fetching lyrics (when media is playing) and checking for app updates.
-
-For full details, please review the [Privacy Policy](PRIVACY.md).
+The installer output is generated at:
+`src-tauri/target/release/bundle/nsis/Notchiey_2.1.2_x64-setup.exe`
 
 ---
 
-## 📝 Latest Release
+## 📦 Release v2.1.2 Summary
 
-**Current release: v2.1.0**
-
-MangNotch v2.1.0 brings multi-monitor support, a brand-new Calendar & Reminders page, lower RAM usage, expanded 16-language localization, and deeper UI, Theme, and Soft Glass customization.
-
-Highlights:
-- **Multi-Monitor Support:** Run MangNotch across multiple monitors simultaneously (Primary, All, or Custom) with independent per-monitor Smart Proximity and fullscreen auto-hide.
-- **New Calendar & Reminders Page:** Compact weekly strip & expanded monthly view, inline glass time picker, repeat schedules, event reminder peeks, and OS timezone-based holidays.
-- **Refreshed UI, Custom Themes & Soft Glass:** Custom 3-Color Palette picker, native Windows 11 DWM backdrop materials (Acrylic, Mica, Mica Alt, Clear), streamlined Soft Glass controls, and zero-flicker transitions.
-- **Expanded Localization (16 Languages):** Broadened full multi-language support across the Notch, Control Center, and System Tray.
-- **12 Native System Peeks & Celestial File Shelf:** Added 6 new peek categories (Num Lock, Keyboard Layout, Clipboard, USB/Drives, Network, Low Battery) and a continuous Celestial NameDrop wave aura.
-- **Lower RAM Usage & Bug Fixes:** Shared single-fetch lyrics cache across monitors, lightweight native Win32 polling, LRCLIB-first word-sync lyrics stability, and numerous UI/drag-drop fixes.
-
-For the complete release history and downloadable packages, visit [GitHub Releases](https://github.com/MANG-CODER/MangNotch/releases).
+- **Brand & Logo Unification:** Unified Notchiey identity, custom dark glass pill emblem (`src-tauri/icons/logo.png`), and Developer Credit **ILHAM FAROOQUE**.
+- **Smooth First-Launch Boot & Onboarding:** Deferred background initialization eliminates startup stutter and presents a calm, **once-only Quick Essentials** card in Control Center on first install.
+- **Notifications, Home Hub & Recent Apps:** Live categorized Windows notifications, idle toast notification peeks, live Open-Meteo weather, hourly quote refresher, and clickable Recent Windows Apps icons.
+- **Solid Obsidian Dark Mode & Resizable Controls:** Independent dark mode toggles for Notch & Control Center, expandable/compactable settings window, drag-to-reorder sections, hover-scroll navigation (`wrap` off by default), and built-in clean uninstaller.
 
 ---
 
-## 👤 Developer
+## 🔒 Privacy & Transparency
 
-Developed by **vestiapani** as part of the MangNime creative ecosystem.
+Notchiey stores all preferences, tasks, shelf paths, and onboarding state **locally** in `%AppData%\Notchiey\config.json` with **zero telemetry or analytics**. Network access is used strictly on demand for optional Weather (`Open-Meteo`), synchronized song lyrics (`LRCLIB`), and GitHub release version checks. See [PRIVACY.md](PRIVACY.md) for full details.
 
-🌐 **Website:** [mangnotch.vercel.app](https://mangnotch.vercel.app/)
+---
 
-💻 **GitHub:** [MANG-CODER/MangNotch](https://github.com/MANG-CODER/MangNotch)
+## 📄 License
+
+Notchiey is open-source software licensed under the [MIT License](LICENSE) — Copyright (c) 2026 **ILHAM FAROOQUE**.
 
 ---
 
 <div align="center">
-  <sub>Built with Rust, Tauri, and a little MangNime spirit.</sub>
+  <strong>Developed by ILHAM FAROOQUE</strong> &middot;
+  <a href="https://github.com/ilham786/Notchiey">GitHub Repository</a> &middot;
+  <a href="https://github.com/ilham786/Notchiey/releases">Releases</a>
+  <br/>
+  <sub>Built with Rust, Tauri v2, and precision craft for Windows.</sub>
 </div>

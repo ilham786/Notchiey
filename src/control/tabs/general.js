@@ -155,7 +155,7 @@ export function renderGeneralTab(ctx) {
       ),
       (() => {
         const off = cfg.scroll_nav_enabled === false;
-        const sw = createSwitch(cfg.scroll_nav_wrap !== false, (val) =>
+        const sw = createSwitch(!!cfg.scroll_nav_wrap, (val) =>
           updateConfig({ scroll_nav_wrap: val }),
         );
         sw._input.disabled = off;

@@ -94,7 +94,7 @@ export function createNotchRouter(mn) {
     petChronoSwap: false,
     dotsAlign: "center",
     scrollNavEnabled: true,
-    scrollNavWrap: true,
+    scrollNavWrap: false,
     scrollNavInvert: false,
     peekDurationMs: 2400,
     isHovered: false,

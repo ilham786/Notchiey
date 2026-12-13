@@ -1,6 +1,7 @@
 [package]
 name = "notchiey"
 version = "2.1.2"
+license = "MIT"
 description = "Notchiey - Living Notch for Windows"
 authors = ["vestiapani"]
 edition = "2021"

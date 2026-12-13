@@ -132,7 +132,7 @@ pub struct AppConfig {
     pub enable_hotkey: bool,
     #[serde(default = "default_true")]
     pub scroll_nav_enabled: bool,
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub scroll_nav_wrap: bool,
     #[serde(default)]
     pub scroll_nav_invert: bool,
@@ -152,6 +152,9 @@ pub struct AppConfig {
     pub dynamic_island: bool,
     pub album_art_glow: bool,
     pub lyrics_pinned_open: bool,
+    #[serde(default)]
+    pub has_completed_onboarding: bool,
+
     pub notch_solid_dark: bool,
     pub ctrl_solid_dark: bool,
 
@@ -270,7 +273,7 @@ impl Default for AppConfig {
             hover_close_speed: "normal".to_string(),
             enable_hotkey: true,
             scroll_nav_enabled: true,
-            scroll_nav_wrap: true,
+            scroll_nav_wrap: false,
             scroll_nav_invert: false,
 
             resting_mode: "pet".to_string(),
@@ -288,6 +291,7 @@ impl Default for AppConfig {
             dynamic_island: false,
             album_art_glow: true,
             lyrics_pinned_open: false,
+            has_completed_onboarding: false,
             notch_solid_dark: false,
             ctrl_solid_dark: false,
 

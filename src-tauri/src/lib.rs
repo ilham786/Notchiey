@@ -1714,7 +1714,6 @@ extern "system" {
     fn SetEvent(h_event: isize) -> i32;
     fn ResetEvent(h_event: isize) -> i32;
     fn WaitForSingleObject(h_handle: isize, dw_milliseconds: u32) -> u32;
-    fn GetTickCount64() -> u64;
 }
 
 #[cfg(windows)]
@@ -1797,11 +1796,6 @@ fn spawn_show_control_listener(app: AppHandle, event: isize) {
 fn shell_ready_now() -> bool {
     let class = wide("Shell_TrayWnd");
     unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) != 0 }
-}
-
-#[cfg(windows)]
-fn system_uptime_ms() -> u64 {
-    unsafe { GetTickCount64() }
 }
 
 #[cfg(windows)]
@@ -1942,7 +1936,21 @@ fn spawn_deferred_bootstrap(app: AppHandle, state: SharedState, lang: String) {
             std::thread::sleep(Duration::from_millis(1500));
         }
         spawn_notch_ready_watchdog(app.clone(), state.clone());
-        start_runtime_services(app, state);
+        start_runtime_services(app.clone(), state.clone());
+        let need_onboard = state
+            .0
+            .config
+            .lock()
+            .map(|c| !c.has_completed_onboarding)
+            .unwrap_or(false);
+        if need_onboard {
+            let app_o = app;
+            let st_o = state;
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(1450));
+                show_control_center_safe(&app_o, &st_o);
+            });
+        }
     });
 }
 
@@ -1990,11 +1998,9 @@ pub fn run() {
 
             let handle = app.handle().clone();
 
-            // Baru saja boot / shell belum siap / monitor belum terdaftar -> jalur login.
+            // Jalur login hanya jika shell Windows belum siap atau monitor belum terdaftar.
             #[cfg(windows)]
-            let defer = system_uptime_ms() < 240_000
-                || !shell_ready_now()
-                || enumerate_monitors().is_empty();
+            let defer = !shell_ready_now() || enumerate_monitors().is_empty();
             #[cfg(not(windows))]
             let defer = false;
 
@@ -2007,7 +2013,21 @@ pub fn run() {
                 }
                 reconcile_notch_windows(&handle, &shared_state);
                 spawn_notch_ready_watchdog(handle.clone(), shared_state.clone());
-                start_runtime_services(handle, shared_state.clone());
+                start_runtime_services(handle.clone(), shared_state.clone());
+                let need_onboard = shared_state
+                    .0
+                    .config
+                    .lock()
+                    .map(|c| !c.has_completed_onboarding)
+                    .unwrap_or(false);
+                if need_onboard {
+                    let app_o = handle;
+                    let st_o = shared_state;
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(1450));
+                        show_control_center_safe(&app_o, &st_o);
+                    });
+                }
             }
 
             Ok(())

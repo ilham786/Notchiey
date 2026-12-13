@@ -2,6 +2,7 @@
   "name": "notchiey",
   "private": true,
   "version": "2.1.2",
+  "license": "MIT",
   "scripts": {
     "tauri": "tauri"
   },

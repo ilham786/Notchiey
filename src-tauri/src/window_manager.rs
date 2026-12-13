@@ -753,6 +753,9 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
                 .unwrap_or_else(|_| "acrylic".to_string());
 
             if let Some(win) = app_clone.get_webview_window("control") {
+                if let Some(ico) = app_clone.default_window_icon() {
+                    let _ = win.set_icon(ico.clone());
+                }
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
                     CONTROL_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
@@ -833,6 +836,9 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
             let app_m = app_clone.clone();
             let st_m = state_clone.clone();
             let _ = app_clone.run_on_main_thread(move || {
+                if let Some(ico) = app_m.default_window_icon() {
+                    let _ = win.set_icon(ico.clone());
+                }
                 if let Ok(notches) = st_m.0.notches.lock() {
                     for inst in notches.values() {
                         #[cfg(windows)]
