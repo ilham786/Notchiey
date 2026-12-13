@@ -394,3 +394,52 @@
   35% { margin-left: 5px; }
   70% { margin-left: -4px; }
 }
+
+/* Minimal Niche Developer Credit */
+.notch-dev-credit {
+  left: 22px;
+  bottom: 4.5px;
+  height: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 58;
+  pointer-events: none !important;
+  opacity: .52;
+  transition: opacity .28s var(--ease-fluid), left .28s var(--spring-soft), right .28s var(--spring-soft);
+}
+.mn:hover .notch-dev-credit {
+  opacity: .76;
+}
+.dots[data-align="left"] ~ .notch-dev-credit {
+  left: auto;
+  right: 22px;
+}
+.ndc-spark {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: var(--c1);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  box-shadow: 0 0 6px var(--c1);
+  opacity: .85;
+}
+.ndc-pre {
+  font: 600 7px/1 var(--ui);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ndc-name {
+  font: 700 7.8px/1 var(--ui-display);
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c1) 46%, #ffffff) 0%,
+    color-mix(in srgb, var(--c3) 38%, rgba(255, 255, 255, .74)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
