@@ -880,6 +880,7 @@ fn update_notch_hitbox(
     width: i32,
     height: i32,
     resting_width: i32,
+    hold_ms: Option<u64>,
 ) {
     let label = window.label();
     if let Ok(mut map) = state.0.notches.lock() {
@@ -887,6 +888,25 @@ fn update_notch_hitbox(
             inst.hitbox.active_width = width;
             inst.hitbox.active_height = height;
             inst.hitbox.resting_width = resting_width;
+            if let Some(ms) = hold_ms {
+                if ms > 0 {
+                    let until = std::time::Instant::now() + Duration::from_millis(ms.min(5000));
+                    inst.hitbox.hold_until =
+                        Some(inst.hitbox.hold_until.map_or(until, |c| c.max(until)));
+                }
+            }
+        }
+    }
+}
+
+#[tauri::command]
+fn hold_notch_open(window: WebviewWindow, state: State<'_, SharedState>, ms: Option<u64>) {
+    let label = window.label();
+    let hold = ms.unwrap_or(1000).clamp(200, 5000);
+    let until = std::time::Instant::now() + Duration::from_millis(hold);
+    if let Ok(mut map) = state.0.notches.lock() {
+        if let Some(inst) = map.get_mut(label) {
+            inst.hitbox.hold_until = Some(inst.hitbox.hold_until.map_or(until, |c| c.max(until)));
         }
     }
 }
@@ -2067,6 +2087,7 @@ pub fn run() {
             trigger_update_window,
             notch_ready,
             update_notch_hitbox,
+            hold_notch_open,
             set_notch_text_input,
             sync_widget_data,
             set_lyrics_pinned,

@@ -185,6 +185,7 @@ struct MonitorPollState {
     is_fullscreen_hidden: bool,
     is_user_hidden: bool,
     hotkey_pinned_open: bool,
+    click_hold_until: Option<Instant>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -726,6 +727,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
         let mut per_mon: HashMap<String, MonitorPollState> = HashMap::new();
         let mut extra_peeks = ExtraPeeksMonitor::new();
         let mut drag_start_pt: Option<WinPoint> = None;
+        let mut prev_lbutton = false;
         let mut prev_hotkey = false;
         let mut tick: u32 = 0;
 
@@ -781,8 +783,10 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                 let mut pt = WinPoint::default();
                 let has_cursor = GetCursorPos(&mut pt) != 0;
 
-                // Track mouse drag start
+                // Track mouse drag start & click edge
                 let lbutton_down = (GetAsyncKeyState(0x01) as u16 & 0x8000) != 0;
+                let lbutton_just_pressed = lbutton_down && !prev_lbutton;
+                prev_lbutton = lbutton_down;
                 if lbutton_down {
                     if drag_start_pt.is_none() && has_cursor {
                         drag_start_pt = Some(pt);
@@ -984,6 +988,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             if user_hidden {
                                 poll.is_hovered = false;
                                 poll.hotkey_pinned_open = false;
+                                poll.click_hold_until = None;
                                 if PINNED_NOTCH_HWND.load(Ordering::SeqCst) == inst.hwnd {
                                     PINNED_NOTCH_HWND.store(0, Ordering::SeqCst);
                                 }
@@ -1032,6 +1037,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             poll.hotkey_pinned_open = !poll.hotkey_pinned_open;
                             poll.is_hovered = poll.hotkey_pinned_open;
                             poll.outside_ticks = 0;
+                            poll.click_hold_until = None;
                             if !poll.hotkey_pinned_open
                                 && TEXT_INPUT_HWND.load(Ordering::SeqCst) == inst.hwnd
                             {
@@ -1155,6 +1161,23 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         let typing_here =
                             focused_here && TEXT_INPUT_PIN_OPEN.load(Ordering::SeqCst);
                         let pinned_here = PINNED_NOTCH_HWND.load(Ordering::SeqCst) == inst.hwnd;
+                        let now_inst = Instant::now();
+                        if let Some(req_until) = inst.hitbox.hold_until {
+                            if req_until > now_inst && poll.is_hovered {
+                                poll.click_hold_until = Some(
+                                    poll.click_hold_until.map_or(req_until, |c| c.max(req_until)),
+                                );
+                            }
+                        }
+                        if lbutton_just_pressed && poll.is_hovered && inside {
+                            let click_until = now_inst + Duration::from_millis(1000);
+                            poll.click_hold_until = Some(
+                                poll.click_hold_until.map_or(click_until, |c| c.max(click_until)),
+                            );
+                        }
+                        let hold_active = poll
+                            .click_hold_until
+                            .map_or(false, |until| now_inst < until);
 
                         if inside {
                             poll.outside_ticks = 0;
@@ -1172,6 +1195,14 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                 }
                                 let _ = app.emit_to(&inst.label, "notch-hover", true);
                             }
+                        } else if poll.is_hovered
+                            && !poll.hotkey_pinned_open
+                            && !pinned_here
+                            && !typing_here
+                            && !is_dragging_shelf
+                            && hold_active
+                        {
+                            poll.outside_ticks = 0;
                         } else if poll.is_hovered
                             && !poll.hotkey_pinned_open
                             && !pinned_here

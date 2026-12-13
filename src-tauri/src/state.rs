@@ -80,6 +80,7 @@ pub struct NotchHitbox {
     pub active_width: i32,
     pub active_height: i32,
     pub resting_width: i32,
+    pub hold_until: Option<std::time::Instant>,
 }
 
 impl Default for NotchHitbox {
@@ -88,6 +89,7 @@ impl Default for NotchHitbox {
             active_width: 155,
             active_height: 32,
             resting_width: 155,
+            hold_until: None,
         }
     }
 }

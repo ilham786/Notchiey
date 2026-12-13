@@ -133,6 +133,16 @@ router.hooks.onPinChange = (pinned) => {
 };
 
 // Navigasi tombol & dots
+mn.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (e.button !== 0 || !router.isNotchExpanded()) return;
+    if (e.target.closest?.("#homeHideBtn, #homePowerBtn, #homeSettingsBtn")) return;
+    router.holdOpen(1000);
+  },
+  { passive: true },
+);
+
 mn.addEventListener("click", (e) => {
   if (
     router.state.interactionMode === "click" &&

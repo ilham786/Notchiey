@@ -111,7 +111,17 @@ export function createNotchRouter(mn) {
   let peekTimer = null;
   let slideTimer = null;
   let pendingSlideDir = 0; // 1 = next (geser kiri), -1 = prev (geser kanan), 0 = tanpa slide
+  let pendingHoldMs = 0;
+  let lastHoldInvokeAt = 0;
   const disabledPages = new Set();
+
+  function holdOpen(ms = 1000) {
+    if (!isNotchExpanded()) return;
+    const now = performance.now();
+    if (now - lastHoldInvokeAt < 120) return;
+    lastHoldInvokeAt = now;
+    invoke("hold_notch_open", { ms }).catch(() => {});
+  }
 
   function enabledIndices() {
     const out = [];
@@ -187,6 +197,8 @@ export function createNotchRouter(mn) {
     const prev = mn.dataset.s;
     const slideDir = pendingSlideDir;
     pendingSlideDir = 0;
+    const navHoldMs = pendingHoldMs;
+    pendingHoldMs = 0;
 
     if (slideDir && PAGE_SELECTORS[prev] && PAGE_SELECTORS[next]) {
       runPageSlide(prev, next, slideDir);
@@ -286,7 +298,7 @@ export function createNotchRouter(mn) {
       w = 520;
       h = 170;
     } else if (next === "home") {
-      w = 492;
+      w = 500;
       h = 192;
     } else if (next === "notifications") {
       w = 476;
@@ -315,10 +327,19 @@ export function createNotchRouter(mn) {
               ? pet.w
               : 155;
 
+    const holdMs =
+      navHoldMs > 0
+        ? navHoldMs
+        : prev !== next && isNotchExpanded() && PAGE_SELECTORS[next]
+          ? 1000
+          : null;
+    if (holdMs) lastHoldInvokeAt = performance.now();
+
     invoke("update_notch_hitbox", {
       width: w,
       height: h + (state.dynamicIsland ? 8 : 0),
       restingWidth: restingW,
+      holdMs,
     }).catch(() => {});
 
     if (prev !== next) {
@@ -383,10 +404,14 @@ export function createNotchRouter(mn) {
     if (disabledPages.has(PAGES[normalized])) {
       normalized = list[0];
     }
-    if (normalized === state.pageIdx && !state.isLyricsOpen) return;
+    if (normalized === state.pageIdx && !state.isLyricsOpen) {
+      holdOpen(1000);
+      return;
+    }
 
     const dir = explicitDir || (normalized > state.pageIdx ? 1 : -1);
     pendingSlideDir = isNotchExpanded() ? dir : 0;
+    if (isNotchExpanded()) pendingHoldMs = 1000;
     state.isLyricsOpen = false;
     state.pageIdx = normalized;
     renderActivePage();
@@ -619,5 +644,6 @@ export function createNotchRouter(mn) {
     showNotificationPeek,
     setDynamicWidths,
     setCalExpanded,
+    holdOpen,
   };
 }
