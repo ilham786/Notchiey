@@ -296,6 +296,14 @@ export function createRouter(getContext) {
           }
         }
         updateNavHighlight();
+        if (route.id === "about" && !searchQuery) {
+          const aboutPane = paneMap.get("about");
+          if (aboutPane) {
+            aboutPane.innerHTML = "";
+            aboutPane.appendChild(route.render(getContext()));
+            attachJumpBar(aboutPane, route);
+          }
+        }
         applyVisibility(true);
       });
       navEl.appendChild(btn);

@@ -759,6 +759,14 @@ appWin.listen("notch-revealed", () => setTimeout(startOpeningAnimation, 50));
 
 // Init utama
 async function boot() {
+  invoke("get_app_logo")
+    .then((logoUrl) => {
+      if (!logoUrl) return;
+      document.querySelectorAll(".js-app-logo").forEach((img) => {
+        img.src = logoUrl;
+      });
+    })
+    .catch(() => {});
   const [cfg, curMedia, curNotifs, curStats, curRecent] = await Promise.all([
     invoke("get_config"),
     invoke("get_current_media").catch(() => null),

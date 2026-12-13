@@ -2,64 +2,131 @@ import { t } from "../../shared/i18n.js";
 import { escHtml } from "../../shared/theme.js";
 import { createCard, createRow, createSectionTitle } from "../ui.js";
 
+const SECTION_KEYS = [
+  "enable_home",
+  "enable_music",
+  "enable_pomo",
+  "enable_water",
+  "enable_shelf",
+  "enable_todo",
+  "enable_calendar",
+  "enable_notifications",
+  "enable_system_stats",
+  "enable_shortcuts",
+];
+
+function formatKb(kb) {
+  const n = Number(kb || 0);
+  return n >= 1024 ? `${(n / 1024).toFixed(2)} MB` : `${n} KB`;
+}
+
+function mascotName(style) {
+  if (style === "mochi") return "Mochi";
+  if (style === "kitsune") return "Kitsune";
+  return "Notchiey Neko";
+}
+
 export function renderAboutTab(ctx) {
   const {
+    cfg = {},
+    monitors = [],
     appVersion,
     logoDataUrl,
     openUrl,
     openConfigDir,
     resetDefaultConfig,
+    getUninstallInfo,
   } = ctx;
   const frag = document.createDocumentFragment();
 
+  const activeSections = SECTION_KEYS.filter((k) => cfg[k] !== false).length;
+  const monCount = Array.isArray(monitors) && monitors.length ? monitors.length : 1;
+  const notchMode = cfg.notch_solid_dark ? t("about.mode_oled") : t("about.mode_glass");
+  const ctrlMode = cfg.ctrl_solid_dark ? t("about.mode_obsidian") : t("about.mode_glass");
+  const isNotchVisible = cfg.notch_visible !== false;
+
+  // 1. Live Identity Hero + Runtime Pulse + 6 Feature Cards
   const heroCard = document.createElement("div");
-  heroCard.className = "card padded";
+  heroCard.className = "card padded about-hero-card";
   heroCard.innerHTML = `
     <div class="about-hero">
       <div class="about-logo"><img src="${logoDataUrl}" alt="Notchiey"></div>
       <div class="about-title">
-        <h2>Notchiey <span style="font-size:12px;color:var(--c1);font-weight:600">v${escHtml(appVersion)}</span></h2>
+        <div class="about-title-top">
+          <h2>Notchiey <span class="about-ver">v${escHtml(appVersion)}</span></h2>
+          <span class="about-live-pill ${isNotchVisible ? "on" : "paused"}">
+            <i></i>${escHtml(isNotchVisible ? t("about.live_on") : t("about.live_hidden"))}
+          </span>
+        </div>
         <p>${escHtml(t("about.tagline"))}</p>
         <div class="tag-list">
-          <span class="tag">Rust Backend</span>
-          <span class="tag">Tauri v2</span>
-          <span class="tag">Soft Light Glass</span>
-          <span class="tag">Multi-Monitor</span>
+          <span class="tag">Rust + Tauri v2</span>
+          <span class="tag">${escHtml(mascotName(cfg.mascot_style))}</span>
+          <span class="tag">${activeSections}/10 ${escHtml(t("about.sections_unit"))}</span>
+          <span class="tag">${monCount} ${escHtml(monCount > 1 ? t("about.displays") : t("about.display"))}</span>
         </div>
       </div>
     </div>
+
+    <div class="about-live-grid">
+      <div class="about-live-cell">
+        <span>${escHtml(t("about.stat_notch"))}</span>
+        <b>${escHtml(notchMode)}</b>
+      </div>
+      <div class="about-live-cell">
+        <span>${escHtml(t("about.stat_ctrl"))}</span>
+        <b>${escHtml(ctrlMode)}</b>
+      </div>
+      <div class="about-live-cell">
+        <span>${escHtml(t("about.stat_nav"))}</span>
+        <b>${escHtml(cfg.scroll_nav_enabled !== false ? t("about.nav_scroll_on") : t("about.nav_arrows"))}</b>
+      </div>
+      <div class="about-live-cell">
+        <span>${escHtml(t("about.stat_runtime"))}</span>
+        <b id="aboutRuntimeVal">${escHtml(t("about.detecting"))}</b>
+      </div>
+    </div>
+
     <div class="feat-grid">
       <div class="feat-box"><b>${escHtml(t("about.f1_t"))}</b><span>${escHtml(t("about.f1_d"))}</span></div>
       <div class="feat-box"><b>${escHtml(t("about.f2_t"))}</b><span>${escHtml(t("about.f2_d"))}</span></div>
       <div class="feat-box"><b>${escHtml(t("about.f3_t"))}</b><span>${escHtml(t("about.f3_d"))}</span></div>
       <div class="feat-box"><b>${escHtml(t("about.f4_t"))}</b><span>${escHtml(t("about.f4_d"))}</span></div>
+      <div class="feat-box"><b>${escHtml(t("about.f5_t"))}</b><span>${escHtml(t("about.f5_d"))}</span></div>
+      <div class="feat-box"><b>${escHtml(t("about.f6_t"))}</b><span>${escHtml(t("about.f6_d"))}</span></div>
     </div>
   `;
   frag.appendChild(heroCard);
 
+  // 2. Developer Credits Card (ILHAM FAROOQUE)
+  frag.appendChild(createSectionTitle(t("about.sec_credit")));
+  const creditCard = document.createElement("div");
+  creditCard.className = "card padded about-credit-card";
+  creditCard.innerHTML = `
+    <div class="about-credit-left">
+      <div class="about-credit-orb" aria-hidden="true">IF</div>
+      <div class="about-credit-meta">
+        <span class="about-credit-kicker">${escHtml(t("about.credit_kicker"))}</span>
+        <h3>ILHAM FAROOQUE</h3>
+        <small>${escHtml(t("about.dev_desc"))}</small>
+      </div>
+    </div>
+    <div class="about-credit-acts">
+      <button type="button" class="g-btn accent" id="aboutGhBtn">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        <span>${escHtml(t("about.gh"))}</span>
+      </button>
+    </div>
+  `;
+  creditCard.querySelector("#aboutGhBtn").addEventListener("click", () => {
+    openUrl("https://github.com/ilham786/Notchiey");
+  });
+  frag.appendChild(creditCard);
+
+  // 3. Local Data & Storage Row
   frag.appendChild(createSectionTitle(t("sec.dev")));
-
-  const devBtns = document.createElement("div");
-  devBtns.style.cssText = "display:flex;gap:6px";
-  const webBtn = document.createElement("button");
-  webBtn.type = "button";
-  webBtn.className = "g-btn";
-  webBtn.textContent = t("about.web");
-  webBtn.addEventListener("click", () =>
-    openUrl("https://mangnotch.vercel.app/"),
-  );
-
-  const ghBtn = document.createElement("button");
-  ghBtn.type = "button";
-  ghBtn.className = "g-btn accent";
-  ghBtn.textContent = t("about.gh");
-  ghBtn.addEventListener("click", () =>
-    openUrl("https://github.com/MANG-CODER/MangNotch"),
-  );
-  devBtns.append(webBtn, ghBtn);
-
   const dataBtns = document.createElement("div");
-  dataBtns.style.cssText = "display:flex;gap:6px";
+  dataBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
   const dirBtn = document.createElement("button");
   dirBtn.type = "button";
   dirBtn.className = "g-btn";
@@ -73,12 +140,26 @@ export function renderAboutTab(ctx) {
   resetBtn.addEventListener("click", resetDefaultConfig);
   dataBtns.append(dirBtn, resetBtn);
 
-  frag.appendChild(
-    createCard([
-      createRow(t("about.dev"), t("about.dev_desc"), devBtns),
-      createRow(t("about.data"), t("about.data_desc"), dataBtns),
-    ]),
-  );
+  const dataRow = createRow(t("about.data"), t("about.data_desc"), dataBtns);
+  frag.appendChild(createCard([dataRow]));
+
+  // Live runtime probe from Rust backend
+  if (typeof getUninstallInfo === "function") {
+    getUninstallInfo()
+      .then((info) => {
+        if (!info) return;
+        const rtEl = heroCard.querySelector("#aboutRuntimeVal");
+        if (rtEl) {
+          const autoLbl = info.autostart_enabled ? t("about.auto_on") : t("about.auto_off");
+          rtEl.textContent = `${info.channel.toUpperCase()} · ${autoLbl}`;
+        }
+        const sub = dataRow.querySelector(".lbl-wrap small");
+        if (sub) {
+          sub.textContent = `${formatKb(info.data_size_kb)} Data · ${formatKb(info.cache_size_kb)} Cache · %AppData%\\Notchiey`;
+        }
+      })
+      .catch(() => {});
+  }
 
   return frag;
 }

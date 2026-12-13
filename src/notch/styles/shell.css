@@ -262,7 +262,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 svg.ctl, .bub, .mmpin, .mmoff, .arw, .vol-wrap,
 .pill:not(.primary), .wbtn:not(.primary),
 .sh-card:not(.selected), .trow:not(.done), .sh-clear:not(.on),
-.peek-ico, .intro-orb, .cx-b, .ch, .cal-today, .mm-prov .mp,
+.peek-ico, .cx-b, .ch, .cal-today, .mm-prov .mp,
 .notif-clear, .ncard, .ncard-del,
 .sc-hdr-btn, .sc-qpill:not(.active), .sc-tile {
   background-color: var(--btn-surface);

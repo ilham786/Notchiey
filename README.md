@@ -1,22 +1,19 @@
 <div align="center">
-  <img src="src-tauri/icons/logo.png" alt="MangNotch Logo" width="96" height="96" style="border-radius: 22px;" />
+  <img src="src-tauri/icons/logo.png" alt="Notchiey Logo" width="112" height="112" />
 
-  <h1>MangNotch 「 マン・ノッチ 」</h1>
+  <h1>Notchiey</h1>
 
   <p>
-    <strong>Interactive Living Notch &amp; Desktop Companion for Windows</strong><br/>
-    Inspired by the <em>MangNime Dusk</em> aesthetic, powered by Rust, Tauri v2, and native Win32 APIs.
+    <strong>Living Windows Screen Notch &amp; Productivity Studio</strong><br/>
+    Crafted by <strong>ILHAM FAROOQUE</strong> &middot; Powered by Rust, Tauri v2, OLED Dark Mode &amp; Soft Light Glass.
   </p>
 
   <p>
-    <a href="https://github.com/MANG-CODER/MangNotch/releases/latest">
-      <img src="https://img.shields.io/badge/Download-v2.1.0-FFB7C5?style=for-the-badge&logo=windows&logoColor=120F16" alt="GitHub Releases" />
-    </a>
-    <a href="https://mangnotch.vercel.app/">
-      <img src="https://img.shields.io/badge/Website-Live%20Demo-E2D1F9?style=for-the-badge&logo=vercel&logoColor=120F16" alt="Website" />
+    <a href="https://github.com/ilham786/Notchiey/releases/latest">
+      <img src="https://img.shields.io/badge/Download-v2.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
-    <img src="https://img.shields.io/badge/Framework-Tauri%20v2-A2E4F5?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
+    <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
   </p>
 </div>
 

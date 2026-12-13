@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="dark">
   <title>Notchiey Control Center</title>
+  <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="stylesheet" href="./shared/glass.css">
   <link rel="stylesheet" href="./control/styles/layout.css">
   <link rel="stylesheet" href="./control/styles/controls.css">
@@ -19,6 +20,14 @@
   </div>
 
   <div class="ctrl-window">
+    <div class="win-resize-edge n" data-dir="North"></div>
+    <div class="win-resize-edge s" data-dir="South"></div>
+    <div class="win-resize-edge e" data-dir="East"></div>
+    <div class="win-resize-edge w" data-dir="West"></div>
+    <div class="win-resize-edge nw" data-dir="NorthWest"></div>
+    <div class="win-resize-edge ne" data-dir="NorthEast"></div>
+    <div class="win-resize-edge sw" data-dir="SouthWest"></div>
+    <div class="win-resize-edge se" data-dir="SouthEast" title="Drag to resize"></div>
     <aside class="ctrl-sidebar" id="sidebarDragArea">
       <div class="ctrl-search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -53,6 +62,16 @@
           <button class="g-btn" id="clearShelfBtn">
             <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
             <span id="clearShelfTxt">Clear Shelf</span>
+          </button>
+          <span class="win-ctrl-sep" aria-hidden="true"></span>
+          <button class="g-btn icon-only win-ctrl-btn" id="compactBtn" title="Compact / Studio Size">
+            <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
+          </button>
+          <button class="g-btn icon-only win-ctrl-btn" id="minBtn" title="Minimize">
+            <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+          </button>
+          <button class="g-btn icon-only win-ctrl-btn" id="maxBtn" title="Maximize / Restore">
+            <svg id="maxBtnIco" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
           </button>
           <button class="g-btn icon-only close-btn" id="closeBtn">
             <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>

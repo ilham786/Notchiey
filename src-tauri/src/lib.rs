@@ -310,7 +310,7 @@ fn get_app_version() -> String {
 
 #[tauri::command]
 fn get_app_logo() -> String {
-    let bytes = include_bytes!("../icons/128x128.png");
+    let bytes = include_bytes!("../icons/128x128@2x.png");
     format!("data:image/png;base64,{}", BASE64.encode(bytes))
 }
 

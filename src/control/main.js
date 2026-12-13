@@ -12,7 +12,7 @@ const { listen } = window.__TAURI__.event;
 const appWin = window.__TAURI__.window.getCurrentWindow();
 
 const VERSION_MANIFEST_URL =
-  "https://raw.githubusercontent.com/MANG-CODER/MangNotch/main/version.json";
+  "https://raw.githubusercontent.com/ilham786/Notchiey/main/version.json";
 
 let currentCfg = null;
 let monitors = [];
@@ -282,7 +282,7 @@ async function checkAppUpdate() {
       channel === "msix"
         ? data.store_url || "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
         : data.github_download_url ||
-          "https://github.com/MANG-CODER/MangNotch/releases/latest";
+          "https://github.com/ilham786/Notchiey/releases/latest";
     const minVer =
       channel === "msix"
         ? data.store_min_supported_version || "1.0.0"
@@ -397,19 +397,98 @@ document.getElementById("closeBtn").addEventListener("click", () => {
   appWin.close();
 });
 
+const compactBtn = document.getElementById("compactBtn");
+const minBtn = document.getElementById("minBtn");
+const maxBtn = document.getElementById("maxBtn");
+const maxBtnIco = document.getElementById("maxBtnIco");
+
+async function syncWindowStateChrome() {
+  try {
+    const isMax = await appWin.isMaximized();
+    document.documentElement.classList.toggle("ctrl-maximized", !!isMax);
+    if (maxBtnIco) {
+      maxBtnIco.innerHTML = isMax
+        ? '<rect x="7" y="7" width="12" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'
+        : '<rect x="5" y="5" width="14" height="14" rx="2.5"/>';
+    }
+    if (maxBtn) maxBtn.title = isMax ? "Restore Size" : "Maximize";
+    const isCompact = !isMax && window.innerWidth <= 650;
+    document.documentElement.classList.toggle("ctrl-compact", isCompact);
+    if (compactBtn) compactBtn.classList.toggle("accent", isCompact);
+  } catch {}
+}
+
+minBtn?.addEventListener("click", () => {
+  appWin.minimize().catch(() => {});
+});
+
+maxBtn?.addEventListener("click", async () => {
+  try {
+    await appWin.toggleMaximize();
+    syncWindowStateChrome();
+  } catch {}
+});
+
+compactBtn?.addEventListener("click", async () => {
+  try {
+    if (await appWin.isMaximized()) {
+      await appWin.unmaximize();
+    }
+    const maxScreenW = Math.max(520, (window.screen?.availWidth || 1280) - 40);
+    const maxScreenH = Math.max(440, (window.screen?.availHeight || 800) - 48);
+    const currentlyCompact = window.innerWidth <= 650;
+    const w = currentlyCompact ? Math.min(800, maxScreenW) : Math.min(560, maxScreenW);
+    const h = currentlyCompact ? Math.min(610, maxScreenH) : Math.min(470, maxScreenH);
+    const LogicalCtor =
+      window.__TAURI__?.window?.LogicalSize || window.__TAURI__?.dpi?.LogicalSize;
+    if (LogicalCtor) {
+      await appWin.setSize(new LogicalCtor(w, h));
+    } else {
+      await appWin.setSize({ width: w, height: h });
+    }
+    setTimeout(syncWindowStateChrome, 60);
+  } catch {}
+});
+
+document.querySelectorAll(".win-resize-edge").forEach((edge) => {
+  edge.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const dir = edge.dataset.dir;
+    if (dir && appWin.startResizeDragging) {
+      appWin.startResizeDragging(dir).catch(() => {});
+    }
+  });
+});
+
+appWin.onResized?.(() => {
+  syncWindowStateChrome();
+});
+window.addEventListener("resize", () => {
+  const isMax = document.documentElement.classList.contains("ctrl-maximized");
+  const isCompact = !isMax && window.innerWidth <= 650;
+  document.documentElement.classList.toggle("ctrl-compact", isCompact);
+  if (compactBtn) compactBtn.classList.toggle("accent", isCompact);
+});
+syncWindowStateChrome();
+
 const startDrag = (e) => {
   if (
     e.buttons !== 1 ||
     e.target.closest(
-      "button, input, label, .csel-wrap, .nav-item, .seg-bar, .peek-tile, .sec-row, .sec-rows-list, .lg-slider, .color-pill",
+      "button, input, label, .csel-wrap, .nav-item, .seg-bar, .peek-tile, .sec-row, .sec-rows-list, .lg-slider, .color-pill, .win-resize-edge",
     )
   )
     return;
   appWin.startDragging();
 };
-document
-  .getElementById("topbarDragArea")
-  .addEventListener("mousedown", startDrag);
+const topbarEl = document.getElementById("topbarDragArea");
+topbarEl.addEventListener("mousedown", startDrag);
+topbarEl.addEventListener("dblclick", (e) => {
+  if (e.target.closest("button, input")) return;
+  appWin.toggleMaximize().then(syncWindowStateChrome).catch(() => {});
+});
 document
   .getElementById("sidebarDragArea")
   .addEventListener("mousedown", startDrag);

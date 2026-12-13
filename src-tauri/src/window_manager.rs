@@ -798,16 +798,31 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
             })
             .unwrap_or_else(|_| "acrylic".to_string());
 
+        let (init_w, init_h) = app_clone
+            .primary_monitor()
+            .ok()
+            .flatten()
+            .map(|m| {
+                let s = m.scale_factor().max(1.0);
+                let lw = (m.size().width as f64) / s;
+                let lh = (m.size().height as f64) / s;
+                ((lw * 0.88).clamp(520.0, 800.0), (lh * 0.84).clamp(440.0, 610.0))
+            })
+            .unwrap_or((760.0, 590.0));
+
         let built = WebviewWindowBuilder::new(
             &app_clone,
             "control",
             WebviewUrl::App("control.html".into()),
         )
         .title("Notchiey Control Center")
-        .inner_size(740.0, 580.0)
+        .inner_size(init_w, init_h)
+        .min_inner_size(520.0, 440.0)
         .decorations(false)
         .transparent(true)
-        .resizable(false)
+        .resizable(true)
+        .maximizable(true)
+        .minimizable(true)
         .center()
         .theme(Some(Theme::Dark))
         .visible(false)
