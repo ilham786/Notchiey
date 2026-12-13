@@ -76,6 +76,9 @@ export function applyGlassConfig(cfg = {}) {
     "--glass-rim",
     num(cfg.glass_rim, GLASS_DEFAULTS.glass_rim).toFixed(3),
   );
+  const rootEl = document.documentElement;
+  rootEl.classList.toggle("notch-solid-dark", !!cfg.notch_solid_dark);
+  rootEl.classList.toggle("ctrl-solid-dark", !!cfg.ctrl_solid_dark);
 }
 
 export function escHtml(s) {

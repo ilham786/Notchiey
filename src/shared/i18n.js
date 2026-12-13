@@ -41,6 +41,8 @@ const BUILTIN = {
 
     "nav.general": "General & Display",
     "nav.appearance": "Appearance & Glass",
+    "nav.time_date": "Time & Date",
+    "nav.home_screen": "Home Screen",
     "nav.mascot": "Mascot",
     "nav.audio": "Audio & Peeks",
     "nav.productivity": "Productivity",
@@ -85,6 +87,11 @@ const BUILTIN = {
     "home.recent_open_tip": "Click to switch to or open app",
     "ctrl.show_notch": "Show Notch",
     "ctrl.hide_notch": "Hide Notch",
+    "td.live_badge": "Live Preview",
+    "td.resting_hint_on": "Real-time layout of Time, Date & Mascot on idle Notch",
+    "td.resting_hint_off": "Switch Idle Notch Appearance to Mascot to show Time & Date pill",
+    "home_cfg.enable": "Enable Home Screen",
+    "home_cfg.enable_desc": "Show the Home companion overview page inside Notch",
     "home_cfg.seconds": "Live Seconds (:SS)",
     "home_cfg.seconds_desc": "Display ticking seconds next to time on Home",
     "home_cfg.weather": "Live Weather Pill",
@@ -106,6 +113,7 @@ const BUILTIN = {
     "home_cfg.recent": "Recent Windows Apps",
     "home_cfg.recent_desc": "Show 3-4 recently used Windows apps with native icons on Home",
     "sec.soft_glass": "Soft Light Glass Customizer",
+    "sec.surface_mode": "Surface Mode (Glass vs Solid Dark)",
     "sec.mascot_pick": "Mascot Character",
     "sec.audio_vis": "Audio & Music Visualization",
     "sec.peeks": "System Peeks Overlay",
@@ -190,6 +198,12 @@ const BUILTIN = {
     "app.palette": "Accent & Ambient Glow",
     "app.palette_desc":
       "Updates both Notch ambient glow and Control Center tint",
+    "app.notch_solid": "Solid OLED Dark — Notch",
+    "app.notch_solid_desc":
+      "Pure #000000 pitch-black opaque Notch shell with crisp matte cards, keeping all theme accents",
+    "app.ctrl_solid": "Solid Obsidian Dark — Settings",
+    "app.ctrl_solid_desc":
+      "Turn Control Center into an opaque solid obsidian studio independently of the Notch",
     "app.island": "Dynamic Island Style",
     "app.island_desc":
       "Floating pill with fully rounded corners and no concave ears",
@@ -312,6 +326,8 @@ const BUILTIN = {
     "sc.kind_folder": "Folder Path",
     "sc.kind_action": "System Action",
     "sc.add_btn": "Add",
+    "sc.preview_ph": "Preview",
+    "sc.icon_lbl": "Shortcut Icon",
 
     "prod.pomo_dur": "Focus & Short Break (Minutes)",
     "prod.pomo_dur_desc": "Duration of main focus session and break interval",
@@ -556,6 +572,8 @@ const BUILTIN = {
 
     "nav.general": "General & Layar",
     "nav.appearance": "Tampilan & Glass",
+    "nav.time_date": "Waktu & Tanggal",
+    "nav.home_screen": "Layar Beranda",
     "nav.mascot": "Maskot",
     "nav.audio": "Audio & Peeks",
     "nav.productivity": "Produktivitas",
@@ -600,6 +618,11 @@ const BUILTIN = {
     "home.recent_open_tip": "Klik untuk membuka atau beralih ke aplikasi",
     "ctrl.show_notch": "Tampilkan Notch",
     "ctrl.hide_notch": "Sembunyikan Notch",
+    "td.live_badge": "Pratinjau Langsung",
+    "td.resting_hint_on": "Tata letak Jam, Tanggal & Maskot pada Notch saat diam",
+    "td.resting_hint_off": "Pilih Tampilan Maskot di Appearance untuk menampilkan pil Jam & Tanggal",
+    "home_cfg.enable": "Aktifkan Layar Beranda",
+    "home_cfg.enable_desc": "Tampilkan halaman ringkasan Beranda di dalam Notch",
     "home_cfg.seconds": "Detik Langsung (:SS)",
     "home_cfg.seconds_desc": "Tampilkan detik berjalan di jam Beranda",
     "home_cfg.weather": "Pil Cuaca Langsung",
@@ -621,6 +644,7 @@ const BUILTIN = {
     "home_cfg.recent": "Aplikasi Windows Terbaru",
     "home_cfg.recent_desc": "Tampilkan 3-4 aplikasi Windows yang baru dipakai lengkap dengan ikon asli di Beranda",
     "sec.soft_glass": "Kustomisasi Soft Light Glass",
+    "sec.surface_mode": "Mode Permukaan (Glass vs Solid Dark)",
     "sec.mascot_pick": "Karakter Maskot",
     "sec.audio_vis": "Visualisasi Audio & Musik",
     "sec.peeks": "System Peeks Overlay",
@@ -708,6 +732,12 @@ const BUILTIN = {
     "app.palette": "Aksen & Cahaya Ambient",
     "app.palette_desc":
       "Mengubah warna cahaya Notch sekaligus nuansa kaca Control Center",
+    "app.notch_solid": "Solid OLED Dark — Notch",
+    "app.notch_solid_desc":
+      "Ubah Notch menjadi hitam pekat #000000 solid dengan kartu matte tanpa transparansi, tetap senada tema",
+    "app.ctrl_solid": "Solid Obsidian Dark — Pengaturan",
+    "app.ctrl_solid_desc":
+      "Ubah Control Center menjadi gelap obsidian solid secara terpisah dari Notch",
     "app.island": "Gaya Dynamic Island",
     "app.island_desc":
       "Notch mengambang dengan sudut membulat penuh tanpa telinga cekung",
@@ -818,6 +848,8 @@ const BUILTIN = {
     "sc.kind_folder": "Folder",
     "sc.kind_action": "Aksi Sistem",
     "sc.add_btn": "Tambah",
+    "sc.preview_ph": "Pratinjau",
+    "sc.icon_lbl": "Ikon Pintasan",
 
     "prod.pomo_dur": "Durasi Fokus & Short Break (Menit)",
     "prod.pomo_dur_desc": "Waktu sesi fokus utama dan jeda istirahat",

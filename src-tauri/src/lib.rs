@@ -230,18 +230,19 @@ fn get_config(state: State<'_, SharedState>) -> AppConfig {
 #[tauri::command]
 fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: AppConfig) {
     new_cfg.sanitize();
-    let (prev_autostart, prev_mon_mode, prev_mon_list, prev_backdrop) = {
+    let (prev_autostart, prev_mon_mode, prev_mon_list, prev_backdrop, prev_ctrl_solid) = {
         let mut cfg = state.0.config.lock().unwrap();
         let calendar_json = std::mem::take(&mut cfg.calendar_json);
         let prev_auto = cfg.start_with_windows;
         let prev_mode = cfg.monitor_mode.clone();
         let prev_list = cfg.selected_monitors.clone();
         let prev_bd = cfg.bg_backdrop.clone();
+        let prev_cs = cfg.ctrl_solid_dark;
 
         *cfg = new_cfg;
         cfg.calendar_json = calendar_json;
         save_config_to_disk(&cfg);
-        (prev_auto, prev_mode, prev_list, prev_bd)
+        (prev_auto, prev_mode, prev_list, prev_bd, prev_cs)
     };
 
     let snapshot = state.0.config.lock().unwrap().clone();
@@ -252,9 +253,13 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
     }
     apply_tray_language(&app, &snapshot.language);
 
-    if snapshot.bg_backdrop != prev_backdrop {
+    if snapshot.bg_backdrop != prev_backdrop || snapshot.ctrl_solid_dark != prev_ctrl_solid {
         let app_c = app.clone();
-        let mode = snapshot.bg_backdrop.clone();
+        let mode = if snapshot.ctrl_solid_dark {
+            "none".to_string()
+        } else {
+            snapshot.bg_backdrop.clone()
+        };
         let _ = app.run_on_main_thread(move || {
             #[cfg(windows)]
             if let Some(ctrl) = app_c.get_webview_window("control") {

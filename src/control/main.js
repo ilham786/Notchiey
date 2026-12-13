@@ -53,6 +53,7 @@ function updateHeroPreview() {
   const is12h = currentCfg.pet_time_format === "12h";
   if (npNotch) {
     npNotch.classList.toggle("island", !!currentCfg.dynamic_island);
+    npNotch.classList.toggle("solid-dark", !!currentCfg.notch_solid_dark);
     npNotch.classList.toggle("has-time", showTime);
     npNotch.classList.toggle("has-date", showDate);
     npNotch.classList.toggle("has-year", showYear);

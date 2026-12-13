@@ -78,7 +78,8 @@ html, body {
 .search-clear-btn:hover { color: #fff; background: rgba(255, 255, 255, .20); }
 .search-clear-btn svg { width: 8px; height: 8px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; }
 
-.ctrl-nav { position: relative; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.ctrl-nav { position: relative; display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.ctrl-nav::-webkit-scrollbar { display: none; }
 .nav-pill {
   position: absolute; left: 0; right: 0; top: 0; height: 36px;
   border-radius: 999px; pointer-events: none; z-index: 1;
@@ -307,3 +308,123 @@ html, body {
   background: rgba(12, 9, 16, .92);
 }
 .forced-modal-card { max-width: 380px; padding: 24px 22px; }
+
+/* ── Independent Solid Obsidian Dark Mode (Settings / Control Center only) ─ */
+:root.ctrl-solid-dark {
+  --comp-surface: #0e1017;
+  --comp-surface-hover: #131620;
+  --btn-surface: #161924;
+  --btn-surface-hover: #1d2130;
+  --well-bg: #07080c;
+  --divider: rgba(255, 255, 255, .08);
+  --comp-blur: 0px;
+  --btn-blur: 0px;
+  --hy-milk: #171b27;
+  --hy-ink: #f5f7fc;
+  --hy-ink-soft: rgba(235, 240, 249, .68);
+  --hy-ink-accent: var(--c1);
+}
+
+:root.ctrl-solid-dark .ctrl-window {
+  background: #08090d;
+}
+
+:root.ctrl-solid-dark .ctrl-sidebar {
+  background: #050609;
+  border-right: 1px solid rgba(255, 255, 255, .07);
+}
+
+:root.ctrl-solid-dark .nav-pill {
+  background: #141822;
+  border: 1px solid rgba(255, 255, 255, .11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 6px 20px -4px rgba(0, 0, 0, .68),
+    0 0 0 1px color-mix(in srgb, var(--c1) 26%, transparent);
+}
+
+:root.ctrl-solid-dark .nav-item.active {
+  color: #ffffff;
+}
+
+:root.ctrl-solid-dark .nav-item.active .nav-ico {
+  background: color-mix(in srgb, var(--c1) 22%, #0e1017);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 42%, transparent);
+}
+
+:root.ctrl-solid-dark .nav-item.active svg {
+  stroke: var(--c1);
+}
+
+:root.ctrl-solid-dark .hero-card {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 58%),
+    linear-gradient(145deg, #0e1118 0%, #090b10 100%);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, .72);
+}
+
+:root.ctrl-solid-dark .card,
+:root.ctrl-solid-dark .csel-menu {
+  background: #0e1017;
+  border: 1px solid rgba(255, 255, 255, .08);
+  backdrop-filter: none;
+}
+
+:root.ctrl-solid-dark .csel-menu {
+  background: #10131c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .11),
+    0 20px 42px -10px rgba(0, 0, 0, .85);
+}
+
+:root.ctrl-solid-dark .g-btn,
+:root.ctrl-solid-dark .csel-btn,
+:root.ctrl-solid-dark .seg-bar,
+:root.ctrl-solid-dark .m-card,
+:root.ctrl-solid-dark .peek-tile {
+  backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+
+:root.ctrl-solid-dark .seg-thumb {
+  background: #181c28;
+  border: 1px solid rgba(255, 255, 255, .11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 4px 12px rgba(0, 0, 0, .48);
+}
+
+:root.ctrl-solid-dark .m-card.active,
+:root.ctrl-solid-dark .peek-tile.on,
+:root.ctrl-solid-dark .mon-pill.selected {
+  border-color: color-mix(in srgb, var(--c1) 52%, rgba(255, 255, 255, .14));
+  box-shadow:
+    0 8px 22px -8px rgba(0, 0, 0, .72),
+    0 0 0 1px color-mix(in srgb, var(--c1) 24%, transparent);
+}
+
+:root.ctrl-solid-dark input.ctrl-input {
+  background: #07080c;
+  border: 1px solid rgba(255, 255, 255, .10);
+  color: #f4f7fc;
+}
+
+:root.ctrl-solid-dark .jump-pill.active {
+  background: #171b27;
+  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--c1) 44%, transparent);
+}
+
+/* Independent Hero Notch Preview reflection for notch_solid_dark */
+.np-notch.solid-dark {
+  background: #000000 !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, .12),
+    inset 0 0 0 1px rgba(255, 255, 255, .09),
+    0 12px 28px rgba(0, 0, 0, .78) !important;
+}
+
+.np-notch.solid-dark .np-glow {
+  opacity: .22;
+}

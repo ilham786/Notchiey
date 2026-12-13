@@ -71,19 +71,22 @@ export function renderShortcutsTab(ctx) {
   let draftKind = "url";
   let draftIcon = "globe";
 
-  const formRow = document.createElement("div");
-  formRow.className = "sc-form-row";
+  const formTop = document.createElement("div");
+  formTop.className = "sc-form-top";
+
+  const formTarget = document.createElement("div");
+  formTarget.className = "sc-form-target";
 
   const labelInp = document.createElement("input");
   labelInp.type = "text";
-  labelInp.className = "ctrl-input";
+  labelInp.className = "ctrl-input sc-inp";
   labelInp.placeholder = t("sc.ph_label");
   labelInp.maxLength = 22;
 
   const targetInp = document.createElement("input");
   targetInp.type = "text";
-  targetInp.className = "ctrl-input";
-  targetInp.placeholder = "https://...";
+  targetInp.className = "ctrl-input sc-inp";
+  targetInp.placeholder = "https://example.com";
 
   let actionTarget = SYSTEM_PRESET_ACTIONS[0].value;
   const actionSelectWrap = createSelect(
@@ -94,6 +97,15 @@ export function renderShortcutsTab(ctx) {
     },
   );
   actionSelectWrap.style.display = "none";
+
+  const liveChip = document.createElement("div");
+  liveChip.className = "sc-live-chip";
+  const updateLiveChip = () => {
+    const labelText = labelInp.value.trim() || t("sc.preview_ph");
+    liveChip.innerHTML = `<span class="sc-live-ico">${shortcutIconSvg(draftIcon)}</span><span class="sc-live-txt">${escHtml(labelText)}</span>`;
+    liveChip.classList.toggle("is-empty", !labelInp.value.trim());
+  };
+  labelInp.addEventListener("input", updateLiveChip);
 
   const kindSelect = createSelect(
     [
@@ -117,14 +129,19 @@ export function renderShortcutsTab(ctx) {
 
   const addBtn = document.createElement("button");
   addBtn.type = "button";
-  addBtn.className = "g-btn accent";
+  addBtn.className = "g-btn accent sc-add-btn";
   addBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>${escHtml(t("sc.add_btn"))}</span>`;
 
-  addBtn.addEventListener("click", () => {
+  const submitShortcut = () => {
     const lbl = labelInp.value.trim();
-    const tgt = draftKind === "action" ? actionTarget : targetInp.value.trim();
+    let tgt = draftKind === "action" ? actionTarget : targetInp.value.trim();
+    if (draftKind === "url" && tgt && !/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(tgt)) {
+      tgt = `https://${tgt}`;
+    }
     if (!lbl || !tgt) {
-      (!lbl ? labelInp : targetInp).classList.add("mm-shake");
+      const bad = !lbl ? labelInp : targetInp;
+      bad.classList.add("mm-shake");
+      bad.focus();
       setTimeout(() => {
         labelInp.classList.remove("mm-shake");
         targetInp.classList.remove("mm-shake");
@@ -143,12 +160,35 @@ export function renderShortcutsTab(ctx) {
     ];
     labelInp.value = "";
     targetInp.value = "";
+    updateLiveChip();
     updateConfig({ shortcuts: next }, { rerender: true });
+  };
+
+  addBtn.addEventListener("click", submitShortcut);
+  [labelInp, targetInp].forEach((inp) => {
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitShortcut();
+      }
+    });
   });
 
-  formRow.append(kindSelect, labelInp, targetInp, actionSelectWrap, addBtn);
+  formTop.append(kindSelect, labelInp, liveChip);
+  formTarget.append(targetInp, actionSelectWrap, addBtn);
 
-  // Icon Picker Row
+  // Icon Picker Header + Balanced 8x2 Grid
+  const iconSection = document.createElement("div");
+  iconSection.className = "sc-icon-sec";
+
+  const iconHead = document.createElement("div");
+  iconHead.className = "sc-icon-head";
+  const iconTitle = document.createElement("span");
+  iconTitle.textContent = t("sc.icon_lbl");
+  const iconActiveLbl = document.createElement("b");
+  iconActiveLbl.textContent = SHORTCUT_ICONS[draftIcon]?.label || draftIcon;
+  iconHead.append(iconTitle, iconActiveLbl);
+
   const iconPick = document.createElement("div");
   iconPick.className = "sc-icon-pick";
   Object.entries(SHORTCUT_ICONS).forEach(([key, info]) => {
@@ -156,17 +196,22 @@ export function renderShortcutsTab(ctx) {
     btn.type = "button";
     btn.className = "sc-ipick-btn" + (key === draftIcon ? " active" : "");
     btn.title = info.label;
+    btn.setAttribute("aria-label", info.label);
     btn.innerHTML = shortcutIconSvg(key);
     btn.addEventListener("click", () => {
       draftIcon = key;
+      iconActiveLbl.textContent = info.label;
       iconPick
         .querySelectorAll(".sc-ipick-btn")
         .forEach((b) => b.classList.toggle("active", b === btn));
+      updateLiveChip();
     });
     iconPick.appendChild(btn);
   });
 
-  addCard.append(formRow, iconPick);
+  updateLiveChip();
+  iconSection.append(iconHead, iconPick);
+  addCard.append(formTop, formTarget, iconSection);
   frag.appendChild(addCard);
 
   // Section 3: Active Shortcuts List

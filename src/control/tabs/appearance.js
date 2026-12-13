@@ -4,28 +4,10 @@ import {
   createCard,
   createRow,
   createSectionTitle,
-  createSegmented,
   createSelect,
   createSlider,
   createSwitch,
 } from "../ui.js";
-
-const HOLIDAY_COUNTRIES = [
-  { value: "ID", label: "Indonesia" },
-  { value: "US", label: "United States" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "CA", label: "Canada" },
-  { value: "JP", label: "Japan" },
-  { value: "KR", label: "South Korea" },
-  { value: "SG", label: "Singapore" },
-  { value: "MY", label: "Malaysia" },
-  { value: "PH", label: "Philippines" },
-  { value: "IN", label: "India" },
-  { value: "AU", label: "Australia" },
-  { value: "DE", label: "Germany" },
-  { value: "FR", label: "France" },
-  { value: "BR", label: "Brazil" },
-];
 
 function createColorPill(labelText, hexVal, onInput, onCommit) {
   const pill = document.createElement("label");
@@ -133,6 +115,27 @@ export function renderAppearanceTab(ctx) {
 
   frag.appendChild(createCard(paletteRows));
 
+  // Section 1B: Surface Mode (Independent Solid Dark Mode for Notch & Settings)
+  frag.appendChild(createSectionTitle(t("sec.surface_mode")));
+  frag.appendChild(
+    createCard([
+      createRow(
+        t("app.notch_solid"),
+        t("app.notch_solid_desc"),
+        createSwitch(!!cfg.notch_solid_dark, (val) =>
+          updateConfig({ notch_solid_dark: val }),
+        ),
+      ),
+      createRow(
+        t("app.ctrl_solid"),
+        t("app.ctrl_solid_desc"),
+        createSwitch(!!cfg.ctrl_solid_dark, (val) =>
+          updateConfig({ ctrl_solid_dark: val }),
+        ),
+      ),
+    ]),
+  );
+
   // Section 2: Gaya Notch & Lirik
   frag.appendChild(createSectionTitle(t("sec.notch_style")));
   frag.appendChild(
@@ -158,19 +161,6 @@ export function renderAppearanceTab(ctx) {
         ),
       ),
       createRow(
-        t("app.chrono_swap"),
-        t("app.chrono_swap_desc"),
-        createSegmented(
-          [
-            { value: "dt", label: t("app.swap_dt") },
-            { value: "td", label: t("app.swap_td") },
-          ],
-          cfg.pet_chrono_swap ? "td" : "dt",
-          (val) => updateConfig({ pet_chrono_swap: val === "td" }),
-          cfg.resting_mode !== "pet",
-        ),
-      ),
-      createRow(
         t("app.album_glow"),
         t("app.album_glow_desc"),
         createSwitch(cfg.album_art_glow, (val) =>
@@ -182,175 +172,6 @@ export function renderAppearanceTab(ctx) {
         t("app.keep_lyr_desc"),
         createSwitch(cfg.lyrics_pinned_open, (val) =>
           updateConfig({ lyrics_pinned_open: val }),
-        ),
-      ),
-    ]),
-  );
-
-  // Section 2B: All Time Settings in One Place
-  frag.appendChild(createSectionTitle(t("sec.notch_time")));
-  frag.appendChild(
-    createCard([
-      createRow(
-        t("app.pet_time"),
-        t("app.pet_time_desc"),
-        createSwitch(
-          cfg.show_pet_time !== false,
-          (val) => updateConfig({ show_pet_time: val }),
-          cfg.resting_mode !== "pet",
-        ),
-      ),
-      createRow(
-        t("app.time_fmt"),
-        t("app.time_fmt_desc"),
-        createSegmented(
-          [
-            { value: "24h", label: t("app.fmt_24") },
-            { value: "12h", label: t("app.fmt_12") },
-          ],
-          cfg.pet_time_format === "12h" ? "12h" : "24h",
-          (val) => updateConfig({ pet_time_format: val }),
-        ),
-      ),
-    ]),
-  );
-
-  // Section 2C: All Date Settings in One Place
-  const holOpts = [
-    { value: "auto", label: t("cal.hol_auto") },
-    ...HOLIDAY_COUNTRIES,
-    { value: "none", label: t("cal.hol_none") },
-  ];
-  frag.appendChild(createSectionTitle(t("sec.notch_date")));
-  frag.appendChild(
-    createCard([
-      createRow(
-        t("app.pet_date"),
-        t("app.pet_date_desc"),
-        createSwitch(
-          cfg.show_pet_date !== false,
-          (val) => updateConfig({ show_pet_date: val }, { rerender: true }),
-          cfg.resting_mode !== "pet",
-        ),
-      ),
-      createRow(
-        t("app.pet_year"),
-        t("app.pet_year_desc"),
-        createSwitch(
-          cfg.show_pet_year !== false,
-          (val) => updateConfig({ show_pet_year: val }),
-          cfg.resting_mode !== "pet" || cfg.show_pet_date === false,
-        ),
-      ),
-      createRow(
-        t("app.date_style"),
-        t("app.date_style_desc"),
-        createSegmented(
-          [
-            { value: "minimal", label: t("app.date_min") },
-            { value: "full", label: t("app.date_full") },
-          ],
-          cfg.pet_date_style === "minimal" ? "minimal" : "full",
-          (val) => updateConfig({ pet_date_style: val }),
-          cfg.resting_mode !== "pet" || cfg.show_pet_date === false,
-        ),
-      ),
-      createRow(
-        t("cal.holidays"),
-        t("cal.holidays_desc"),
-        createSelect(holOpts, cfg.calendar_holiday_region || "auto", (val) =>
-          updateConfig({ calendar_holiday_region: val }),
-        ),
-      ),
-    ]),
-  );
-
-  // Section 2D: Home Screen Widget Essentials
-  frag.appendChild(createSectionTitle(t("sec.home_widget")));
-  const cityInput = document.createElement("input");
-  cityInput.type = "text";
-  cityInput.className = "ctrl-input";
-  cityInput.style.width = "196px";
-  cityInput.placeholder = t("home_cfg.city_ph");
-  cityInput.value = cfg.home_weather_city || "";
-  cityInput.disabled = cfg.home_show_weather === false;
-  const commitCity = () => {
-    const val = cityInput.value.trim().slice(0, 64);
-    if (val !== (cfg.home_weather_city || "")) {
-      updateConfig({ home_weather_city: val });
-    }
-  };
-  cityInput.addEventListener("change", commitCity);
-  cityInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      commitCity();
-      cityInput.blur();
-    }
-  });
-
-  frag.appendChild(
-    createCard([
-      createRow(
-        t("home_cfg.seconds"),
-        t("home_cfg.seconds_desc"),
-        createSwitch(cfg.home_show_seconds !== false, (val) =>
-          updateConfig({ home_show_seconds: val }),
-        ),
-      ),
-      createRow(
-        t("home_cfg.weather"),
-        t("home_cfg.weather_desc"),
-        createSwitch(cfg.home_show_weather !== false, (val) =>
-          updateConfig({ home_show_weather: val }, { rerender: true }),
-        ),
-      ),
-      createRow(t("home_cfg.city"), t("home_cfg.city_desc"), cityInput),
-      createRow(
-        t("home_cfg.unit"),
-        t("home_cfg.unit_desc"),
-        createSegmented(
-          [
-            { value: "c", label: "°C" },
-            { value: "f", label: "°F" },
-          ],
-          cfg.home_temp_unit === "f" ? "f" : "c",
-          (val) => updateConfig({ home_temp_unit: val }),
-        ),
-      ),
-      createRow(
-        t("home_cfg.line"),
-        t("home_cfg.line_desc"),
-        createSwitch(cfg.home_show_line !== false, (val) =>
-          updateConfig({ home_show_line: val }, { rerender: true }),
-        ),
-      ),
-      createRow(
-        t("home_cfg.mode"),
-        t("home_cfg.mode_desc"),
-        createSegmented(
-          [
-            { value: "mix", label: t("home_cfg.m_mix") },
-            { value: "motivate", label: t("home_cfg.m_motivate") },
-            { value: "jokes", label: t("home_cfg.m_jokes") },
-          ],
-          ["motivate", "jokes"].includes(cfg.home_line_mode)
-            ? cfg.home_line_mode
-            : "mix",
-          (val) => updateConfig({ home_line_mode: val }),
-        ),
-      ),
-      createRow(
-        t("home_cfg.nav"),
-        t("home_cfg.nav_desc"),
-        createSwitch(cfg.home_show_nav !== false, (val) =>
-          updateConfig({ home_show_nav: val }),
-        ),
-      ),
-      createRow(
-        t("home_cfg.recent"),
-        t("home_cfg.recent_desc"),
-        createSwitch(cfg.home_show_recent !== false, (val) =>
-          updateConfig({ home_show_recent: val }),
         ),
       ),
     ]),

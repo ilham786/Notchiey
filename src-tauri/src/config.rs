@@ -152,6 +152,8 @@ pub struct AppConfig {
     pub dynamic_island: bool,
     pub album_art_glow: bool,
     pub lyrics_pinned_open: bool,
+    pub notch_solid_dark: bool,
+    pub ctrl_solid_dark: bool,
 
     // HyperOS 4 Soft Light Glass Customizer
     pub bg_backdrop: String,
@@ -286,6 +288,8 @@ impl Default for AppConfig {
             dynamic_island: false,
             album_art_glow: true,
             lyrics_pinned_open: false,
+            notch_solid_dark: false,
+            ctrl_solid_dark: false,
 
             bg_backdrop: "acrylic".to_string(),
             bg_opacity: 0.42,

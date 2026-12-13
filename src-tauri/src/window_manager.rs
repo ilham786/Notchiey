@@ -743,7 +743,13 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
                 .0
                 .config
                 .lock()
-                .map(|c| c.bg_backdrop.clone())
+                .map(|c| {
+                    if c.ctrl_solid_dark {
+                        "none".to_string()
+                    } else {
+                        c.bg_backdrop.clone()
+                    }
+                })
                 .unwrap_or_else(|_| "acrylic".to_string());
 
             if let Some(win) = app_clone.get_webview_window("control") {
@@ -783,7 +789,13 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
             .0
             .config
             .lock()
-            .map(|c| c.bg_backdrop.clone())
+            .map(|c| {
+                if c.ctrl_solid_dark {
+                    "none".to_string()
+                } else {
+                    c.bg_backdrop.clone()
+                }
+            })
             .unwrap_or_else(|_| "acrylic".to_string());
 
         let built = WebviewWindowBuilder::new(

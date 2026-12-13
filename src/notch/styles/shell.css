@@ -337,3 +337,64 @@ svg.ctl:active, .bub:active, .mmpin:active, .arw:active,
   }
   * { animation-duration: .01ms !important; }
 }
+
+/* ── Independent OLED Solid Dark Mode (Notch only) ────────────────────── */
+:root.notch-solid-dark {
+  --notch-base: #000000;
+  --well-bg: #07080c;
+  --divider: rgba(255, 255, 255, .10);
+  --comp-surface: #0b0d13;
+  --btn-surface: #141720;
+  --comp-blur: 0px;
+  --btn-blur: 0px;
+}
+
+:root.notch-solid-dark .mn {
+  background: #000000;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .82),
+    inset 0 -1px 0 rgba(255, 255, 255, .11);
+}
+
+:root.notch-solid-dark .mn[data-island="1"] {
+  background: #000000;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, .88),
+    inset 0 0 0 1px rgba(255, 255, 255, .11),
+    inset 0 1px 0 rgba(255, 255, 255, .15);
+}
+
+:root.notch-solid-dark .ambient {
+  opacity: .16;
+}
+
+:root.notch-solid-dark .wbtn,
+:root.notch-solid-dark .pill,
+:root.notch-solid-dark .arw {
+  background: #141720;
+  border-color: rgba(255, 255, 255, .09);
+  backdrop-filter: none;
+}
+
+:root.notch-solid-dark .wbtn:hover,
+:root.notch-solid-dark .pill:hover,
+:root.notch-solid-dark .arw:hover {
+  background: #1b202c;
+  border-color: rgba(255, 255, 255, .18);
+}
+
+:root.notch-solid-dark .sh-card,
+:root.notch-solid-dark .home-quote-card,
+:root.notch-solid-dark .notif-card,
+:root.notch-solid-dark .sys-card {
+  background: #0b0d13;
+  border-color: rgba(255, 255, 255, .09);
+  backdrop-filter: none;
+}
+
+:root.notch-solid-dark .chrono-date-pill,
+:root.notch-solid-dark .chrono-time-pill,
+:root.notch-solid-dark .home-pill {
+  background: #0d1017;
+  border-color: rgba(255, 255, 255, .10);
+}

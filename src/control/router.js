@@ -1,6 +1,8 @@
 import { t } from "../shared/i18n.js";
 import { renderGeneralTab } from "./tabs/general.js";
 import { renderAppearanceTab } from "./tabs/appearance.js";
+import { renderTimeDateTab } from "./tabs/time_date.js";
+import { renderHomeScreenTab } from "./tabs/home_screen.js";
 import { renderMascotTab } from "./tabs/mascot.js";
 import { renderAudioTab } from "./tabs/audio.js";
 import { renderProductivityTab } from "./tabs/productivity.js";
@@ -20,6 +22,18 @@ export const ROUTES = [
     titleKey: "nav.appearance",
     icon: `<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9c0 1.66-1.34 3-3 3h-1.5a1.5 1.5 0 0 0-1.5 1.5c0 .83.67 1.5 1.5 1.5H17"/>`,
     render: renderAppearanceTab,
+  },
+  {
+    id: "time_date",
+    titleKey: "nav.time_date",
+    icon: `<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>`,
+    render: renderTimeDateTab,
+  },
+  {
+    id: "home_screen",
+    titleKey: "nav.home_screen",
+    icon: `<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-5h4v5h5V9.5"/>`,
+    render: renderHomeScreenTab,
   },
   {
     id: "mascot",
