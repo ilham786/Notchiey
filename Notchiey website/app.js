@@ -661,14 +661,28 @@
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
     }
   }
+  function trackEvent(name, data) {
+    try {
+      if (typeof window.va === "function") {
+        window.va("event", data ? { name, ...data } : { name });
+      }
+    } catch {}
+  }
+
   themeToggleBtn?.addEventListener("click", () => {
     setObsidianTheme(!state.obsidianPage);
+    trackEvent("theme_toggle", { mode: state.obsidianPage ? "obsidian" : "platinum" });
     if (state.ctrlTab === "appearance") renderControlShowcase();
+  });
+
+  document.querySelector(".dl-primary-btn")?.addEventListener("click", () => {
+    trackEvent("download_installer_click", { version: "3.0.1" });
   });
 
   const copyCloneBtn = document.getElementById("copyCloneBtn");
   copyCloneBtn?.addEventListener("click", async () => {
     const cmd = "git clone https://github.com/ilham786/Notchiey.git && cd Notchiey && pnpm install && pnpm tauri build --bundles nsis";
+    trackEvent("copy_build_command");
     try {
       await navigator.clipboard.writeText(cmd);
       const prev = copyCloneBtn.textContent;
