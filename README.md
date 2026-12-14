@@ -165,6 +165,30 @@ Notchiey stores all preferences, tasks, shelf paths, and onboarding state **loca
 
 ---
 
+## Code signing policy
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+> **Status:** SignPath Foundation open-source code signing integration is configured in `.github/workflows/release.yml` and pending SignPath project approval. Once active, all official Windows releases built by GitHub Actions will carry a verified **SignPath Foundation** Authenticode signature.
+
+### What is signed
+- **Official Windows Releases:** Windows x64 installer builds (`Notchiey_*_x64-setup.exe`) starting with the first release published after SignPath Foundation onboarding approval.
+- **Trusted CI Only:** All release artifacts are built and submitted exclusively from public source code via automated workflows in **GitHub Actions** (`.github/workflows/release.yml`). Locally compiled developer builds are never signed.
+
+### Team roles
+In accordance with SignPath Foundation requirements:
+- **Committers and Reviewers:** **ILHAM FAROOQUE** ([`@ilham786`](https://github.com/ilham786)) — authors code and reviews any pull requests before merging.
+- **Approvers:** **ILHAM FAROOQUE** ([`@ilham786`](https://github.com/ilham786)) — manually reviews and approves signing requests in the SignPath dashboard.
+- Multi-factor authentication (MFA) is enforced on both GitHub and SignPath accounts for all project maintainers.
+
+### Verification
+On signed releases, users can verify the digital signature in Windows by right-clicking the downloaded installer `.exe`, opening **Properties → Digital Signatures**, and confirming the signer certificate is issued to **SignPath Foundation** (alongside the matching `SHA256SUMS.txt` digest on GitHub Releases).
+
+### Privacy
+Notchiey collects **zero telemetry, tracking, crash uploads, or analytics**. Audio, notification, window, and recent-app inspection occurs strictly locally in memory. See [PRIVACY.md](PRIVACY.md).
+
+---
+
 ## 📄 License
 
 Notchiey is open-source software licensed under the [MIT License](LICENSE) — Copyright (c) 2026 **ILHAM FAROOQUE**.
