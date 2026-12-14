@@ -679,6 +679,13 @@
     trackEvent("download_installer_click", { version: "3.0.1" });
   });
 
+  document.querySelectorAll(".ending-link").forEach((el) => {
+    el.addEventListener("click", () => {
+      const label = el.textContent.trim();
+      if (label) trackEvent("footer_link_click", { target: label });
+    });
+  });
+
   const copyCloneBtn = document.getElementById("copyCloneBtn");
   copyCloneBtn?.addEventListener("click", async () => {
     const cmd = "git clone https://github.com/ilham786/Notchiey.git && cd Notchiey && pnpm install && pnpm tauri build --bundles nsis";

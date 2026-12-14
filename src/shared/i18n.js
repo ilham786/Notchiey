@@ -419,6 +419,7 @@ const BUILTIN = {
     "about.dev_desc":
       "Indie Windows Systems & Motion Developer · Crafting Notchiey with Rust & Tauri v2",
     "about.ig": "Instagram",
+    "about.yt": "YouTube",
     "about.live_on": "Notch Live",
     "about.live_hidden": "Notch Hidden",
     "about.sections_unit": "Sections",
@@ -986,6 +987,7 @@ const BUILTIN = {
     "about.dev_desc":
       "Pengembang Sistem & Antarmuka Windows · Merancang Notchiey dengan Rust & Tauri v2",
     "about.ig": "Instagram",
+    "about.yt": "YouTube",
     "about.live_on": "Notch Aktif",
     "about.live_hidden": "Notch Disembunyikan",
     "about.sections_unit": "Menu",

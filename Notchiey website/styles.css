@@ -1824,6 +1824,13 @@ body {
   background: var(--surface-glass-strong);
   transform: translateY(-1px);
 }
+.ending-link.ig-link:hover {
+  border-color: rgba(225, 48, 108, 0.36);
+}
+.ending-link.yt-link:hover {
+  border-color: rgba(255, 0, 51, 0.40);
+  color: #ff2d47;
+}
 
 .ending-link:active {
   transform: scale(0.96);

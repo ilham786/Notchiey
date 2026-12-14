@@ -173,11 +173,14 @@ Notchiey is open-source software licensed under the [MIT License](LICENSE) — C
 
 ## 👨‍💻 Developer
 
-Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.instagram.com/relativistic.dev/)).
+Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.instagram.com/relativistic.dev/) · [YouTube](https://www.youtube.com/@ilhamfarooque)).
 
 <p>
   <a href="https://www.instagram.com/relativistic.dev/">
     <img src="https://img.shields.io/badge/Instagram-%40relativistic.dev-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram @relativistic.dev" />
+  </a>
+  <a href="https://www.youtube.com/@ilhamfarooque">
+    <img src="https://img.shields.io/badge/YouTube-%40ilhamfarooque-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube @ilhamfarooque" />
   </a>
   <a href="https://github.com/ilham786/Notchiey">
     <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
@@ -192,6 +195,7 @@ Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.i
 <div align="center">
   <strong>Developed by ILHAM FAROOQUE</strong> &middot;
   <a href="https://www.instagram.com/relativistic.dev/">Instagram (@relativistic.dev)</a> &middot;
+  <a href="https://www.youtube.com/@ilhamfarooque">YouTube (@ilhamfarooque)</a> &middot;
   <a href="https://github.com/ilham786/Notchiey">GitHub</a> &middot;
   <a href="https://github.com/ilham786/Notchiey/releases">Releases</a>
   <br/>

@@ -125,6 +125,10 @@ export function renderAboutTab(ctx) {
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
           <span>${escHtml(t("about.ig"))}</span>
         </button>
+        <button type="button" class="g-btn yt-btn" id="aboutYtBtn" title="YouTube · @ilhamfarooque">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15" fill="currentColor" stroke="none"/></svg>
+          <span>${escHtml(t("about.yt"))}</span>
+        </button>
         <button type="button" class="g-btn accent" id="aboutGhBtn" title="GitHub · ilham786/Notchiey">
           <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
           <span>${escHtml(t("about.gh"))}</span>
@@ -134,6 +138,9 @@ export function renderAboutTab(ctx) {
   `;
   creditCard.querySelector("#aboutIgBtn").addEventListener("click", () => {
     openUrl("https://www.instagram.com/relativistic.dev/");
+  });
+  creditCard.querySelector("#aboutYtBtn").addEventListener("click", () => {
+    openUrl("https://www.youtube.com/@ilhamfarooque");
   });
   creditCard.querySelector("#aboutGhBtn").addEventListener("click", () => {
     openUrl("https://github.com/ilham786/Notchiey");
