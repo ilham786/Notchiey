@@ -153,7 +153,7 @@ async function resetDefaultConfig() {
     custom_c1: "#FFB7C5",
     custom_c2: "#E2D1F9",
     custom_c3: "#A2E4F5",
-    dynamic_island: false,
+    dynamic_island: true,
     album_art_glow: true,
     lyrics_pinned_open: false,
     ...GLASS_DEFAULTS,

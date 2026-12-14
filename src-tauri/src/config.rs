@@ -7,7 +7,10 @@ use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
 const HKEY_CURRENT_USER: isize = -2147483647i32 as isize;
 const REG_SZ: u32 = 1;
+const REG_BINARY: u32 = 3;
 const RUN_SUBKEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const STARTUP_APPROVED_SUBKEY: &str =
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 const RUN_VALUE: &str = "Notchiey";
 const STARTUP_TASK_ID: &str = "NotchieyStartup";
 
@@ -126,6 +129,7 @@ pub struct AppConfig {
 
     pub hide_on_fullscreen: bool,
     pub smart_proximity: bool,
+    #[serde(default = "default_true")]
     pub start_with_windows: bool,
     pub interaction_mode: String,
     pub hover_close_speed: String,
@@ -149,6 +153,7 @@ pub struct AppConfig {
     pub custom_c1: String,
     pub custom_c2: String,
     pub custom_c3: String,
+    #[serde(default = "default_true")]
     pub dynamic_island: bool,
     pub album_art_glow: bool,
     pub lyrics_pinned_open: bool,
@@ -288,7 +293,7 @@ impl Default for AppConfig {
             custom_c1: "#FFB7C5".to_string(),
             custom_c2: "#E2D1F9".to_string(),
             custom_c3: "#A2E4F5".to_string(),
-            dynamic_island: false,
+            dynamic_island: true,
             album_art_glow: true,
             lyrics_pinned_open: false,
             has_completed_onboarding: false,
@@ -569,8 +574,20 @@ pub fn is_packaged_app() -> bool {
 #[cfg(windows)]
 fn run_key_delete() {
     let (k, v) = (wide(RUN_SUBKEY), wide(RUN_VALUE));
+    let ak = wide(STARTUP_APPROVED_SUBKEY);
     unsafe {
         let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, k.as_ptr(), v.as_ptr());
+        let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, ak.as_ptr(), v.as_ptr());
+    }
+    if let Ok(appd) = std::env::var("APPDATA") {
+        let lnk = PathBuf::from(appd)
+            .join("Microsoft")
+            .join("Windows")
+            .join("Start Menu")
+            .join("Programs")
+            .join("Startup")
+            .join("Notchiey.lnk");
+        let _ = fs::remove_file(lnk);
     }
 }
 
@@ -579,8 +596,12 @@ fn run_key_set() {
     let Ok(exe_path) = std::env::current_exe() else {
         return;
     };
-    let cmd = wide(&format!("\"{}\"", exe_path.to_string_lossy()));
+    let cmd = wide(&format!("\"{}\" --autostart", exe_path.to_string_lossy()));
     let (k, v) = (wide(RUN_SUBKEY), wide(RUN_VALUE));
+    let ak = wide(STARTUP_APPROVED_SUBKEY);
+    // 12-byte Windows StartupApproved "Enabled" marker (first byte 0x02) so Task Manager
+    // and Windows 10/11 Startup Settings actively execute Notchiey at sign-in.
+    let enabled_blob: [u8; 12] = [0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     unsafe {
         let _ = RegSetKeyValueW(
             HKEY_CURRENT_USER,
@@ -589,6 +610,14 @@ fn run_key_set() {
             REG_SZ,
             cmd.as_ptr() as *const std::ffi::c_void,
             (cmd.len() * 2) as u32,
+        );
+        let _ = RegSetKeyValueW(
+            HKEY_CURRENT_USER,
+            ak.as_ptr(),
+            v.as_ptr(),
+            REG_BINARY,
+            enabled_blob.as_ptr() as *const std::ffi::c_void,
+            enabled_blob.len() as u32,
         );
     }
 }

@@ -14,8 +14,8 @@ mod window_manager;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use config::debug_log;
 use config::{
-    apply_autostart, get_config_dir, get_config_path, load_config_from_disk, resolve_language,
-    save_config_to_disk, AppConfig, MonitorItem, ShelfItem, ShortcutItem, TodoItem,
+    apply_autostart, get_config_dir, load_config_from_disk, resolve_language, save_config_to_disk,
+    AppConfig, MonitorItem, ShelfItem, ShortcutItem, TodoItem,
 };
 use media::MediaPayload;
 use serde::Serialize;
@@ -464,7 +464,7 @@ fn is_autostart_registered() -> bool {
     if is_packaged_app() {
         return query_packaged_startup().unwrap_or(false);
     }
-    std::process::Command::new("reg.exe")
+    let has_run = std::process::Command::new("reg.exe")
         .args([
             "query",
             r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
@@ -474,7 +474,32 @@ fn is_autostart_registered() -> bool {
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map(|o| o.status.success())
-        .unwrap_or(false)
+        .unwrap_or(false);
+    if !has_run {
+        return false;
+    }
+    if let Ok(app_out) = std::process::Command::new("reg.exe")
+        .args([
+            "query",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
+            "/v",
+            "Notchiey",
+        ])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+    {
+        if app_out.status.success() {
+            let txt = String::from_utf8_lossy(&app_out.stdout).to_ascii_lowercase();
+            // First byte 03 means disabled in Windows Task Manager Startup Apps
+            if let Some(pos) = txt.find("reg_binary") {
+                let hex = txt[pos + 10..].trim();
+                if hex.starts_with("03") || hex.starts_with("01") {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 fn get_cache_dir() -> PathBuf {
@@ -1987,9 +2012,13 @@ fn spawn_notch_ready_watchdog(app: AppHandle, state: SharedState) {
 /// Jalur login Windows: tunggu shell & monitor siap, bangun tray (dengan retry),
 /// lalu notch, lalu poller. Dijalankan di thread background.
 #[cfg(windows)]
-fn spawn_deferred_bootstrap(app: AppHandle, state: SharedState, lang: String) {
+fn spawn_deferred_bootstrap(app: AppHandle, state: SharedState, lang: String, launched_at_login: bool) {
     std::thread::spawn(move || {
         wait_for_shell_ready(45_000);
+        if launched_at_login {
+            // Give Windows login WebView2/DWM compositor a moment to finish settling before creating overlays
+            std::thread::sleep(Duration::from_millis(1200));
+        }
         ensure_tray_with_retry(app.clone(), lang);
 
         for _ in 0..40u32 {
@@ -2030,6 +2059,15 @@ fn spawn_deferred_bootstrap(app: AppHandle, state: SharedState, lang: String) {
 pub fn run() {
     install_panic_hook();
 
+    #[cfg(windows)]
+    if let Ok(exe_pb) = std::env::current_exe() {
+        if let Some(dir) = exe_pb.parent() {
+            let _ = std::env::set_current_dir(dir);
+        }
+    }
+
+    let launched_at_login = std::env::args().any(|a| a == "--autostart");
+
     // Jaga MTA COM tetap hidup selama proses (hindari access violation di combase
     // saat thread WinRT pertama selesai dan factory ter-cache).
     #[cfg(windows)]
@@ -2050,15 +2088,15 @@ pub fn run() {
 
     let run_result = tauri::Builder::default()
         .setup(move |app| {
-            let is_first_config = !get_config_path().exists();
             let mut cfg = load_config_from_disk();
             #[cfg(windows)]
             if is_packaged_app() {
                 if let Some(enabled) = query_packaged_startup() {
                     cfg.start_with_windows = enabled;
                 }
-            } else if is_first_config && cfg.start_with_windows {
-                apply_autostart(true);
+            } else {
+                // Keep Windows Run + StartupApproved synced to cfg.start_with_windows on every boot
+                apply_autostart(cfg.start_with_windows);
             }
             let lang = cfg.language.clone();
             let shared_state = SharedState::new(cfg);
@@ -2071,15 +2109,15 @@ pub fn run() {
 
             let handle = app.handle().clone();
 
-            // Jalur login hanya jika shell Windows belum siap atau monitor belum terdaftar.
+            // Defer tray/webview creation when launched at Windows login or before Explorer/monitors are ready
             #[cfg(windows)]
-            let defer = !shell_ready_now() || enumerate_monitors().is_empty();
+            let defer = launched_at_login || !shell_ready_now() || enumerate_monitors().is_empty();
             #[cfg(not(windows))]
             let defer = false;
 
             if defer {
                 #[cfg(windows)]
-                spawn_deferred_bootstrap(handle, shared_state.clone(), lang);
+                spawn_deferred_bootstrap(handle, shared_state.clone(), lang, launched_at_login);
             } else {
                 if make_tray(&handle, &lang).is_err() {
                     ensure_tray_with_retry(handle.clone(), lang.clone());
