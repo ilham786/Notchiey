@@ -393,8 +393,29 @@
             </div>
             <div class="dl-steps">
               <div class="dl-step"><strong>1. Download Setup</strong><span>Direct x64 Windows installer (287.2 MB)</span></div>
-              <div class="dl-step"><strong>2. Run on Windows 10/11</strong><span>Fast offline install with tray &amp; startup support</span></div>
+              <div class="dl-step"><strong>2. First-Run SmartScreen</strong><span>Unsigned open-source build &middot; Click <em>More info &rarr; Run anyway</em></span></div>
               <div class="dl-step"><strong>3. Tune Once &amp; Enjoy</strong><span>Quick Essentials opens once calmly after launch</span></div>
+            </div>
+
+            <div class="dl-trust-box">
+              <div class="dl-trust-top">
+                <div class="dl-trust-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>Windows SmartScreen &amp; File Integrity</span>
+                </div>
+                <span class="dl-trust-sub">Unsigned open-source release (pending CA / SignPath code signing)</span>
+              </div>
+              <p class="dl-trust-desc">
+                Because Notchiey is built independently in the open without a commercial Authenticode certificate yet, Windows shows <strong>&ldquo;Windows protected your PC&rdquo;</strong> on first run. Verify the SHA-256 hash below, then choose <strong>More info &rarr; Run anyway</strong>.
+              </p>
+              <div class="dl-hash-row">
+                <span class="dl-hash-label mono">SHA-256</span>
+                <code class="dl-hash-code mono" id="dlSha256">bd7831dd2b3c2839c66bfa6f3343115c359fdcfba4eeb721f92dbcee4f8b1e7d</code>
+                <div class="dl-hash-acts">
+                  <button class="dl-mini-btn" id="copyHashBtn" type="button">Copy Hash</button>
+                  <button class="dl-mini-btn" id="copyVerifyCmdBtn" type="button">Copy PowerShell Check</button>
+                </div>
+              </div>
             </div>
             <div class="dl-foot-note">
               Windows 10 and 11 (64-bit). Source code is on <a href="https://github.com/ilham786/Notchiey"

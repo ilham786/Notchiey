@@ -90,6 +90,10 @@
       a: "Yes. Solid OLED Dark Mode can be toggled independently for the top Notch and the Control Center window, or mixed with native Windows 11 Acrylic, Mica, Mica Alt, and Clear glass effects.",
     },
     {
+      q: "Why does Windows show 'Windows protected your PC' (SmartScreen)?",
+      a: "Windows SmartScreen warns on all newly released, unsigned indie .exe installers downloaded from the web until the developer attaches a publicly trusted CA / SignPath Authenticode certificate or the binary earns Microsoft cloud reputation. You can verify the installer's SHA-256 checksum on the Download card above, then click More info -> Run anyway—or build directly from the MIT open-source repository.",
+    },
+    {
       q: "How do I uninstall Notchiey cleanly?",
       a: "Open Control Center -> Uninstall to inspect exact install size, WebView2 cache, user config folder, and startup registration—and run clean one-click removal anytime.",
     },
@@ -699,6 +703,50 @@
       copyCloneBtn.textContent = "github.com/ilham786/Notchiey";
     }
   });
+
+  const shaEl = document.getElementById("dlSha256");
+  const copyHashBtn = document.getElementById("copyHashBtn");
+  const copyVerifyCmdBtn = document.getElementById("copyVerifyCmdBtn");
+
+  copyHashBtn?.addEventListener("click", async () => {
+    const hash = (shaEl?.textContent || "").trim();
+    if (!hash) return;
+    trackEvent("copy_sha256");
+    try {
+      await navigator.clipboard.writeText(hash);
+      const prev = copyHashBtn.textContent;
+      copyHashBtn.textContent = "Copied ✓";
+      setTimeout(() => (copyHashBtn.textContent = prev), 2000);
+    } catch {}
+  });
+
+  copyVerifyCmdBtn?.addEventListener("click", async () => {
+    const hash = (shaEl?.textContent || "").trim();
+    const cmd = `(Get-FileHash "$HOME\\Downloads\\Notchiey_3.0.1_x64-setup.exe" -Algorithm SHA256).Hash -ieq "${hash}"`;
+    trackEvent("copy_verify_ps");
+    try {
+      await navigator.clipboard.writeText(cmd);
+      const prev = copyVerifyCmdBtn.textContent;
+      copyVerifyCmdBtn.textContent = "Copied check ✓";
+      setTimeout(() => (copyVerifyCmdBtn.textContent = prev), 2200);
+    } catch {}
+  });
+
+  fetch("https://api.github.com/repos/ilham786/Notchiey/releases/latest")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      const exe = rel?.assets?.find((a) => /_x64-setup\.exe$/i.test(a.name));
+      if (!exe) return;
+      if (shaEl && typeof exe.digest === "string" && exe.digest.startsWith("sha256:")) {
+        shaEl.textContent = exe.digest.slice(7);
+      }
+      const dlBtn = document.querySelector(".dl-primary-btn");
+      if (dlBtn && exe.browser_download_url) {
+        dlBtn.href = exe.browser_download_url;
+        dlBtn.setAttribute("download", exe.name);
+      }
+    })
+    .catch(() => {});
 
   applyPalette(PALETTES[0]);
   renderSimNotch();
