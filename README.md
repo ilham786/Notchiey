@@ -29,7 +29,7 @@
 
 Customize every detail from the **Control Center**—accessible from the **System Tray**, inside the Notch **Home Hub**, or gently introduced once on your very first launch via the inline **Quick Essentials** card.
 
-🌐 **Showcase Website:** Open [docs/index.html](docs/index.html) (GitHub Pages ready) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page.
+🌐 **Showcase Website:** Live at [notchiey.vercel.app](https://notchiey.vercel.app) or open [Notchiey website/index.html](Notchiey%20website/index.html) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page.
 
 ---
 

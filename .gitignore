@@ -91,4 +91,5 @@ coverage/
 .env.test.local
 .env.production.local
 .vercel
-docs/.vercel
+**/.vercel
+Notchiey website/.vercel
