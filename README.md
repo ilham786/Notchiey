@@ -10,7 +10,7 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.0.1-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.0.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -103,7 +103,7 @@ Notchiey/
 │   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
 │   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
 └── src-tauri/
-    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.0.1)
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.0.2)
     ├── icons/                       # Unified Notchiey app logo & installer icons
     └── src/
         ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
@@ -146,16 +146,16 @@ pnpm tauri build --bundles nsis
 ```
 
 The installer output is generated at:
-`src-tauri/target/release/bundle/nsis/Notchiey_3.0.1_x64-setup.exe`
+`src-tauri/target/release/bundle/nsis/Notchiey_3.0.2_x64-setup.exe`
 
 ---
 
-## 📦 Release v3.0.1 Summary
+## 📦 Release v3.0.2 Summary
 
-- **Brand & Logo Unification:** Unified Notchiey identity, custom dark glass pill emblem (`src-tauri/icons/logo.png`), and Developer Credit **ILHAM FAROOQUE**.
-- **Smooth First-Launch Boot & Onboarding:** Deferred background initialization eliminates startup stutter and presents a calm, **once-only Quick Essentials** card in Control Center on first install.
-- **Notifications, Home Hub & Recent Apps:** Live categorized Windows notifications, idle toast notification peeks, live Open-Meteo weather, hourly quote refresher, and clickable Recent Windows Apps icons.
-- **Solid Obsidian Dark Mode & Resizable Controls:** Independent dark mode toggles for Notch & Control Center, expandable/compactable settings window, drag-to-reorder sections, hover-scroll navigation (`wrap` off by default), and built-in clean uninstaller.
+- **Default Dynamic Island & Windows Startup Fix:** Dynamic Island pill style is enabled by default for first-time installs, and **Start with Windows** backend persistence + Windows Startup registration launch reliably at login.
+- **Control Center Segmented Pill UI Fix:** Resolved `.seg-bar` / `.seg-btn` 2-line text wrapping and vertical overflow on long options (`Date · Mascot · Time`, `With Day (SAT 12)`), plus responsive mobile/compact reflow under `620px`.
+- **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, showcase website footer, and `README.md`.
+- **Publisher Metadata, Website & SignPath Readiness:** Fixed package & NSIS publisher identity to `ILHAM FAROOQUE`, promoted `Notchiey website/` with Vercel Web Analytics & SmartScreen SHA-256 verification guide, and added SignPath Foundation Code Signing Policy + CI workflow hooks.
 
 ---
 
@@ -210,7 +210,7 @@ Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.i
     <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
   </a>
   <a href="https://github.com/ilham786/Notchiey/releases">
-    <img src="https://img.shields.io/badge/Releases-v3.0.1-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
+    <img src="https://img.shields.io/badge/Releases-v3.0.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
   </a>
 </p>
 

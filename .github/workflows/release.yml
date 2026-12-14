@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build & publish (e.g. v3.0.1)"
+        description: "Release tag to build & publish (e.g. v3.0.2)"
         required: false
-        default: "v3.0.1"
+        default: "v3.0.2"
 
 permissions:
   contents: write
@@ -102,6 +102,8 @@ jobs:
           $exe = Get-Item "src-tauri/target/release/bundle/nsis/*_x64-setup.exe" | Select-Object -First 1
           $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path "src-tauri/target/release/bundle/nsis/SHA256SUMS.txt" -Value "$hash  $($exe.Name)" -Encoding UTF8
+          "INSTALLER_NAME=$($exe.Name)" >> $env:GITHUB_ENV
+          "INSTALLER_SHA256=$hash" >> $env:GITHUB_ENV
           Get-Content "src-tauri/target/release/bundle/nsis/SHA256SUMS.txt"
 
       - name: Publish GitHub Release
@@ -113,6 +115,17 @@ jobs:
           prerelease: false
           make_latest: true
           generate_release_notes: true
+          body: |
+            ### What's New in Notchiey ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+            - **Default Dynamic Island & Reliable Autostart:** Dynamic Island pill style is enabled by default for fresh installs, and **Start with Windows** reliably persists and launches cleanly at login.
+            - **Control Center Segmented Pill Fix:** Fixed wrapping and vertical overflow on longer segmented options (`Date · Mascot · Time`, `With Day (SAT 12)`) plus responsive layout reflow under `620px`.
+            - **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, the showcase website, and `README.md`.
+            - **Showcase Website, Publisher Metadata & SignPath Readiness:** Updated package & NSIS publisher metadata to `ILHAM FAROOQUE`, shipped `Notchiey website` with Vercel Web Analytics + live SHA-256 SmartScreen integrity guide, and added SignPath Foundation Code Signing Policy + CI signing hooks.
+
+            **Verify Download Integrity (`SHA-256`):**
+            - File: `${{ env.INSTALLER_NAME }}`
+            - SHA-256: `${{ env.INSTALLER_SHA256 }}`
           files: |
             src-tauri/target/release/bundle/nsis/*_x64-setup.exe
             src-tauri/target/release/bundle/nsis/SHA256SUMS.txt
