@@ -126,6 +126,7 @@ export function createHomeModule({ router, mascot, playChime }) {
   const powerBtn = document.getElementById("homePowerBtn");
   const powerTxt = document.getElementById("homePowerTxt");
   const recentRow = document.getElementById("homeRecentRow");
+  const recentTxt = document.getElementById("homeRecentTxt");
   const recentAppsEl = document.getElementById("homeRecentApps");
 
   let showSeconds = true;
@@ -548,6 +549,7 @@ export function createHomeModule({ router, mascot, playChime }) {
     if (hideBtn) hideBtn.title = t("home.hide_tip");
     if (powerTxt) powerTxt.textContent = t("home.off");
     if (powerBtn) powerBtn.title = t("home.off_tip");
+    if (recentTxt) recentTxt.textContent = t("home.recent");
     updateClockDetails();
     renderWeatherUI();
     renderDock();
