@@ -461,8 +461,8 @@ compactBtn?.addEventListener("click", async () => {
     const maxScreenW = Math.max(520, (window.screen?.availWidth || 1280) - 40);
     const maxScreenH = Math.max(440, (window.screen?.availHeight || 800) - 48);
     const currentlyCompact = window.innerWidth <= 650;
-    const w = currentlyCompact ? Math.min(800, maxScreenW) : Math.min(560, maxScreenW);
-    const h = currentlyCompact ? Math.min(610, maxScreenH) : Math.min(470, maxScreenH);
+    const w = currentlyCompact ? Math.min(1020, maxScreenW) : Math.min(580, maxScreenW);
+    const h = currentlyCompact ? Math.min(720, maxScreenH) : Math.min(490, maxScreenH);
     const LogicalCtor =
       window.__TAURI__?.window?.LogicalSize || window.__TAURI__?.dpi?.LogicalSize;
     if (LogicalCtor) {

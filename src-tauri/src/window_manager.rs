@@ -809,9 +809,9 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
                 let s = m.scale_factor().max(1.0);
                 let lw = (m.size().width as f64) / s;
                 let lh = (m.size().height as f64) / s;
-                ((lw * 0.88).clamp(520.0, 800.0), (lh * 0.84).clamp(440.0, 610.0))
+                ((lw * 0.86).clamp(560.0, 1020.0), (lh * 0.88).clamp(480.0, 720.0))
             })
-            .unwrap_or((760.0, 590.0));
+            .unwrap_or((980.0, 680.0));
 
         let built = WebviewWindowBuilder::new(
             &app_clone,
