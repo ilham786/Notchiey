@@ -35,16 +35,16 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
   background: var(--notch-base);
   border-radius: 0 0 var(--r) var(--r);
   color: var(--ink); font-size: 13px; line-height: 1;
+  contain: layout style;
   isolation: isolate;
-  will-change: width, height;
   box-shadow:
     0 12px 28px -6px rgba(0, 0, 0, .54),
     inset 0 -1px 0 rgba(255, 255, 255, calc(var(--glass-rim) * .45));
   transition:
-    width .38s var(--spring),
-    height .40s var(--spring),
-    border-radius .32s var(--ease-fluid),
-    margin-top .28s var(--ease-fluid);
+    width .32s var(--spring-soft),
+    height .34s var(--spring-soft),
+    border-radius .28s var(--ease-fluid),
+    margin-top .26s var(--ease-fluid);
 }
 .mn.click-ready {
   cursor: pointer;
@@ -201,6 +201,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .ly.l-dots { z-index: 60; }
 .ly:not(.l-dots) * { pointer-events: none; }
 .mn[data-s="notif-peek"] .l-notif-peek *,
+.mn[data-s="position"] .l-pos *,
 .mn[data-s="home"] .l-home *,
 .mn[data-s="home"] .l-dots .dots,
 .mn[data-s="home"] .l-dots .dots *,
@@ -225,6 +226,9 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
   pointer-events: auto;
 }
 .mn[data-s="minimal"] * { animation-play-state: paused !important; }
+.mn:is([data-s="pet"], [data-s="idle"], [data-s="live"], [data-s="idle-lyrics"]) :is(.l-home, .l-music, .l-lyrics, .l-water, .l-system, .l-shelf, .l-shortcuts) * {
+  animation-play-state: paused !important;
+}
 
 .a  { position: absolute !important; }
 .vc { transform: translateY(-50%); }

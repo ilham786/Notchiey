@@ -16,8 +16,8 @@ use windows::{
         UI::WindowsAndMessaging::{
             GetForegroundWindow, GetWindowLongPtrW, SetForegroundWindow, SetWindowLongPtrW,
             SetWindowPos, SetWindowTextW, ShowWindow, GWL_EXSTYLE, GWL_STYLE, HWND_TOPMOST,
-            SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW,
-            SW_HIDE, SW_SHOWNOACTIVATE, WINDOW_LONG_PTR_INDEX, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+            SWP_ASYNCWINDOWPOS, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE, SW_SHOWNOACTIVATE, WINDOW_LONG_PTR_INDEX, WS_EX_LAYERED, WS_EX_NOACTIVATE,
             WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
         },
     },
@@ -601,6 +601,23 @@ pub fn position_notch_on_monitor(notch_hwnd: HWND, mon: &MonitorItem, align: &st
     }
 }
 
+#[cfg(windows)]
+pub fn move_notch_x(notch_hwnd: HWND, mon: &MonitorItem, align: &str) {
+    let (phys_w, _) = get_scaled_notch_size(notch_hwnd);
+    let x = notch_window_x(mon, phys_w, align);
+    unsafe {
+        let _ = SetWindowPos(
+            notch_hwnd,
+            HWND_TOPMOST,
+            x,
+            mon.y,
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_ASYNCWINDOWPOS,
+        );
+    }
+}
+
 pub fn reposition_all_notches(app: &AppHandle, state: &SharedState) {
     let align = state
         .0
@@ -628,7 +645,7 @@ pub fn reposition_all_notches(app: &AppHandle, state: &SharedState) {
             if let (Some(mon), Some(win)) = (mon_opt, app_m.get_webview_window(&label)) {
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
-                    position_notch_on_monitor(hwnd, mon, &align);
+                    move_notch_x(hwnd, mon, &align);
                 }
                 #[cfg(not(windows))]
                 let _ = (win, mon);

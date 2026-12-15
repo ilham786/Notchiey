@@ -135,7 +135,7 @@ router.hooks.onPinChange = (pinned) => {
 
 // Navigasi tombol & dots
 // 5-second non-intrusive hold-to-reposition gesture + navigation clicks
-const HOLD_GRACE_MS = 700;
+const HOLD_GRACE_MS = 1100;
 const HOLD_TARGET_MS = 5000;
 const holdPosRing = document.getElementById("holdPosRing");
 const holdPosTxt = document.getElementById("holdPosTxt");
@@ -188,11 +188,14 @@ function enterRepositionMode() {
 
 function exitRepositionMode() {
   if (!router.state.isRepositioning) return;
+  cancelHoldGesture();
+  suppressNextClick = false;
   router.state.isRepositioning = false;
   if (!wasPinnedBeforePos) {
     invoke("set_shortcuts_pinned", { pinned: false }).catch(() => {});
   }
   router.renderActivePage();
+  if (router.isNotchExpanded()) router.holdOpen(900);
 }
 
 function cancelHoldGesture() {
@@ -234,7 +237,9 @@ posOptsEl?.addEventListener("click", (e) => {
   e.stopPropagation();
   const nextPos = btn.dataset.pos || "center";
   router.state.notchPosition = nextPos;
-  syncPositionOverlayUI();
+  posOptsEl?.querySelectorAll(".pos-opt").forEach((b) => {
+    b.classList.toggle("active", b.dataset.pos === nextPos);
+  });
   playChime?.("water_tap");
   invoke("set_notch_position", { position: nextPos }).catch(() => {});
 });
@@ -243,6 +248,13 @@ posDoneBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
   playChime?.("water_tap");
   exitRepositionMode();
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && router.state.isRepositioning) {
+    e.preventDefault();
+    exitRepositionMode();
+  }
 });
 
 mn.addEventListener(
@@ -262,7 +274,7 @@ mn.addEventListener(
     }
     if (
       e.target.closest?.(
-        "button, input, textarea, select, a, #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .vol-track, .sc-tile, .arw",
+        "button, input, textarea, select, a, [role='button'], #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .home-vibe-card, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .trow, .vol-track, .vol-wrap, .sc-tile, .sc-qpill, .sc-hdr-btn, .cd, .c2, .ncard, .ctl, .wbtn, .pill, .bub, .mmpin, .mmoff, .arw, .pos-opt, .pos-done-btn, .l-pos",
       )
     ) {
       return;
