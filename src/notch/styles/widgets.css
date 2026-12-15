@@ -2325,7 +2325,8 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   transform: rotate(90deg);
 }
 .home-vibe-next:active { transform: scale(.88) rotate(135deg); }
-.home-vibe-next svg {
+.home-vibe-next svg,
+.home-vibe-hide svg {
   width: 11px;
   height: 11px;
   stroke: currentColor;
@@ -2334,6 +2335,24 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.home-vibe-hide {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 7px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, .04);
+  transition: color .15s ease, background .15s ease, transform .18s var(--spring-pop);
+}
+.home-vibe-hide:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, .14);
+}
+.home-vibe-hide:active { transform: scale(.88); }
 
 .home-bottom-row {
   display: flex;
@@ -2566,4 +2585,80 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 }
 .home-ctrl-pill:active:not(:disabled) { transform: scale(.93); }
 .home-ctrl-pill:disabled { opacity: .65; cursor: default; }
+
+/* Adaptive Minimal Home Layout when Motivational Quote is Hidden */
+.home-shell.no-quote {
+  inset: 12px 30px 21px 30px;
+  gap: 6px;
+}
+.home-shell.no-quote .home-top {
+  min-height: 43px;
+}
+.home-shell.no-quote .home-pet-card {
+  width: 54px;
+  height: 39px;
+  border-radius: 13px;
+}
+.home-shell.no-quote .home-time {
+  font-size: 18.5px;
+}
+.home-shell.no-quote .home-date {
+  font-size: 9.5px;
+}
+.home-shell.no-quote:not(.one-row) .home-bottom-row {
+  flex-wrap: wrap;
+  row-gap: 7px;
+  column-gap: 8px;
+}
+.home-shell.no-quote:not(.one-row) .home-dock-wrap {
+  flex: 1 1 100%;
+  order: 1;
+  min-height: 30px;
+}
+.home-shell.no-quote:not(.one-row) .home-dock {
+  width: 100%;
+  justify-content: space-between;
+  gap: 5px;
+}
+.home-shell.no-quote:not(.one-row) .home-nav-btn {
+  flex: 1 1 0;
+  max-width: 44px;
+  height: 29px;
+  border-radius: 9.5px;
+}
+.home-shell.no-quote:not(.one-row) .home-nav-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+}
+.home-shell.no-quote:not(.one-row) .home-recent-grp {
+  order: 2;
+  padding-left: 0;
+  border-left: 0;
+  margin-right: auto;
+}
+.home-shell.no-quote:not(.one-row) .home-recent-apps {
+  gap: 6px;
+}
+.home-shell.no-quote .home-app-pill {
+  width: 28px;
+  height: 28px;
+  border-radius: 9.5px;
+}
+.home-shell.no-quote .home-app-ico {
+  width: 16px;
+  height: 16px;
+}
+.home-shell.no-quote:not(.one-row) .home-power-grp {
+  order: 3;
+}
+.home-shell.no-quote .home-ctrl-pill {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+.home-shell.no-quote.one-row .home-nav-btn {
+  width: 27px;
+  height: 28px;
+  border-radius: 9px;
+}
 

@@ -144,6 +144,21 @@ mn.addEventListener(
 );
 
 mn.addEventListener("click", (e) => {
+  if (router.state.isUserHidden) {
+    e.stopPropagation();
+    playChime?.("water_tap");
+    mascot.bumpActivity();
+    mascot.setMood("happy", 1200);
+    router.state.isUserHidden = false;
+    mn.classList.remove("is-user-min", "min-hover");
+    router.state.isHovered = true;
+    router.state.isExpandedByClick = true;
+    media.syncVolumeFromSystem();
+    invoke("set_notch_hidden", { hidden: false }).catch(() => {});
+    router.renderActivePage();
+    router.holdOpen(1000);
+    return;
+  }
   if (
     router.state.interactionMode === "click" &&
     !router.state.isExpandedByClick
@@ -391,6 +406,19 @@ async function applyConfigData(cfg) {
   });
   router.state.lyricsPinnedOpen = !!cfg.lyrics_pinned_open;
   router.state.peekDurationMs = cfg.peek_duration_ms || 2400;
+  router.state.homeShowLine = cfg.home_show_line !== false;
+  router.state.homeShowNav = cfg.home_show_nav !== false;
+  router.state.homeShowRecent = cfg.home_show_recent !== false;
+  const noQuote = !router.state.homeShowLine;
+  mn.classList.toggle("home-no-quote", noQuote);
+  mn.classList.toggle(
+    "home-compact-1",
+    noQuote && (router.state.homeShowNav !== router.state.homeShowRecent),
+  );
+  mn.classList.toggle(
+    "home-compact-0",
+    noQuote && !router.state.homeShowNav && !router.state.homeShowRecent,
+  );
 
   soundFlags.pomo = cfg.enable_sound !== false;
   soundFlags.waterTap = cfg.water_tap_sound !== false;
@@ -448,6 +476,25 @@ appWin.listen("notch-hotkey-toggle", (ev) => {
   router.state.isHovered = open;
   router.state.isExpandedByClick = open;
   if (open) media.syncVolumeFromSystem();
+  router.renderActivePage();
+});
+
+appWin.listen("notch-min-hover", (ev) => {
+  mn.classList.toggle("min-hover", router.state.isUserHidden && !!ev.payload);
+});
+
+listen("notch-hidden-changed", (ev) => {
+  const hidden = !!ev.payload;
+  router.state.isUserHidden = hidden;
+  mn.classList.toggle("is-user-min", hidden);
+  if (hidden) {
+    router.state.isHovered = false;
+    router.state.isExpandedByClick = false;
+    mn.classList.remove("min-hover");
+    router.clearPeek();
+  } else {
+    mn.classList.remove("min-hover");
+  }
   router.renderActivePage();
 });
 
@@ -769,6 +816,9 @@ async function boot() {
     .catch(() => {});
 
   const cfg = await invoke("get_config");
+  const initHidden = await invoke("get_notch_hidden").catch(() => false);
+  router.state.isUserHidden = !!initHidden;
+  mn.classList.toggle("is-user-min", router.state.isUserHidden);
   await applyConfigData(cfg);
 
   let sent = false;

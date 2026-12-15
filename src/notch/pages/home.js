@@ -89,6 +89,7 @@ function mascotMiniHtml(style) {
 
 export function createHomeModule({ router, mascot, playChime }) {
   const layer = document.getElementById("homeLayer");
+  const homeShell = layer?.querySelector(".home-shell");
   const mascotBtn = document.getElementById("homeMascotBtn");
   const mascotSlot = document.getElementById("homeMascotSlot");
   const petSpark = document.getElementById("homePetSpark");
@@ -115,6 +116,7 @@ export function createHomeModule({ router, mascot, playChime }) {
   const lineTxt = document.getElementById("homeLineTxt");
   const hrCountdown = document.getElementById("homeHrCountdown");
   const lineNextBtn = document.getElementById("homeLineNext");
+  const lineHideBtn = document.getElementById("homeLineHide");
 
   const dockWrap = document.getElementById("homeDockWrap");
   const dockEl = document.getElementById("homeSectionDock");
@@ -249,10 +251,20 @@ export function createHomeModule({ router, mascot, playChime }) {
     }
   }
 
+  function syncHomeCompactLayout() {
+    if (!homeShell) return;
+    const noQuote = !showLine;
+    const hasBottom = showNav || showRecent;
+    const oneRow = noQuote && !(showNav && showRecent);
+    homeShell.classList.toggle("no-quote", noQuote);
+    homeShell.classList.toggle("one-row", oneRow);
+    if (ruleTop) ruleTop.style.display = showLine || hasBottom ? "flex" : "none";
+    if (ruleBot) ruleBot.style.display = showLine ? "flex" : "none";
+  }
+
   function renderHourlyLine(animate = false) {
     if (vibeCard) vibeCard.style.display = showLine ? "flex" : "none";
-    if (ruleTop) ruleTop.style.display = showLine ? "flex" : "none";
-    if (ruleBot) ruleBot.style.display = showLine ? "flex" : "none";
+    syncHomeCompactLayout();
     if (!showLine || !lineTxt) return;
 
     const bucket = Math.floor(Date.now() / 3600000);
@@ -501,6 +513,7 @@ export function createHomeModule({ router, mascot, playChime }) {
 
     renderMascotMini(cfg.mascot_style);
     updateClockDetails();
+    syncHomeCompactLayout();
     renderHourlyLine(prevMode !== lineMode);
     renderWeatherUI();
     renderDock();
@@ -530,6 +543,7 @@ export function createHomeModule({ router, mascot, playChime }) {
     if (pinBtn) pinBtn.title = t("home.pin_tip");
     if (settingsBtn) settingsBtn.title = t("home.settings_tip");
     if (lineNextBtn) lineNextBtn.title = t("home.next_line_tip");
+    if (lineHideBtn) lineHideBtn.title = t("home.hide_quote_tip");
     if (hideTxt) hideTxt.textContent = t("home.hide");
     if (hideBtn) hideBtn.title = t("home.hide_tip");
     if (powerTxt) powerTxt.textContent = t("home.off");
@@ -595,9 +609,9 @@ export function createHomeModule({ router, mascot, playChime }) {
   shareBtn?.addEventListener("click", async (e) => {
     e.stopPropagation();
     mascot.bumpActivity();
-    const quote = lineTxt?.textContent || "";
+    const quote = showLine && lineTxt?.textContent ? `\n"${lineTxt.textContent}"` : "";
     const wx = showWeather && weatherTxt ? ` · ${weatherTxt.textContent}` : "";
-    const shareText = `Notchiey — ${dateEl?.textContent || ""}${wx}\n"${quote}"`;
+    const shareText = `Notchiey — ${dateEl?.textContent || ""}${wx}${quote}`;
     let sharedOk = false;
     let copiedOk = false;
     try {
@@ -644,6 +658,13 @@ export function createHomeModule({ router, mascot, playChime }) {
     lineOffset += 1;
     mascot.bumpActivity();
     renderHourlyLine(true);
+  });
+
+  lineHideBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    mascot.bumpActivity();
+    playChime?.("water_tap");
+    invoke("set_home_show_line", { show: false }).catch(() => {});
   });
 
   dockEl?.addEventListener("click", (e) => {

@@ -22,9 +22,32 @@
 .intro-badge { font-size: 9px; font-weight: 700; letter-spacing: .08em; padding: 3px 7px; border-radius: 6px; flex-shrink: 0; color: var(--c1); background: color-mix(in srgb, var(--c1) 16%, transparent); }
 
 /* Minimal */
+.l-min {
+  cursor: pointer;
+}
 .min-pill {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 48px; height: 2.5px; border-radius: 2px; background: var(--glow); opacity: .82;
+  width: 64px; height: 2px; border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--c1) 92%, #fff) 24%,
+    color-mix(in srgb, var(--c2) 94%, #fff) 76%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--c1) 50%, transparent);
+  opacity: .9;
+  transition:
+    width .24s var(--spring-soft),
+    height .24s var(--spring-soft),
+    opacity .2s ease,
+    box-shadow .24s ease;
+}
+.mn.is-user-min.min-hover .min-pill {
+  width: 86px; height: 3px; opacity: 1;
+  box-shadow:
+    0 0 12px var(--c1),
+    0 0 20px color-mix(in srgb, var(--c2) 60%, transparent);
 }
 
 /* Mascot Box & Moods */

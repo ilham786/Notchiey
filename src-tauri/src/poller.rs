@@ -180,6 +180,7 @@ struct MonitorPollState {
     captured: bool,
     hwnd: isize,
     is_hovered: bool,
+    is_min_hovered: bool,
     outside_ticks: u32,
     is_obstructed: bool,
     is_fullscreen_hidden: bool,
@@ -1035,6 +1036,8 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             });
                             if cursor_on_mon {
                                 NOTCH_USER_HIDDEN.store(false, Ordering::SeqCst);
+                                poll.is_min_hovered = false;
+                                let _ = app.emit_to(&inst.label, "notch-min-hover", false);
                                 let _ = app.emit("notch-hidden-changed", false);
                             }
                         }
@@ -1044,6 +1047,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             poll.is_user_hidden = user_hidden;
                             if user_hidden {
                                 poll.is_hovered = false;
+                                poll.is_min_hovered = false;
                                 poll.hotkey_pinned_open = false;
                                 poll.click_hold_until = None;
                                 if PINNED_NOTCH_HWND.load(Ordering::SeqCst) == inst.hwnd {
@@ -1057,16 +1061,55 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                         false,
                                     );
                                 }
+                                if let Ok(mut map) = state.0.notches.lock() {
+                                    if let Some(entry) = map.get_mut(&inst.label) {
+                                        entry.hitbox.active_width = 112;
+                                        entry.hitbox.active_height = 5;
+                                        entry.hitbox.resting_width = 112;
+                                    }
+                                }
                                 set_hwnd_click_through(hwnd, true);
                                 poll.captured = false;
                                 let _ = app.emit_to(&inst.label, "notch-hover", false);
-                                let _ = ShowWindow(hwnd, SW_HIDE);
-                            } else if !poll.is_fullscreen_hidden {
-                                let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                                let _ = app.emit_to(&inst.label, "notch-min-hover", false);
+                            } else {
+                                poll.is_min_hovered = false;
+                                let _ = app.emit_to(&inst.label, "notch-min-hover", false);
+                                if !poll.is_fullscreen_hidden {
+                                    let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                                }
                             }
                         }
 
-                        if poll.is_fullscreen_hidden || poll.is_user_hidden {
+                        if poll.is_fullscreen_hidden {
+                            continue;
+                        }
+
+                        if poll.is_user_hidden {
+                            if tick % TOPMOST_REASSERT_TICKS == 0 {
+                                let _ = SetWindowPos(
+                                    hwnd,
+                                    HWND_TOPMOST,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
+                                );
+                            }
+                            let on_sliver = has_cursor
+                                && pt.x >= notch_center_x - scale_px(68)
+                                && pt.x <= notch_center_x + scale_px(68)
+                                && pt.y >= win_rect.top - scale_px(8)
+                                && pt.y <= win_rect.top + scale_px(10);
+                            if on_sliver != poll.is_min_hovered {
+                                poll.is_min_hovered = on_sliver;
+                                let _ = app.emit_to(&inst.label, "notch-min-hover", on_sliver);
+                            }
+                            if on_sliver != poll.captured {
+                                set_hwnd_click_through(hwnd, !on_sliver);
+                                poll.captured = on_sliver;
+                            }
                             continue;
                         }
 

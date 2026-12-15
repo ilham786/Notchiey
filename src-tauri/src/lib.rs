@@ -1734,14 +1734,13 @@ fn set_notch_hidden(app: AppHandle, state: State<'_, SharedState>, hidden: bool)
                 #[cfg(windows)]
                 if let Some(w) = app_m.get_webview_window(&inst.label) {
                     if let Some(hwnd) = get_hwnd(&w) {
-                        use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE, SW_SHOWNOACTIVATE};
+                        use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
                         if hidden {
                             set_hwnd_click_through(hwnd, true);
                             let _ = app_m.emit_to(&inst.label, "notch-hover", false);
-                            unsafe {
-                                let _ = ShowWindow(hwnd, SW_HIDE);
-                            }
+                            let _ = app_m.emit_to(&inst.label, "notch-min-hover", false);
                         } else {
+                            let _ = app_m.emit_to(&inst.label, "notch-min-hover", false);
                             unsafe {
                                 let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
                             }
@@ -1753,6 +1752,24 @@ fn set_notch_hidden(app: AppHandle, state: State<'_, SharedState>, hidden: bool)
     });
 
     let _ = app.emit("notch-hidden-changed", hidden);
+}
+
+#[tauri::command]
+fn set_home_show_line(app: AppHandle, state: State<'_, SharedState>, show: bool) {
+    if UNINSTALLING.load(Ordering::SeqCst) {
+        return;
+    }
+    let snapshot = {
+        let mut cfg = state.0.config.lock().unwrap();
+        if cfg.home_show_line == show {
+            return;
+        }
+        cfg.home_show_line = show;
+        save_config_to_disk(&cfg);
+        cfg.clone()
+    };
+    state.sync_runtime(&snapshot);
+    let _ = app.emit("config-updated", snapshot);
 }
 
 #[tauri::command]
@@ -2261,6 +2278,7 @@ pub fn run() {
             toggle_autohide_setting,
             get_notch_hidden,
             set_notch_hidden,
+            set_home_show_line,
             quit_notch_app,
             get_recent_apps,
             open_recent_app,

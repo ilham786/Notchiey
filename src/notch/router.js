@@ -101,6 +101,10 @@ export function createNotchRouter(mn) {
     isExpandedByClick: false,
     isPinned: false,
     isObstructed: false,
+    isUserHidden: false,
+    homeShowLine: true,
+    homeShowNav: true,
+    homeShowRecent: true,
     hasMedia: false,
     isPlaying: false,
     pomoRunning: false,
@@ -277,8 +281,8 @@ export function createNotchRouter(mn) {
       w = 284;
       h = 64;
     } else if (next === "minimal") {
-      w = 130;
-      h = 6;
+      w = 112;
+      h = 5;
     } else if (next === "live") {
       w = 164;
       h = 34;
@@ -299,7 +303,15 @@ export function createNotchRouter(mn) {
       h = 170;
     } else if (next === "home") {
       w = 500;
-      h = 192;
+      if (state.homeShowLine) {
+        h = 192;
+      } else if (state.homeShowNav && state.homeShowRecent) {
+        h = 158;
+      } else if (state.homeShowNav || state.homeShowRecent) {
+        h = 126;
+      } else {
+        h = 116;
+      }
     } else if (next === "notifications") {
       w = 476;
       h = 192;
@@ -322,7 +334,7 @@ export function createNotchRouter(mn) {
             ? 600
             : state.dynIdleLyricsW
           : state.restingMode === "minimal"
-            ? 130
+            ? 112
             : state.restingMode === "pet"
               ? pet.w
               : 155;
@@ -351,6 +363,12 @@ export function createNotchRouter(mn) {
   function renderActivePage() {
     if (state.bootPhase !== "done") {
       applyNotchState(state.bootPhase);
+      return;
+    }
+
+    if (state.isUserHidden) {
+      clearPeek();
+      applyNotchState("minimal");
       return;
     }
 
@@ -533,7 +551,7 @@ export function createNotchRouter(mn) {
     rightColor,
     barPct = null,
   ) {
-    if (isNotchExpanded() || state.bootPhase !== "done") return;
+    if (state.isUserHidden || isNotchExpanded() || state.bootPhase !== "done") return;
     document.getElementById("peekIcon").innerHTML = svgHtml;
     document.getElementById("peekTitle").textContent = titleTxt;
     document.getElementById("peekSub").textContent = subTxt;
@@ -560,7 +578,7 @@ export function createNotchRouter(mn) {
   }
 
   function showNotificationPeek(opts) {
-    if (isNotchExpanded() || state.bootPhase !== "done") return;
+    if (state.isUserHidden || isNotchExpanded() || state.bootPhase !== "done") return;
     const layer = document.getElementById("notifPeekLayer");
     const icoEl = document.getElementById("npeekIco");
     const catEl = document.getElementById("npeekCat");

@@ -89,13 +89,28 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn.has-pet-time.has-pet-date.pet-12h.pet-date-full:not(.has-pet-year)[data-s="pet"] { --w: 256px; }
 .mn.has-pet-time.has-pet-date.has-pet-year.pet-12h[data-s="pet"]                   { --w: 264px; }
 .mn.has-pet-time.has-pet-date.has-pet-year.pet-12h.pet-date-full[data-s="pet"]     { --w: 282px; }
+.mn[data-island="1"][data-s="minimal"] {
+  margin-top: 3px;
+  --h: 4.5px;
+}
 .mn[data-s="intro"]       { --w: 284px; --h: 64px; --r: 22px; --e: 14px; }
-.mn[data-s="minimal"]     { --w: 130px; --h: 6px;  --r: 5px;  --e: 4px; filter: none; }
+.mn[data-s="minimal"]     { --w: 112px; --h: 5px;  --r: 5px;  --e: 4px; filter: none; }
+.mn.is-user-min.min-hover[data-s="minimal"] {
+  --w: 132px; --h: 8px; --r: 8px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 16px -2px color-mix(in srgb, var(--c1) 48%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--c1) 55%, rgba(255, 255, 255, .36));
+}
+.mn.is-user-min .l-dots   { display: none !important; }
 .mn[data-s="live"]        { --w: 164px; --h: 34px; --r: 17px; --e: 10px; }
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
 .mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
 .mn[data-s="home"]        { --w: 500px; --h: 192px; --r: 30px; --e: 18px; }
+.mn[data-s="home"].home-no-quote                { --w: 500px; --h: 158px; }
+.mn[data-s="home"].home-no-quote.home-compact-1 { --h: 126px; }
+.mn[data-s="home"].home-no-quote.home-compact-0 { --h: 116px; }
 .mn[data-s="music"], .mn[data-s="pomo"], .mn[data-s="water"],
 .mn[data-s="shelf"], .mn[data-s="todo"], .mn[data-s="calendar"] {
   --w: 420px; --h: 140px; --r: 30px; --e: 18px;
