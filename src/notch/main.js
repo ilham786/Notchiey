@@ -1,5 +1,5 @@
 import { applyGlassConfig, applyTheme } from "../shared/theme.js";
-import { getIntlLocale, setLanguage } from "../shared/i18n.js";
+import { getIntlLocale, setLanguage, t } from "../shared/i18n.js";
 import { createNotchRouter, PAGES } from "./router.js";
 import { createMascotModule } from "./pages/mascot.js";
 import { createMediaModule, fmtTime } from "./pages/media.js";
@@ -142,9 +142,11 @@ const holdPosTxt = document.getElementById("holdPosTxt");
 const posDoneBtn = document.getElementById("posDoneBtn");
 const posOptsEl = document.getElementById("posOpts");
 let holdTimer = null;
+let holdGraceTimer = null;
 let holdRaf = 0;
 let holdStartAt = 0;
 let holdOrigin = null;
+let lastHoldPing = 0;
 let suppressNextClick = false;
 let wasPinnedBeforePos = false;
 
@@ -196,25 +198,30 @@ function exitRepositionMode() {
 function cancelHoldGesture() {
   clearTimeout(holdTimer);
   holdTimer = null;
+  clearTimeout(holdGraceTimer);
+  holdGraceTimer = null;
   cancelAnimationFrame(holdRaf);
   holdRaf = 0;
   holdOrigin = null;
+  lastHoldPing = 0;
   mn.classList.remove("is-holding-pos");
   if (holdPosRing) holdPosRing.style.strokeDashoffset = "100";
 }
 
 function tickHoldGesture() {
   if (!holdStartAt || !holdTimer) return;
-  const elapsed = performance.now() - holdStartAt;
-  if (elapsed >= HOLD_GRACE_MS) {
-    mn.classList.add("is-holding-pos");
-    const pct = Math.min(1, (elapsed - HOLD_GRACE_MS) / (HOLD_TARGET_MS - HOLD_GRACE_MS));
-    if (holdPosRing) holdPosRing.style.strokeDashoffset = (100 - pct * 100).toFixed(1);
-    const remSec = Math.max(1, Math.ceil((HOLD_TARGET_MS - elapsed) / 1000));
-    if (holdPosTxt) {
-      holdPosTxt.textContent = t("pos.hold_hint").replace("{s}", String(remSec));
-    }
-    if (router.isNotchExpanded()) router.holdOpen(1000);
+  const now = performance.now();
+  const elapsed = now - holdStartAt;
+  mn.classList.add("is-holding-pos");
+  const pct = Math.min(1, (elapsed - HOLD_GRACE_MS) / (HOLD_TARGET_MS - HOLD_GRACE_MS));
+  if (holdPosRing) holdPosRing.style.strokeDashoffset = (100 - pct * 100).toFixed(1);
+  const remSec = Math.max(1, Math.ceil((HOLD_TARGET_MS - elapsed) / 1000));
+  if (holdPosTxt) {
+    holdPosTxt.textContent = t("pos.hold_hint").replace("{s}", String(remSec));
+  }
+  if (router.isNotchExpanded() && now - lastHoldPing > 450) {
+    lastHoldPing = now;
+    router.holdOpen(1000);
   }
   if (elapsed < HOLD_TARGET_MS) {
     holdRaf = requestAnimationFrame(tickHoldGesture);
@@ -268,7 +275,12 @@ mn.addEventListener(
       cancelHoldGesture();
       enterRepositionMode();
     }, HOLD_TARGET_MS);
-    holdRaf = requestAnimationFrame(tickHoldGesture);
+    holdGraceTimer = setTimeout(() => {
+      holdGraceTimer = null;
+      if (holdTimer && holdStartAt) {
+        holdRaf = requestAnimationFrame(tickHoldGesture);
+      }
+    }, HOLD_GRACE_MS);
   },
   { passive: true },
 );
