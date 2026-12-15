@@ -153,7 +153,7 @@ pub struct AppConfig {
     pub pet_date_style: String,
     pub pet_chrono_swap: bool,
     pub mascot_style: String,
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub mascot_follow_cursor: bool,
     #[serde(default = "default_notch_position")]
     pub notch_position: String,
@@ -299,7 +299,7 @@ impl Default for AppConfig {
             pet_date_style: "full".to_string(),
             pet_chrono_swap: false,
             mascot_style: "neko".to_string(),
-            mascot_follow_cursor: true,
+            mascot_follow_cursor: false,
             notch_position: "center".to_string(),
             hold_reposition_enabled: true,
             theme_preset: "dusk".to_string(),

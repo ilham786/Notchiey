@@ -44,7 +44,7 @@ function updateStaticChrome() {
 
 function updateHeroPreview() {
   if (!currentCfg) return;
-  const trackEyes = currentCfg.mascot_follow_cursor !== false;
+  const trackEyes = !!currentCfg.mascot_follow_cursor;
   document.documentElement.classList.toggle("mascot-track", trackEyes);
   if (!trackEyes) {
     document.documentElement.style.setProperty("--gx", "0");
@@ -157,7 +157,7 @@ async function resetDefaultConfig() {
     pet_date_style: "full",
     pet_chrono_swap: false,
     mascot_style: "neko",
-    mascot_follow_cursor: true,
+    mascot_follow_cursor: false,
     notch_position: "center",
     hold_reposition_enabled: true,
     theme_preset: "dusk",
@@ -565,7 +565,7 @@ let lastCtrlPtr = null;
 window.addEventListener(
   "pointermove",
   (e) => {
-    if (!currentCfg || currentCfg.mascot_follow_cursor === false) return;
+    if (!currentCfg || !currentCfg.mascot_follow_cursor) return;
     lastCtrlPtr = { x: e.clientX, y: e.clientY };
     if (ctrlGazeRaf) return;
     ctrlGazeRaf = requestAnimationFrame(() => {

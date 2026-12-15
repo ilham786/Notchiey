@@ -43,7 +43,7 @@ export function renderMascotTab(ctx) {
       createRow(
         t("mascot.follow_cursor"),
         t("mascot.follow_cursor_desc"),
-        createSwitch(cfg.mascot_follow_cursor !== false, (val) =>
+        createSwitch(!!cfg.mascot_follow_cursor, (val) =>
           updateConfig({ mascot_follow_cursor: val }),
         ),
       ),

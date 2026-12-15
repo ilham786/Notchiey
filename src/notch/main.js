@@ -577,7 +577,7 @@ async function applyConfigData(cfg) {
   soundFlags.waterTap = cfg.water_tap_sound !== false;
   soundFlags.waterRemind = cfg.water_reminder_sound !== false;
 
-  const trackEyes = cfg.mascot_follow_cursor !== false;
+  const trackEyes = !!cfg.mascot_follow_cursor;
   document.documentElement.classList.toggle("mascot-track", trackEyes);
   if (!trackEyes) {
     document.documentElement.style.setProperty("--gx", "0");
