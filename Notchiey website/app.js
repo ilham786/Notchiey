@@ -20,7 +20,7 @@
     palette: { name: "Notchiey Cyan", c1: "#38bdf8", r1: "56, 189, 248", c2: "#818cf8", r2: "129, 140, 248" },
     todos: [
       { text: "Polish Liquid Glass optics", done: true },
-      { text: "Ship Notchiey v3.0.2 release", done: false },
+      { text: "Ship Notchiey v3.1.0 release", done: false },
       { text: "Drink 250ml water", done: false },
     ],
     activePeek: null,
@@ -370,9 +370,9 @@
         </div>`;
     } else if (page.id === "notifications") {
       const notifs = [
-        { cat: "social", app: "WhatsApp", text: "Ilham: New v3.0.2 notch feels unreal!" },
+        { cat: "social", app: "WhatsApp", text: "Ilham: New v3.1.0 notch feels unreal!" },
         { cat: "system", app: "Windows", text: "Battery health check completed" },
-        { cat: "apps", app: "GitHub", text: "v3.0.2 release workflow passed" },
+        { cat: "apps", app: "GitHub", text: "v3.1.0 release workflow passed" },
         { cat: "network", app: "Wi-Fi 6E", text: "Connected · 866 Mbps" },
       ].filter((n) => state.notifCat === "all" || n.cat === state.notifCat);
       bodyHtml = `
@@ -680,7 +680,7 @@
   });
 
   document.querySelector(".dl-primary-btn")?.addEventListener("click", () => {
-    trackEvent("download_installer_click", { version: "3.0.2" });
+    trackEvent("download_installer_click", { version: "3.1.0" });
   });
 
   document.querySelectorAll(".ending-link").forEach((el) => {
@@ -722,7 +722,7 @@
 
   copyVerifyCmdBtn?.addEventListener("click", async () => {
     const hash = (shaEl?.textContent || "").trim();
-    const exeName = document.querySelector(".dl-primary-btn")?.getAttribute("download") || "Notchiey_3.0.2_x64-setup.exe";
+    const exeName = document.querySelector(".dl-primary-btn")?.getAttribute("download") || "Notchiey_3.1.0_x64-setup.exe";
     const cmd = `(Get-FileHash "$HOME\\Downloads\\${exeName}" -Algorithm SHA256).Hash -ieq "${hash}"`;
     trackEvent("copy_verify_ps");
     try {

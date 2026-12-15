@@ -17,7 +17,7 @@ const VERSION_MANIFEST_URL =
 
 let currentCfg = null;
 let monitors = [];
-let appVersion = "3.0.2";
+let appVersion = "3.1.0";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;

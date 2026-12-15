@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build & publish (e.g. v3.0.2)"
+        description: "Release tag to build & publish (e.g. v3.1.0)"
         required: false
-        default: "v3.0.2"
+        default: "v3.1.0"
 
 permissions:
   contents: write
@@ -99,10 +99,11 @@ jobs:
           body: |
             ### What's New in Notchiey ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
-            - **Default Dynamic Island & Reliable Autostart:** Dynamic Island pill style is enabled by default for fresh installs, and **Start with Windows** reliably persists and launches cleanly at login.
-            - **Control Center Segmented Pill Fix:** Fixed wrapping and vertical overflow on longer segmented options (`Date · Mascot · Time`, `With Day (SAT 12)`) plus responsive layout reflow under `620px`.
-            - **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, the showcase website, and `README.md`.
-            - **Showcase Website, Publisher Metadata & Release CI:** Updated package & NSIS publisher metadata to `ILHAM FAROOQUE`, shipped `Notchiey website` with Vercel Web Analytics + live SHA-256 SmartScreen integrity guide, and automated GitHub Actions NSIS release builds.
+            - **5-Second Hold-to-Dock (Left · Center · Right):** Hold the Notch background for 5 seconds or use **Settings → General** to dock smoothly Left, Center, or Right with synchronized OS placement and zero config-rebuild stutter.
+            - **Minimal `4.5px` Stealth Hide & Adaptive Home Hub:** Clicking **Hide** shrinks Notchiey into a glowing `4.5px` top sliver; hiding the Home quote promotes your **Recent Windows Apps** into a sleek centered middle dock bar.
+            - **4-Step Interactive Setup Tour & Bigger Control Center:** Guided Next/Back/Skip onboarding tour on first launch (`980×680` default Control Center) so users can customize every dial effortlessly.
+            - **Celestial File Shelf Overhaul:** Fixed multi-file drag-in and Windows OLE drag-out (`SHDoDragDrop`), dedicated STA native File Picker, persistent **Add** & **Paste** header pills, Explorer `Copy as path` clipboard resolution, and `Ctrl+A` / `Delete` shortcuts.
+            - **Optional Cursor Eye-Tracking & Compositor Smoothness:** Live cursor gaze tracking for Neko, Mochi & Kitsune mascots (off by default), startup reliability fixes, paused background keyframes, and interactive [`WHY_NOTCHIEY.md`](https://github.com/ilham786/Notchiey/blob/main/WHY_NOTCHIEY.md).
 
             **Verify Download Integrity (`SHA-256`):**
             - File: `${{ env.INSTALLER_NAME }}`

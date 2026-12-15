@@ -10,7 +10,7 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.0.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.1.0-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -29,7 +29,7 @@
 
 Customize every detail from the **Control Center**—accessible from the **System Tray**, inside the Notch **Home Hub**, or gently introduced once on your very first launch via the inline **Quick Essentials** card.
 
-🌐 **Showcase Website:** Live at [notchiey.vercel.app](https://notchiey.vercel.app) or open [Notchiey website/index.html](Notchiey%20website/index.html) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page.
+🌐 **Showcase Website:** Live at [notchiey.vercel.app](https://notchiey.vercel.app) or open [Notchiey website/index.html](Notchiey%20website/index.html) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page. See also [WHY_NOTCHIEY.md](WHY_NOTCHIEY.md) for a full interactive feature & customization walkthrough.
 
 ---
 
@@ -103,7 +103,7 @@ Notchiey/
 │   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
 │   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
 └── src-tauri/
-    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.0.2)
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.1.0)
     ├── icons/                       # Unified Notchiey app logo & installer icons
     └── src/
         ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
@@ -146,16 +146,17 @@ pnpm tauri build --bundles nsis
 ```
 
 The installer output is generated at:
-`src-tauri/target/release/bundle/nsis/Notchiey_3.0.2_x64-setup.exe`
+`src-tauri/target/release/bundle/nsis/Notchiey_3.1.0_x64-setup.exe`
 
 ---
 
-## 📦 Release v3.0.2 Summary
+## 📦 Release v3.1.0 Summary
 
-- **Default Dynamic Island & Windows Startup Fix:** Dynamic Island pill style is enabled by default for first-time installs, and **Start with Windows** backend persistence + Windows Startup registration launch reliably at login.
-- **Control Center Segmented Pill UI Fix:** Resolved `.seg-bar` / `.seg-btn` 2-line text wrapping and vertical overflow on long options (`Date · Mascot · Time`, `With Day (SAT 12)`), plus responsive mobile/compact reflow under `620px`.
-- **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, showcase website footer, and `README.md`.
-- **Publisher Metadata, Website & Release CI:** Fixed package & NSIS publisher identity to `ILHAM FAROOQUE`, promoted `Notchiey website/` with Vercel Web Analytics & SmartScreen SHA-256 verification guide, and enabled automated GitHub Actions release packaging + `SHA256SUMS.txt`.
+- **5-Second Hold-to-Dock (Left / Center / Right):** Hold the Notch background for 5 seconds or use Settings to move your notch smoothly between **Left**, **Center**, and **Right** with synchronized OS positioning and zero config-rebuild stutter.
+- **Minimal Stealth Hide & Adaptive Home Hub:** Clicking **Hide** shrinks Notchiey to a luminous `4.5px` top sliver; hiding the Home quote cleanly elevates the Recent Windows Apps dock into a compact middle bar.
+- **4-Step Customization Tour & Bigger Control Center:** Guided Next/Back/Skip onboarding tour on first launch (`980×680` default Control Center) introducing core behavior, palettes/OLED Dark, mascot/home settings, and tabs.
+- **Celestial File Shelf Overhaul:** Fixed multi-file drag-in/drag-out (`SHDoDragDrop`), dedicated STA native File Picker, `Add` & `Paste` action pills, `Ctrl+V` Explorer `Copy as path` resolution, and `Ctrl+A` / `Delete` card controls.
+- **Optional Cursor Eye-Tracking & Compositor Optimization:** Added real-time gaze tracking for Neko, Mochi & Kitsune mascots (off by default), resolved boot `t()` initialization race, paused hidden background keyframe timers, and published [WHY_NOTCHIEY.md](WHY_NOTCHIEY.md).
 
 ---
 
@@ -186,7 +187,7 @@ Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.i
     <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
   </a>
   <a href="https://github.com/ilham786/Notchiey/releases">
-    <img src="https://img.shields.io/badge/Releases-v3.0.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
+    <img src="https://img.shields.io/badge/Releases-v3.1.0-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
   </a>
 </p>
 

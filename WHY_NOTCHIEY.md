@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://notchiey.vercel.app"><img src="https://img.shields.io/badge/Live%20Showcase-notchiey.vercel.app-FFB7C5?style=for-the-badge&logo=vercel&logoColor=140D1C" alt="Live Website" /></a>
-  <a href="https://github.com/ilham786/Notchiey/releases/latest"><img src="https://img.shields.io/badge/Download-v3.0.2-A2E4F5?style=for-the-badge&logo=windows&logoColor=140D1C" alt="Release v3.0.2" /></a>
+  <a href="https://github.com/ilham786/Notchiey/releases/latest"><img src="https://img.shields.io/badge/Download-v3.1.0-A2E4F5?style=for-the-badge&logo=windows&logoColor=140D1C" alt="Release v3.1.0" /></a>
   <img src="https://img.shields.io/badge/Built%20With-Rust%20%2B%20Tauri%20v2-E2D1F9?style=for-the-badge&logo=rust&logoColor=140D1C" alt="Rust + Tauri v2" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-33E07A?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -61,7 +61,7 @@ It rests at the edge of your display like a quiet companion — keeping an eye o
 
 ## ⚡ How Notchiey Is Different
 
-| Experience Dimension | Typical Notch Clones & Desktop Widgets | **Notchiey (v3.0.2)** |
+| Experience Dimension | Typical Notch Clones & Desktop Widgets | **Notchiey (v3.1.0)** |
 | :--- | :--- | :--- |
 | **Engine & Weight** | Heavy Electron shells or polling scripts using hundreds of MB | **Native Rust core (`Tauri v2`)** with OS-level Win32 hit-testing & smart click-through |
 | **Mouse Blocking Fix** | Steals clicks above your browser tabs or games | **Click-through when idle**, automatically hides in fullscreen & shrinks when obscured (**Smart Proximity**) |
@@ -250,7 +250,7 @@ Make Notchiey look moody, pastel, clinical, cyberpunk, or invisible — **litera
 </a>
 &nbsp;
 <a href="https://github.com/ilham786/Notchiey/releases/latest">
-  <img src="https://img.shields.io/badge/Download%20Windows%20Installer-v3.0.2-A2E4F5?style=for-the-badge" alt="Download Installer" />
+  <img src="https://img.shields.io/badge/Download%20Windows%20Installer-v3.1.0-A2E4F5?style=for-the-badge" alt="Download Installer" />
 </a>
 
 <br/><br/>
