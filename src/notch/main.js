@@ -424,6 +424,13 @@ async function applyConfigData(cfg) {
   soundFlags.waterTap = cfg.water_tap_sound !== false;
   soundFlags.waterRemind = cfg.water_reminder_sound !== false;
 
+  const trackEyes = cfg.mascot_follow_cursor !== false;
+  document.documentElement.classList.toggle("mascot-track", trackEyes);
+  if (!trackEyes) {
+    document.documentElement.style.setProperty("--gx", "0");
+    document.documentElement.style.setProperty("--gy", "0");
+  }
+
   mascot.render(cfg.mascot_style);
   home.onConfig(cfg);
   media.onConfig(cfg);
@@ -481,6 +488,14 @@ appWin.listen("notch-hotkey-toggle", (ev) => {
 
 appWin.listen("notch-min-hover", (ev) => {
   mn.classList.toggle("min-hover", router.state.isUserHidden && !!ev.payload);
+});
+
+appWin.listen("mascot-gaze", (ev) => {
+  const g = ev.payload;
+  if (!g) return;
+  const rs = document.documentElement.style;
+  rs.setProperty("--gx", Number(g.x || 0).toFixed(3));
+  rs.setProperty("--gy", Number(g.y || 0).toFixed(3));
 });
 
 listen("notch-hidden-changed", (ev) => {

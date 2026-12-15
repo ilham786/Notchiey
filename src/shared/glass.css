@@ -140,3 +140,28 @@
 @keyframes earTwitchR { 0%, 36%, 44%, 100% { transform: rotate(20deg); } 39% { transform: rotate(36deg) scale(1.08); } }
 @keyframes mochiHop { 0%, 100% { transform: translateY(0) scale(1.04, .94); } 45% { transform: translateY(-2.5px) scale(.96, 1.05); } }
 @keyframes mochiLook { 0%, 20%, 100% { transform: translateX(0); } 30%, 42% { transform: translateX(-2.5px); } 74%, 86% { transform: translateX(2.5px); } }
+
+/* Live Mouse-Cursor Eye Tracking Mode */
+:root.mascot-track .neko-eye-wrap {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 5.2px), calc(var(--gy, 0) * 2.4px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+:root.mascot-track .mochi-face {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 3.4px), calc(var(--gy, 0) * 1.8px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+:root.mascot-track .kitsune-wrap {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 5.0px), calc(var(--gy, 0) * 2.3px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+:root.mascot-track .neko-stage.sleepy .neko-eye-wrap,
+:root.mascot-track .mochi-stage.sleepy .mochi-face,
+:root.mascot-track .kitsune-wrap.sleepy {
+  transform: none;
+}

@@ -2060,6 +2060,27 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   46%, 92%, 96% { transform: scaleY(.18); }
 }
 
+:root.mascot-track .neko-stage.hp-mini .neko-eye-wrap {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 3.2px), calc(var(--gy, 0) * 1.4px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+}
+:root.mascot-track .mochi-stage.hp-mini .mochi-face {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 2.2px), calc(var(--gy, 0) * 1.1px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+}
+:root.mascot-track .kitsune-wrap.hp-mini {
+  animation: none;
+  transform: translate3d(calc(var(--gx, 0) * 2.6px), calc(var(--gy, 0) * 1.2px), 0);
+  transition: transform .09s cubic-bezier(.22, 1, .36, 1);
+}
+:root.mascot-track .neko-stage.hp-mini.sleepy .neko-eye-wrap,
+:root.mascot-track .mochi-stage.hp-mini.sleepy .mochi-face,
+:root.mascot-track .kitsune-wrap.hp-mini.sleepy {
+  transform: none;
+}
+
 .home-pet-spark {
   position: absolute;
   top: 2px;

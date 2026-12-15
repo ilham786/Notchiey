@@ -1,5 +1,5 @@
 import { t } from "../../shared/i18n.js";
-import { createCard, createSectionTitle, mascotMarkup } from "../ui.js";
+import { createCard, createRow, createSectionTitle, createSwitch, mascotMarkup } from "../ui.js";
 
 const MASCOTS = [
   { id: "neko", name: "MangCat", subKey: "mascot.neko_sub" },
@@ -36,5 +36,19 @@ export function renderMascotTab(ctx) {
   });
 
   frag.appendChild(createCard([desc, grid], true));
+
+  frag.appendChild(createSectionTitle(t("sec.mascot_track")));
+  frag.appendChild(
+    createCard([
+      createRow(
+        t("mascot.follow_cursor"),
+        t("mascot.follow_cursor_desc"),
+        createSwitch(cfg.mascot_follow_cursor !== false, (val) =>
+          updateConfig({ mascot_follow_cursor: val }),
+        ),
+      ),
+    ]),
+  );
+
   return frag;
 }

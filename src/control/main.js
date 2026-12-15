@@ -44,6 +44,12 @@ function updateStaticChrome() {
 
 function updateHeroPreview() {
   if (!currentCfg) return;
+  const trackEyes = currentCfg.mascot_follow_cursor !== false;
+  document.documentElement.classList.toggle("mascot-track", trackEyes);
+  if (!trackEyes) {
+    document.documentElement.style.setProperty("--gx", "0");
+    document.documentElement.style.setProperty("--gy", "0");
+  }
   const npNotch = document.getElementById("npNotch");
   const npMascot = document.getElementById("npMascot");
   const isPet = currentCfg.resting_mode === "pet";
@@ -151,6 +157,7 @@ async function resetDefaultConfig() {
     pet_date_style: "full",
     pet_chrono_swap: false,
     mascot_style: "neko",
+    mascot_follow_cursor: true,
     theme_preset: "dusk",
     custom_c1: "#FFB7C5",
     custom_c2: "#E2D1F9",
@@ -550,5 +557,33 @@ listen("config-updated", async (ev) => {
   applyGlassConfig(currentCfg);
   updateHeroPreview();
 });
+
+let ctrlGazeRaf = 0;
+let lastCtrlPtr = null;
+window.addEventListener(
+  "pointermove",
+  (e) => {
+    if (!currentCfg || currentCfg.mascot_follow_cursor === false) return;
+    lastCtrlPtr = { x: e.clientX, y: e.clientY };
+    if (ctrlGazeRaf) return;
+    ctrlGazeRaf = requestAnimationFrame(() => {
+      ctrlGazeRaf = 0;
+      if (!lastCtrlPtr) return;
+      const anchor =
+        document.getElementById("npMascot") || document.querySelector(".hero-card");
+      const r = anchor?.getBoundingClientRect();
+      const cx = r ? r.left + r.width * 0.5 : window.innerWidth * 0.72;
+      const cy = r ? r.top + r.height * 0.5 : 88;
+      const rawX = (lastCtrlPtr.x - cx) / Math.max(180, window.innerWidth * 0.42);
+      const rawY = (lastCtrlPtr.y - cy) / Math.max(140, window.innerHeight * 0.45);
+      const gx = Math.max(-1, Math.min(1, rawX / (0.6 + Math.abs(rawX))));
+      const gy = Math.max(-0.5, Math.min(1, rawY / (0.65 + Math.abs(rawY))));
+      const rs = document.documentElement.style;
+      rs.setProperty("--gx", gx.toFixed(3));
+      rs.setProperty("--gy", gy.toFixed(3));
+    });
+  },
+  { passive: true },
+);
 
 init();

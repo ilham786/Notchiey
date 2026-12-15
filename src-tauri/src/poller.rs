@@ -187,6 +187,8 @@ struct MonitorPollState {
     is_user_hidden: bool,
     hotkey_pinned_open: bool,
     click_hold_until: Option<Instant>,
+    last_gaze_x: i16,
+    last_gaze_y: i16,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1378,6 +1380,31 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                 win_rect.top,
                                 (dpi_scale * 1000.0).round() as i32,
                             ));
+                        }
+
+                        if rt.mascot_follow_cursor {
+                            let half_mon_w = mon_opt
+                                .map_or(960.0, |m| (m.width as f64) * 0.5)
+                                .max(320.0);
+                            let mon_h = mon_opt
+                                .map_or(720.0, |m| m.height as f64)
+                                .max(360.0);
+                            let eye_y = win_rect.top + scale_px(18);
+                            let raw_x = (pt.x - notch_center_x) as f64 / half_mon_w;
+                            let raw_y = (pt.y - eye_y) as f64 / (mon_h * 0.45);
+                            let gx = (raw_x / (0.55 + raw_x.abs())).clamp(-1.0, 1.0);
+                            let gy = (raw_y / (0.65 + raw_y.abs())).clamp(-0.45, 1.0);
+                            let qx = (gx * 50.0).round() as i16;
+                            let qy = (gy * 50.0).round() as i16;
+                            if qx != poll.last_gaze_x || qy != poll.last_gaze_y {
+                                poll.last_gaze_x = qx;
+                                poll.last_gaze_y = qy;
+                                let _ = app.emit_to(
+                                    &inst.label,
+                                    "mascot-gaze",
+                                    serde_json::json!({ "x": gx, "y": gy }),
+                                );
+                            }
                         }
                     }
                 }

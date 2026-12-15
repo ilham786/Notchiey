@@ -169,6 +169,7 @@ const BUILTIN = {
     "sec.soft_glass": "Soft Light Glass Customizer",
     "sec.surface_mode": "Surface Mode (Glass vs Solid Dark)",
     "sec.mascot_pick": "Mascot Character",
+    "sec.mascot_track": "Eye Behavior",
     "sec.audio_vis": "Audio & Music Visualization",
     "sec.peeks": "System Peeks Overlay",
     "sec.peeks_filter": "System Peeks Categories",
@@ -324,6 +325,9 @@ const BUILTIN = {
     "mascot.neko_sub": "Cyber-Neko",
     "mascot.mochi_sub": "Cute Blob",
     "mascot.kitsune_sub": "Spirit Orbs",
+    "mascot.follow_cursor": "Eyes Follow Mouse Cursor",
+    "mascot.follow_cursor_desc":
+      "Track your desktop cursor in real time across Notch and Home (off = relaxed idle look)",
 
     "aud.vis": "Real-Time Audio Beat Visualizer",
     "aud.vis_desc":
@@ -788,6 +792,7 @@ const BUILTIN = {
     "sec.soft_glass": "Kustomisasi Soft Light Glass",
     "sec.surface_mode": "Mode Permukaan (Glass vs Solid Dark)",
     "sec.mascot_pick": "Karakter Maskot",
+    "sec.mascot_track": "Gerakan Mata",
     "sec.audio_vis": "Visualisasi Audio & Musik",
     "sec.peeks": "System Peeks Overlay",
     "sec.peeks_filter": "Filter Kategori System Peeks",
@@ -948,6 +953,9 @@ const BUILTIN = {
     "mascot.neko_sub": "Cyber-Neko",
     "mascot.mochi_sub": "Blob Imut",
     "mascot.kitsune_sub": "Spirit Orbs",
+    "mascot.follow_cursor": "Mata Mengikuti Kursor",
+    "mascot.follow_cursor_desc":
+      "Arahkan mata maskot mengikuti kursor mouse secara real-time (matikan untuk gerakan santai otomatis)",
 
     "aud.vis": "Real-Time Audio Beat Visualizer",
     "aud.vis_desc":

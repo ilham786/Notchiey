@@ -149,6 +149,8 @@ pub struct AppConfig {
     pub pet_date_style: String,
     pub pet_chrono_swap: bool,
     pub mascot_style: String,
+    #[serde(default = "default_true")]
+    pub mascot_follow_cursor: bool,
     pub theme_preset: String,
     pub custom_c1: String,
     pub custom_c2: String,
@@ -289,6 +291,7 @@ impl Default for AppConfig {
             pet_date_style: "full".to_string(),
             pet_chrono_swap: false,
             mascot_style: "neko".to_string(),
+            mascot_follow_cursor: true,
             theme_preset: "dusk".to_string(),
             custom_c1: "#FFB7C5".to_string(),
             custom_c2: "#E2D1F9".to_string(),
