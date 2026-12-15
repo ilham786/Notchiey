@@ -35,6 +35,7 @@ export function renderAboutTab(ctx) {
     openUrl,
     openConfigDir,
     resetDefaultConfig,
+    replayOnboarding,
     getUninstallInfo,
   } = ctx;
   const frag = document.createDocumentFragment();
@@ -157,12 +158,18 @@ export function renderAboutTab(ctx) {
   dirBtn.textContent = t("about.open_dir");
   dirBtn.addEventListener("click", openConfigDir);
 
+  const guideBtn = document.createElement("button");
+  guideBtn.type = "button";
+  guideBtn.className = "g-btn accent";
+  guideBtn.textContent = t("about.replay_guide");
+  guideBtn.addEventListener("click", () => replayOnboarding?.());
+
   const resetBtn = document.createElement("button");
   resetBtn.type = "button";
   resetBtn.className = "g-btn danger";
   resetBtn.textContent = t("about.reset_all");
   resetBtn.addEventListener("click", resetDefaultConfig);
-  dataBtns.append(dirBtn, resetBtn);
+  dataBtns.append(guideBtn, dirBtn, resetBtn);
 
   const dataRow = createRow(t("about.data"), t("about.data_desc"), dataBtns);
   frag.appendChild(createCard([dataRow]));
