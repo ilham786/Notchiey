@@ -91,7 +91,7 @@
     },
     {
       q: "Why does Windows show 'Windows protected your PC' (SmartScreen)?",
-      a: "Windows SmartScreen warns on all newly released, unsigned indie .exe installers downloaded from the web until the developer attaches a publicly trusted CA / SignPath Authenticode certificate or the binary earns Microsoft cloud reputation. You can verify the installer's SHA-256 checksum on the Download card above, then click More info -> Run anyway—or build directly from the MIT open-source repository.",
+      a: "Windows SmartScreen warns on unsigned indie .exe installers downloaded from the web until signed with a trusted Authenticode certificate (such as Certum or Microsoft Store MSIX) or after building Microsoft cloud reputation. You can verify the installer's SHA-256 checksum on the Download card above, then click More info -> Run anyway—or build directly from the MIT open-source repository.",
     },
     {
       q: "How do I uninstall Notchiey cleanly?",

@@ -155,37 +155,13 @@ The installer output is generated at:
 - **Default Dynamic Island & Windows Startup Fix:** Dynamic Island pill style is enabled by default for first-time installs, and **Start with Windows** backend persistence + Windows Startup registration launch reliably at login.
 - **Control Center Segmented Pill UI Fix:** Resolved `.seg-bar` / `.seg-btn` 2-line text wrapping and vertical overflow on long options (`Date · Mascot · Time`, `With Day (SAT 12)`), plus responsive mobile/compact reflow under `620px`.
 - **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, showcase website footer, and `README.md`.
-- **Publisher Metadata, Website & SignPath Readiness:** Fixed package & NSIS publisher identity to `ILHAM FAROOQUE`, promoted `Notchiey website/` with Vercel Web Analytics & SmartScreen SHA-256 verification guide, and added SignPath Foundation Code Signing Policy + CI workflow hooks.
+- **Publisher Metadata, Website & Release CI:** Fixed package & NSIS publisher identity to `ILHAM FAROOQUE`, promoted `Notchiey website/` with Vercel Web Analytics & SmartScreen SHA-256 verification guide, and enabled automated GitHub Actions release packaging + `SHA256SUMS.txt`.
 
 ---
 
 ## 🔒 Privacy & Transparency
 
 Notchiey stores all preferences, tasks, shelf paths, and onboarding state **locally** in `%AppData%\Notchiey\config.json` with **zero telemetry or analytics**. Network access is used strictly on demand for optional Weather (`Open-Meteo`), synchronized song lyrics (`LRCLIB`), and GitHub release version checks. See [PRIVACY.md](PRIVACY.md) for full details.
-
----
-
-## Code signing policy
-
-Free code signing provided by SignPath.io, certificate by SignPath Foundation.
-
-> **Status:** SignPath Foundation open-source code signing integration is configured in `.github/workflows/release.yml` and pending SignPath project approval. Once active, all official Windows releases built by GitHub Actions will carry a verified **SignPath Foundation** Authenticode signature.
-
-### What is signed
-- **Official Windows Releases:** Windows x64 installer builds (`Notchiey_*_x64-setup.exe`) starting with the first release published after SignPath Foundation onboarding approval.
-- **Trusted CI Only:** All release artifacts are built and submitted exclusively from public source code via automated workflows in **GitHub Actions** (`.github/workflows/release.yml`). Locally compiled developer builds are never signed.
-
-### Team roles
-In accordance with SignPath Foundation requirements:
-- **Committers and Reviewers:** **ILHAM FAROOQUE** ([`@ilham786`](https://github.com/ilham786)) — authors code and reviews any pull requests before merging.
-- **Approvers:** **ILHAM FAROOQUE** ([`@ilham786`](https://github.com/ilham786)) — manually reviews and approves signing requests in the SignPath dashboard.
-- Multi-factor authentication (MFA) is enforced on both GitHub and SignPath accounts for all project maintainers.
-
-### Verification
-On signed releases, users can verify the digital signature in Windows by right-clicking the downloaded installer `.exe`, opening **Properties → Digital Signatures**, and confirming the signer certificate is issued to **SignPath Foundation** (alongside the matching `SHA256SUMS.txt` digest on GitHub Releases).
-
-### Privacy
-Notchiey collects **zero telemetry, tracking, crash uploads, or analytics**. Audio, notification, window, and recent-app inspection occurs strictly locally in memory. See [PRIVACY.md](PRIVACY.md).
 
 ---
 

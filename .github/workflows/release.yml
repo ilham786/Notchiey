@@ -51,47 +51,13 @@ jobs:
         id: sign-config
         shell: pwsh
         env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
           WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
         run: |
-          $hasSignPath = (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) -and (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID))
-          $hasPfx = (-not $hasSignPath) -and (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_PFX_BASE64)) -and (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_PFX_PASSWORD))
-          "signpath=$($hasSignPath.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $hasPfx = (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_PFX_BASE64)) -and (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_PFX_PASSWORD))
           "pfx=$($hasPfx.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Upload Unsigned Installer Artifact
-        if: steps.sign-config.outputs.signpath == 'true'
-        id: unsigned-installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-installer
-          path: src-tauri/target/release/bundle/nsis/*_x64-setup.exe
-
-      - name: Sign Windows Installer via SignPath Foundation (when configured)
-        if: steps.sign-config.outputs.signpath == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Notchiey' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
-          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: './signed-release'
-
-      - name: Stage SignPath Signed Installer
-        if: steps.sign-config.outputs.signpath == 'true'
-        shell: pwsh
-        run: |
-          $signed = Get-ChildItem -Path "./signed-release" -Recurse -Filter "*_x64-setup.exe" | Select-Object -First 1
-          if (-not $signed) { throw "Signed installer not found in ./signed-release" }
-          $destDir = "src-tauri/target/release/bundle/nsis"
-          Remove-Item "$destDir/*_x64-setup.exe" -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path $signed.FullName -Destination (Join-Path $destDir $signed.Name) -Force
-
-      - name: Sign Windows Installer via PFX Secret (optional fallback)
+      - name: Sign Windows Installer via PFX Secret (if configured)
         if: steps.sign-config.outputs.pfx == 'true'
         shell: pwsh
         env:
@@ -136,7 +102,7 @@ jobs:
             - **Default Dynamic Island & Reliable Autostart:** Dynamic Island pill style is enabled by default for fresh installs, and **Start with Windows** reliably persists and launches cleanly at login.
             - **Control Center Segmented Pill Fix:** Fixed wrapping and vertical overflow on longer segmented options (`Date · Mascot · Time`, `With Day (SAT 12)`) plus responsive layout reflow under `620px`.
             - **Developer Credits & YouTube (`@ilhamfarooque`):** Added YouTube alongside Instagram (`@relativistic.dev`) and GitHub in Control Center About, the showcase website, and `README.md`.
-            - **Showcase Website, Publisher Metadata & SignPath Readiness:** Updated package & NSIS publisher metadata to `ILHAM FAROOQUE`, shipped `Notchiey website` with Vercel Web Analytics + live SHA-256 SmartScreen integrity guide, and added SignPath Foundation Code Signing Policy + CI signing hooks.
+            - **Showcase Website, Publisher Metadata & Release CI:** Updated package & NSIS publisher metadata to `ILHAM FAROOQUE`, shipped `Notchiey website` with Vercel Web Analytics + live SHA-256 SmartScreen integrity guide, and automated GitHub Actions NSIS release builds.
 
             **Verify Download Integrity (`SHA-256`):**
             - File: `${{ env.INSTALLER_NAME }}`
