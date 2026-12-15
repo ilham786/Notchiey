@@ -102,6 +102,9 @@ export function createNotchRouter(mn) {
     isPinned: false,
     isObstructed: false,
     isUserHidden: false,
+    isRepositioning: false,
+    notchPosition: "center",
+    holdRepositionEnabled: true,
     homeShowLine: true,
     homeShowNav: true,
     homeShowRecent: true,
@@ -295,6 +298,9 @@ export function createNotchRouter(mn) {
     } else if (next === "notif-peek") {
       w = 352;
       h = 68;
+    } else if (next === "position") {
+      w = 344;
+      h = 92;
     } else if (next === "lyrics") {
       w = state.lyricsPinnedOpen ? 600 : state.dynLyricsW;
       h = 140;
@@ -369,6 +375,12 @@ export function createNotchRouter(mn) {
     if (state.isUserHidden) {
       clearPeek();
       applyNotchState("minimal");
+      return;
+    }
+
+    if (state.isRepositioning) {
+      clearPeek();
+      applyNotchState("position");
       return;
     }
 
@@ -551,7 +563,7 @@ export function createNotchRouter(mn) {
     rightColor,
     barPct = null,
   ) {
-    if (state.isUserHidden || isNotchExpanded() || state.bootPhase !== "done") return;
+    if (state.isUserHidden || state.isRepositioning || isNotchExpanded() || state.bootPhase !== "done") return;
     document.getElementById("peekIcon").innerHTML = svgHtml;
     document.getElementById("peekTitle").textContent = titleTxt;
     document.getElementById("peekSub").textContent = subTxt;
@@ -578,7 +590,7 @@ export function createNotchRouter(mn) {
   }
 
   function showNotificationPeek(opts) {
-    if (state.isUserHidden || isNotchExpanded() || state.bootPhase !== "done") return;
+    if (state.isUserHidden || state.isRepositioning || isNotchExpanded() || state.bootPhase !== "done") return;
     const layer = document.getElementById("notifPeekLayer");
     const icoEl = document.getElementById("npeekIco");
     const catEl = document.getElementById("npeekCat");

@@ -24,6 +24,8 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
   display: flex; justify-content: center; align-items: flex-start;
   width: 100vw; height: 100vh;
 }
+.holder[data-pos="left"]  { justify-content: flex-start; padding-left: 14px; }
+.holder[data-pos="right"] { justify-content: flex-end;   padding-right: 14px; }
 
 /* SHELL UTAMA (.mn) & DYNAMIC ISLAND */
 .mn {
@@ -107,6 +109,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
 .mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
+.mn[data-s="position"]    { --w: 344px; --h: 92px; --r: 22px; --e: 14px; }
 .mn[data-s="home"]        { --w: 500px; --h: 192px; --r: 30px; --e: 18px; }
 .mn[data-s="home"].home-no-quote                { --w: 500px; --h: 158px; }
 .mn[data-s="home"].home-no-quote.home-compact-1 { --h: 126px; }
@@ -170,6 +173,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="live"] .l-live,
 .mn[data-s="peek"] .l-peek,
 .mn[data-s="notif-peek"] .l-notif-peek,
+.mn[data-s="position"] .l-pos,
 .mn[data-s="home"] .l-home,
 .mn[data-s="home"] .l-dots,
 .mn[data-s="music"] .l-music,

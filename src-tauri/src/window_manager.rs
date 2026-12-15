@@ -523,10 +523,19 @@ fn get_scaled_notch_size(notch_hwnd: HWND) -> (i32, i32) {
 }
 
 #[cfg(windows)]
-pub fn place_notch_boot_peeking(notch_hwnd: HWND, mon: &MonitorItem) {
+fn notch_window_x(mon: &MonitorItem, phys_w: i32, align: &str) -> i32 {
+    match align {
+        "left" => mon.x,
+        "right" => (mon.x + mon.width - phys_w).max(mon.x),
+        _ => mon.x + (mon.width - phys_w) / 2,
+    }
+}
+
+#[cfg(windows)]
+pub fn place_notch_boot_peeking(notch_hwnd: HWND, mon: &MonitorItem, align: &str) {
     strip_window_borders(notch_hwnd);
     let (phys_w, phys_h) = get_scaled_notch_size(notch_hwnd);
-    let x = mon.x + (mon.width - phys_w) / 2;
+    let x = notch_window_x(mon, phys_w, align);
     let y = mon.y - phys_h + 2;
     unsafe {
         let _ = SetWindowPos(
@@ -541,7 +550,7 @@ pub fn place_notch_boot_peeking(notch_hwnd: HWND, mon: &MonitorItem) {
         // Cek ulang DPI setelah berpindah ke monitor target (multi-monitor beda skala DPI)
         let (phys_w2, phys_h2) = get_scaled_notch_size(notch_hwnd);
         if phys_w2 != phys_w || phys_h2 != phys_h {
-            let x2 = mon.x + (mon.width - phys_w2) / 2;
+            let x2 = notch_window_x(mon, phys_w2, align);
             let y2 = mon.y - phys_h2 + 2;
             let _ = SetWindowPos(
                 notch_hwnd,
@@ -557,10 +566,10 @@ pub fn place_notch_boot_peeking(notch_hwnd: HWND, mon: &MonitorItem) {
 }
 
 #[cfg(windows)]
-pub fn position_notch_on_monitor(notch_hwnd: HWND, mon: &MonitorItem) {
+pub fn position_notch_on_monitor(notch_hwnd: HWND, mon: &MonitorItem, align: &str) {
     strip_window_borders(notch_hwnd);
     let (phys_w, phys_h) = get_scaled_notch_size(notch_hwnd);
-    let x = mon.x + (mon.width - phys_w) / 2;
+    let x = notch_window_x(mon, phys_w, align);
     let y = mon.y;
     unsafe {
         let _ = ShowWindow(notch_hwnd, SW_SHOWNOACTIVATE);
@@ -576,7 +585,7 @@ pub fn position_notch_on_monitor(notch_hwnd: HWND, mon: &MonitorItem) {
         // Recenter ulang jika DPI monitor target berbeda dari monitor asal
         let (phys_w2, phys_h2) = get_scaled_notch_size(notch_hwnd);
         if phys_w2 != phys_w || phys_h2 != phys_h {
-            let x2 = mon.x + (mon.width - phys_w2) / 2;
+            let x2 = notch_window_x(mon, phys_w2, align);
             let _ = SetWindowPos(
                 notch_hwnd,
                 HWND_TOPMOST,
@@ -588,6 +597,42 @@ pub fn position_notch_on_monitor(notch_hwnd: HWND, mon: &MonitorItem) {
             );
         }
     }
+}
+
+pub fn reposition_all_notches(app: &AppHandle, state: &SharedState) {
+    let align = state
+        .0
+        .config
+        .lock()
+        .map(|c| c.notch_position.clone())
+        .unwrap_or_else(|_| "center".to_string());
+    let monitors = enumerate_monitors();
+    let entries: Vec<(String, usize, bool)> = state
+        .0
+        .notches
+        .lock()
+        .map(|m| m.values().map(|n| (n.label.clone(), n.monitor_index, n.positioned)).collect())
+        .unwrap_or_default();
+    let app_m = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        for (label, mon_index, positioned) in entries {
+            if !positioned {
+                continue;
+            }
+            let mon_opt = monitors
+                .iter()
+                .find(|m| m.index == mon_index)
+                .or_else(|| monitors.first());
+            if let (Some(mon), Some(win)) = (mon_opt, app_m.get_webview_window(&label)) {
+                #[cfg(windows)]
+                if let Some(hwnd) = get_hwnd(&win) {
+                    position_notch_on_monitor(hwnd, mon, &align);
+                }
+                #[cfg(not(windows))]
+                let _ = (win, mon);
+            }
+        }
+    });
 }
 
 pub fn reconcile_notch_windows(app: &AppHandle, state: &SharedState) {
@@ -614,7 +659,7 @@ pub fn reconcile_notch_windows(app: &AppHandle, state: &SharedState) {
                     .and_then(|m| m.get(&label).map(|n| n.positioned))
                     .unwrap_or(false);
                 if is_positioned {
-                    position_notch_on_monitor(hwnd, mon);
+                    position_notch_on_monitor(hwnd, mon, &cfg.notch_position);
                     let scale = get_window_dpi_scale(hwnd);
                     if let Ok(mut map) = state.0.notches.lock() {
                         if let Some(inst) = map.get_mut(&label) {
@@ -647,11 +692,11 @@ pub fn reconcile_notch_windows(app: &AppHandle, state: &SharedState) {
                     disable_window_transitions(hwnd);
                     set_window_cloak(hwnd, true);
                     strip_window_borders(hwnd);
-                    place_notch_boot_peeking(hwnd, mon);
+                    place_notch_boot_peeking(hwnd, mon, &cfg.notch_position);
 
                     let _ = win.show();
 
-                    place_notch_boot_peeking(hwnd, mon);
+                    place_notch_boot_peeking(hwnd, mon, &cfg.notch_position);
                     set_hwnd_click_through(hwnd, true);
                     set_window_cloak(hwnd, false);
 

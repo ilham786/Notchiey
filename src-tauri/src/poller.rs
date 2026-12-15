@@ -203,6 +203,20 @@ struct MonBounds {
 }
 
 #[cfg(windows)]
+fn compute_notch_center_x(
+    win_rect: &WinRect,
+    align: &str,
+    w_dp: i32,
+    scale_px: &impl Fn(i32) -> i32,
+) -> i32 {
+    match align {
+        "left" => win_rect.left + scale_px(14) + scale_px(w_dp) / 2,
+        "right" => win_rect.right - scale_px(14) - scale_px(w_dp) / 2,
+        _ => (win_rect.left + win_rect.right) / 2,
+    }
+}
+
+#[cfg(windows)]
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct WinPoint {
@@ -903,7 +917,12 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         inst.fallback_dpi.max(1.0)
                     };
                     let scale_px = |v: i32| ((v as f64) * dpi_scale).round() as i32;
-                    let notch_center_x = (win_rect.left + win_rect.right) / 2;
+                    let notch_center_x = compute_notch_center_x(
+                        &win_rect,
+                        &rt.notch_position,
+                        inst.hitbox.resting_width.max(112),
+                        &scale_px,
+                    );
 
                     // Reset state jika HWND berubah (jendela baru dibuat ulang)
                     let poll = per_mon.entry(inst.label.clone()).or_default();
@@ -1197,6 +1216,12 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         } else {
                             inst.hitbox.active_height
                         };
+                        let notch_center_x = compute_notch_center_x(
+                            &win_rect,
+                            &rt.notch_position,
+                            effective_w,
+                            &scale_px,
+                        );
 
                         let is_expanded = effective_h >= 100;
                         let is_minimal = poll.is_obstructed || effective_h <= 12;

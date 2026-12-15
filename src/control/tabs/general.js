@@ -134,6 +134,28 @@ export function renderGeneralTab(ctx) {
         ),
       ),
       createRow(
+        t("gen.position"),
+        t("gen.position_desc"),
+        createSegmented(
+          [
+            { value: "left", label: t("gen.pos_left") },
+            { value: "center", label: t("gen.pos_center") },
+            { value: "right", label: t("gen.pos_right") },
+          ],
+          ["left", "center", "right"].includes(cfg.notch_position)
+            ? cfg.notch_position
+            : "center",
+          (val) => updateConfig({ notch_position: val }),
+        ),
+      ),
+      createRow(
+        t("gen.hold_pos"),
+        t("gen.hold_pos_desc"),
+        createSwitch(cfg.hold_reposition_enabled !== false, (val) =>
+          updateConfig({ hold_reposition_enabled: val }),
+        ),
+      ),
+      createRow(
         t("gen.close_speed"),
         t("gen.close_speed_desc"),
         createSelect(

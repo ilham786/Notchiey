@@ -192,6 +192,18 @@ const BUILTIN = {
     "gen.inter_desc": "Expand automatically on hover or require a click first",
     "gen.hover": "Hover",
     "gen.click": "Click",
+    "gen.position": "Notch Position",
+    "gen.position_desc":
+      "Dock the notch to Left, Center, or Right along the top edge (like a top taskbar)",
+    "gen.pos_left": "Left",
+    "gen.pos_center": "Center",
+    "gen.pos_right": "Right",
+    "gen.hold_pos": "Hold 5s to Reposition",
+    "gen.hold_pos_desc":
+      "Press and hold empty space on the notch for 5 seconds to slide it Left, Center, or Right",
+    "pos.overlay_title": "Notch Position",
+    "pos.hold_hint": "Hold {s}s to move",
+    "pos.done": "Done ✓",
     "gen.close_speed": "Auto-Close Speed",
     "gen.close_speed_desc":
       "Delay before the notch collapses after cursor leaves",
@@ -816,6 +828,18 @@ const BUILTIN = {
       "Melebar otomatis saat disentuh kursor atau harus diklik dulu",
     "gen.hover": "Hover",
     "gen.click": "Klik",
+    "gen.position": "Posisi Notch",
+    "gen.position_desc":
+      "Tempatkan notch di tepi atas Kiri, Tengah, atau Kanan seperti taskbar",
+    "gen.pos_left": "Kiri",
+    "gen.pos_center": "Tengah",
+    "gen.pos_right": "Kanan",
+    "gen.hold_pos": "Tahan 5 Detik untuk Geser Posisi",
+    "gen.hold_pos_desc":
+      "Tekan tahan ruang kosong notch selama 5 detik untuk menggeser ke Kiri, Tengah, atau Kanan",
+    "pos.overlay_title": "Posisi Notch",
+    "pos.hold_hint": "Tahan {s}d untuk geser",
+    "pos.done": "Selesai ✓",
     "gen.close_speed": "Kecepatan Auto-Close Notch",
     "gen.close_speed_desc":
       "Jeda waktu sebelum Notch menutup saat kursor menjauh",

@@ -158,6 +158,8 @@ async function resetDefaultConfig() {
     pet_chrono_swap: false,
     mascot_style: "neko",
     mascot_follow_cursor: true,
+    notch_position: "center",
+    hold_reposition_enabled: true,
     theme_preset: "dusk",
     custom_c1: "#FFB7C5",
     custom_c2: "#E2D1F9",

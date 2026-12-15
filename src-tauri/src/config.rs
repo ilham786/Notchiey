@@ -109,6 +109,10 @@ fn default_dots_align() -> String {
     "center".to_string()
 }
 
+fn default_notch_position() -> String {
+    "center".to_string()
+}
+
 fn default_temp_unit() -> String {
     "c".to_string()
 }
@@ -151,6 +155,10 @@ pub struct AppConfig {
     pub mascot_style: String,
     #[serde(default = "default_true")]
     pub mascot_follow_cursor: bool,
+    #[serde(default = "default_notch_position")]
+    pub notch_position: String,
+    #[serde(default = "default_true")]
+    pub hold_reposition_enabled: bool,
     pub theme_preset: String,
     pub custom_c1: String,
     pub custom_c2: String,
@@ -292,6 +300,8 @@ impl Default for AppConfig {
             pet_chrono_swap: false,
             mascot_style: "neko".to_string(),
             mascot_follow_cursor: true,
+            notch_position: "center".to_string(),
+            hold_reposition_enabled: true,
             theme_preset: "dusk".to_string(),
             custom_c1: "#FFB7C5".to_string(),
             custom_c2: "#E2D1F9".to_string(),
@@ -413,6 +423,9 @@ impl AppConfig {
         }
         if !matches!(self.section_dots_align.as_str(), "left" | "center" | "right") {
             self.section_dots_align = "center".to_string();
+        }
+        if !matches!(self.notch_position.as_str(), "left" | "center" | "right") {
+            self.notch_position = "center".to_string();
         }
         if self.home_temp_unit != "c" && self.home_temp_unit != "f" {
             self.home_temp_unit = "c".to_string();

@@ -39,7 +39,7 @@ use config::{is_packaged_app, query_packaged_startup, wide};
 #[cfg(windows)]
 use window_manager::{
     apply_control_backdrop, get_hwnd, get_window_dpi_scale, position_notch_on_monitor,
-    restore_all_notch_wndprocs, set_hwnd_click_through,
+    reposition_all_notches, restore_all_notch_wndprocs, set_hwnd_click_through,
 };
 #[cfg(windows)]
 use windows::{
@@ -235,7 +235,7 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
         return;
     }
     new_cfg.sanitize();
-    let (prev_autostart, prev_mon_mode, prev_mon_list, prev_backdrop, prev_ctrl_solid) = {
+    let (prev_autostart, prev_mon_mode, prev_mon_list, prev_backdrop, prev_ctrl_solid, prev_pos) = {
         let mut cfg = state.0.config.lock().unwrap();
         let calendar_json = std::mem::take(&mut cfg.calendar_json);
         let prev_auto = cfg.start_with_windows;
@@ -243,11 +243,12 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
         let prev_list = cfg.selected_monitors.clone();
         let prev_bd = cfg.bg_backdrop.clone();
         let prev_cs = cfg.ctrl_solid_dark;
+        let prev_p = cfg.notch_position.clone();
 
         *cfg = new_cfg;
         cfg.calendar_json = calendar_json;
         save_config_to_disk(&cfg);
-        (prev_auto, prev_mode, prev_list, prev_bd, prev_cs)
+        (prev_auto, prev_mode, prev_list, prev_bd, prev_cs, prev_p)
     };
 
     let snapshot = state.0.config.lock().unwrap().clone();
@@ -290,6 +291,8 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
         std::thread::spawn(move || {
             reconcile_notch_windows(&app_r, &st_r);
         });
+    } else if snapshot.notch_position != prev_pos {
+        reposition_all_notches(&app, state.inner());
     }
 
     let _ = app.emit("config-updated", snapshot);
@@ -919,9 +922,15 @@ fn notch_ready(app: AppHandle, window: WebviewWindow, state: State<'_, SharedSta
                 .find(|m| m.index == mon_index)
                 .or_else(|| monitors.first());
             if let (Some(mon), Some(win)) = (mon_opt, app_m.get_webview_window(&label_m)) {
+                let align = st_m
+                    .0
+                    .config
+                    .lock()
+                    .map(|c| c.notch_position.clone())
+                    .unwrap_or_else(|_| "center".to_string());
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
-                    position_notch_on_monitor(hwnd, mon);
+                    position_notch_on_monitor(hwnd, mon, &align);
                 }
                 let _ = app_m.emit_to(&label_m, "notch-revealed", ());
             }
@@ -950,10 +959,16 @@ fn notch_ready(app: AppHandle, window: WebviewWindow, state: State<'_, SharedSta
                 .find(|m| m.index == mon_index)
                 .or_else(|| monitors.first());
             if let Some(win) = app_m2.get_webview_window(&label_m2) {
+                let align = st_m2
+                    .0
+                    .config
+                    .lock()
+                    .map(|c| c.notch_position.clone())
+                    .unwrap_or_else(|_| "center".to_string());
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
                     if let Some(mon) = mon_opt {
-                        position_notch_on_monitor(hwnd, mon);
+                        position_notch_on_monitor(hwnd, mon, &align);
                     }
                     scale_opt = Some(get_window_dpi_scale(hwnd));
                     set_hwnd_click_through(hwnd, true);
@@ -1773,6 +1788,31 @@ fn set_home_show_line(app: AppHandle, state: State<'_, SharedState>, show: bool)
 }
 
 #[tauri::command]
+fn set_notch_position(app: AppHandle, state: State<'_, SharedState>, position: String) {
+    if UNINSTALLING.load(Ordering::SeqCst) {
+        return;
+    }
+    let clean = match position.as_str() {
+        "left" => "left",
+        "right" => "right",
+        _ => "center",
+    }
+    .to_string();
+    let snapshot = {
+        let mut cfg = state.0.config.lock().unwrap();
+        if cfg.notch_position == clean {
+            return;
+        }
+        cfg.notch_position = clean;
+        save_config_to_disk(&cfg);
+        cfg.clone()
+    };
+    state.sync_runtime(&snapshot);
+    reposition_all_notches(&app, state.inner());
+    let _ = app.emit("config-updated", snapshot);
+}
+
+#[tauri::command]
 fn quit_notch_app(app: AppHandle) {
     #[cfg(windows)]
     restore_all_notch_wndprocs();
@@ -2279,6 +2319,7 @@ pub fn run() {
             get_notch_hidden,
             set_notch_hidden,
             set_home_show_line,
+            set_notch_position,
             quit_notch_app,
             get_recent_apps,
             open_recent_app,

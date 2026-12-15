@@ -19,6 +19,7 @@ const { listen } = window.__TAURI__.event;
 const appWin = window.__TAURI__.window.getCurrentWindow();
 
 const mn = document.getElementById("mn");
+const holderEl = mn?.closest(".holder");
 const router = createNotchRouter(mn);
 const mascot = createMascotModule(router);
 
@@ -133,17 +134,164 @@ router.hooks.onPinChange = (pinned) => {
 };
 
 // Navigasi tombol & dots
+// 5-second non-intrusive hold-to-reposition gesture + navigation clicks
+const HOLD_GRACE_MS = 700;
+const HOLD_TARGET_MS = 5000;
+const holdPosRing = document.getElementById("holdPosRing");
+const holdPosTxt = document.getElementById("holdPosTxt");
+const posDoneBtn = document.getElementById("posDoneBtn");
+const posOptsEl = document.getElementById("posOpts");
+let holdTimer = null;
+let holdRaf = 0;
+let holdStartAt = 0;
+let holdOrigin = null;
+let suppressNextClick = false;
+let wasPinnedBeforePos = false;
+
+function syncPositionOverlayUI() {
+  const pos = router.state.notchPosition || "center";
+  if (holderEl) holderEl.dataset.pos = pos;
+  posOptsEl?.querySelectorAll(".pos-opt").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.pos === pos);
+  });
+  const titleEl = document.getElementById("posTitleTxt");
+  const lEl = document.getElementById("posLblLeft");
+  const cEl = document.getElementById("posLblCenter");
+  const rEl = document.getElementById("posLblRight");
+  if (titleEl) titleEl.textContent = t("pos.overlay_title");
+  if (lEl) lEl.textContent = t("gen.pos_left");
+  if (cEl) cEl.textContent = t("gen.pos_center");
+  if (rEl) rEl.textContent = t("gen.pos_right");
+  if (posDoneBtn) posDoneBtn.textContent = t("pos.done");
+}
+
+function enterRepositionMode() {
+  suppressNextClick = true;
+  setTimeout(() => {
+    suppressNextClick = false;
+  }, 450);
+  wasPinnedBeforePos = router.state.isPinned;
+  router.state.isRepositioning = true;
+  router.state.isHovered = true;
+  if (router.state.interactionMode === "click") {
+    router.state.isExpandedByClick = true;
+  }
+  playChime?.("water_tap");
+  mascot.bumpActivity();
+  mascot.setMood("happy", 1500);
+  syncPositionOverlayUI();
+  invoke("set_shortcuts_pinned", { pinned: true }).catch(() => {});
+  router.renderActivePage();
+}
+
+function exitRepositionMode() {
+  if (!router.state.isRepositioning) return;
+  router.state.isRepositioning = false;
+  if (!wasPinnedBeforePos) {
+    invoke("set_shortcuts_pinned", { pinned: false }).catch(() => {});
+  }
+  router.renderActivePage();
+}
+
+function cancelHoldGesture() {
+  clearTimeout(holdTimer);
+  holdTimer = null;
+  cancelAnimationFrame(holdRaf);
+  holdRaf = 0;
+  holdOrigin = null;
+  mn.classList.remove("is-holding-pos");
+  if (holdPosRing) holdPosRing.style.strokeDashoffset = "100";
+}
+
+function tickHoldGesture() {
+  if (!holdStartAt || !holdTimer) return;
+  const elapsed = performance.now() - holdStartAt;
+  if (elapsed >= HOLD_GRACE_MS) {
+    mn.classList.add("is-holding-pos");
+    const pct = Math.min(1, (elapsed - HOLD_GRACE_MS) / (HOLD_TARGET_MS - HOLD_GRACE_MS));
+    if (holdPosRing) holdPosRing.style.strokeDashoffset = (100 - pct * 100).toFixed(1);
+    const remSec = Math.max(1, Math.ceil((HOLD_TARGET_MS - elapsed) / 1000));
+    if (holdPosTxt) {
+      holdPosTxt.textContent = t("pos.hold_hint").replace("{s}", String(remSec));
+    }
+    if (router.isNotchExpanded()) router.holdOpen(1000);
+  }
+  if (elapsed < HOLD_TARGET_MS) {
+    holdRaf = requestAnimationFrame(tickHoldGesture);
+  }
+}
+
+posOptsEl?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pos-opt[data-pos]");
+  if (!btn) return;
+  e.stopPropagation();
+  const nextPos = btn.dataset.pos || "center";
+  router.state.notchPosition = nextPos;
+  syncPositionOverlayUI();
+  playChime?.("water_tap");
+  invoke("set_notch_position", { position: nextPos }).catch(() => {});
+});
+
+posDoneBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  playChime?.("water_tap");
+  exitRepositionMode();
+});
+
 mn.addEventListener(
   "pointerdown",
   (e) => {
-    if (e.button !== 0 || !router.isNotchExpanded()) return;
-    if (e.target.closest?.("#homeHideBtn, #homePowerBtn, #homeSettingsBtn")) return;
-    router.holdOpen(1000);
+    if (e.button !== 0) return;
+    if (router.isNotchExpanded() && !e.target.closest?.("#homeHideBtn, #homePowerBtn, #homeSettingsBtn")) {
+      router.holdOpen(1000);
+    }
+    if (
+      !router.state.holdRepositionEnabled ||
+      router.state.isUserHidden ||
+      router.state.isRepositioning ||
+      router.state.bootPhase !== "done"
+    ) {
+      return;
+    }
+    if (
+      e.target.closest?.(
+        "button, input, textarea, select, a, #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .shelf-item, .todo-row, .vol-track, .sc-tile, .arw",
+      )
+    ) {
+      return;
+    }
+    cancelHoldGesture();
+    holdStartAt = performance.now();
+    holdOrigin = { x: e.clientX, y: e.clientY };
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      cancelHoldGesture();
+      enterRepositionMode();
+    }, HOLD_TARGET_MS);
+    holdRaf = requestAnimationFrame(tickHoldGesture);
   },
   { passive: true },
 );
 
+mn.addEventListener(
+  "pointermove",
+  (e) => {
+    if (!holdOrigin || !holdTimer) return;
+    const dist = Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y);
+    if (dist > 26) cancelHoldGesture();
+  },
+  { passive: true },
+);
+["pointerup", "pointercancel", "pointerleave"].forEach((evt) => {
+  mn.addEventListener(evt, cancelHoldGesture, { passive: true });
+});
+
 mn.addEventListener("click", (e) => {
+  if (suppressNextClick) {
+    e.stopPropagation();
+    suppressNextClick = false;
+    return;
+  }
   if (router.state.isUserHidden) {
     e.stopPropagation();
     playChime?.("water_tap");
@@ -406,6 +554,11 @@ async function applyConfigData(cfg) {
   });
   router.state.lyricsPinnedOpen = !!cfg.lyrics_pinned_open;
   router.state.peekDurationMs = cfg.peek_duration_ms || 2400;
+  router.state.notchPosition = ["left", "center", "right"].includes(cfg.notch_position)
+    ? cfg.notch_position
+    : "center";
+  router.state.holdRepositionEnabled = cfg.hold_reposition_enabled !== false;
+  syncPositionOverlayUI();
   router.state.homeShowLine = cfg.home_show_line !== false;
   router.state.homeShowNav = cfg.home_show_nav !== false;
   router.state.homeShowRecent = cfg.home_show_recent !== false;
@@ -454,6 +607,7 @@ async function applyConfigData(cfg) {
     systemStats.refreshLanguage();
     shortcuts.refreshLanguage();
     router.refreshDotLabels();
+    syncPositionOverlayUI();
   }
   updateClock();
 

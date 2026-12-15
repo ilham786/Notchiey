@@ -119,6 +119,43 @@
         </div>
       </div>
 
+      <!-- 5s Hold Reposition HUD -->
+      <div class="hold-pos-hud" id="holdPosHud" aria-hidden="true">
+        <svg class="hold-pos-ring" viewBox="0 0 20 20">
+          <circle class="hpr-bg" cx="10" cy="10" r="7.5"/>
+          <circle class="hpr-fg" id="holdPosRing" cx="10" cy="10" r="7.5" pathLength="100"/>
+        </svg>
+        <span class="hold-pos-txt" id="holdPosTxt">Hold 4s</span>
+      </div>
+
+      <!-- Dock Position Selector Overlay (Left / Center / Right) -->
+      <div class="ly l-pos" id="posOverlay">
+        <div class="ambient"></div>
+        <div class="pos-shell">
+          <div class="pos-hdr">
+            <span class="pos-title">
+              <i class="pos-dot" aria-hidden="true"></i>
+              <span id="posTitleTxt">Notch Position</span>
+            </span>
+            <button type="button" class="pos-done-btn" id="posDoneBtn">Done ✓</button>
+          </div>
+          <div class="pos-opts" id="posOpts">
+            <button type="button" class="pos-opt" data-pos="left">
+              <span class="pos-mon"><i class="pos-mon-bar l"></i></span>
+              <span class="pos-lbl" id="posLblLeft">Left</span>
+            </button>
+            <button type="button" class="pos-opt" data-pos="center">
+              <span class="pos-mon"><i class="pos-mon-bar c"></i></span>
+              <span class="pos-lbl" id="posLblCenter">Center</span>
+            </button>
+            <button type="button" class="pos-opt" data-pos="right">
+              <span class="pos-mon"><i class="pos-mon-bar r"></i></span>
+              <span class="pos-lbl" id="posLblRight">Right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Shared Header & Page Dots -->
       <div class="ly l-hdr">
         <span class="a ring c" style="left:164px;top:19px"></span>
