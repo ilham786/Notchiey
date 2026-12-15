@@ -211,8 +211,8 @@ fn compute_notch_center_x(
     scale_px: &impl Fn(i32) -> i32,
 ) -> i32 {
     match align {
-        "left" => win_rect.left + scale_px(14) + scale_px(w_dp) / 2,
-        "right" => win_rect.right - scale_px(14) - scale_px(w_dp) / 2,
+        "left" => win_rect.left + scale_px(20) + scale_px(w_dp) / 2,
+        "right" => win_rect.right - scale_px(20) - scale_px(w_dp) / 2,
         _ => (win_rect.left + win_rect.right) / 2,
     }
 }

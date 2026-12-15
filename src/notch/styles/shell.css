@@ -24,8 +24,8 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
   display: flex; justify-content: center; align-items: flex-start;
   width: 100vw; height: 100vh;
 }
-.holder[data-pos="left"]  { justify-content: flex-start; padding-left: 14px; }
-.holder[data-pos="right"] { justify-content: flex-end;   padding-right: 14px; }
+.holder[data-pos="left"]  { justify-content: flex-start; padding-left: 20px; }
+.holder[data-pos="right"] { justify-content: flex-end;   padding-right: 20px; }
 
 /* SHELL UTAMA (.mn) & DYNAMIC ISLAND */
 .mn {
@@ -133,6 +133,13 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 
 .mn.notif-pulse {
   animation: mnNotifPulse .72s var(--ease-fluid);
+}
+.mn.pos-land {
+  animation: posLand .24s var(--spring-soft);
+}
+@keyframes posLand {
+  0%   { transform: scale(.96); opacity: .88; }
+  100% { transform: scale(1);   opacity: 1; }
 }
 @keyframes mnNotifPulse {
   0% {

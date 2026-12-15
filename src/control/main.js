@@ -532,6 +532,16 @@ listen("control-focus-tab", (ev) => {
   }
 });
 
+listen("notch-position-changed", (ev) => {
+  const pos = ["left", "center", "right"].includes(ev.payload)
+    ? ev.payload
+    : "center";
+  if (currentCfg) currentCfg.notch_position = pos;
+  if (router.getActiveId() === "general") {
+    router.renderAll(false);
+  }
+});
+
 listen("config-updated", async (ev) => {
   if (Date.now() < ignoreNextExternal) return;
   const prevLang = currentCfg?.language;

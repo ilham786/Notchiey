@@ -1804,12 +1804,13 @@ fn set_notch_position(app: AppHandle, state: State<'_, SharedState>, position: S
             return;
         }
         cfg.notch_position = clean;
-        save_config_to_disk(&cfg);
         cfg.clone()
     };
     state.sync_runtime(&snapshot);
     reposition_all_notches(&app, state.inner());
-    let _ = app.emit("config-updated", snapshot);
+    std::thread::spawn(move || {
+        save_config_to_disk(&snapshot);
+    });
 }
 
 #[tauri::command]

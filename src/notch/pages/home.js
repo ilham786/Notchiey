@@ -137,7 +137,8 @@ export function createHomeModule({ router, mascot, playChime }) {
   let lineMode = "mix";
   let showNav = true;
   let showRecent = true;
-  let mascotStyle = "neko";
+  let mascotStyle = "";
+  let dockRenderSig = "";
   let recentAppsList = [];
   let recentRenderSig = "";
 
@@ -153,8 +154,10 @@ export function createHomeModule({ router, mascot, playChime }) {
   let hourTimer = null;
   let freshFlashTimer = null;
 
-  function renderMascotMini(style = mascotStyle) {
-    mascotStyle = style || "neko";
+  function renderMascotMini(style = mascotStyle || "neko") {
+    const nextStyle = style === "visor" ? "mochi" : style || "neko";
+    if (nextStyle === mascotStyle && mascotSlot?.firstElementChild) return;
+    mascotStyle = nextStyle;
     if (mascotSlot) mascotSlot.innerHTML = mascotMiniHtml(mascotStyle);
   }
 
@@ -418,12 +421,15 @@ export function createHomeModule({ router, mascot, playChime }) {
     renderWeatherUI();
   }
 
-  function renderDock() {
+  function renderDock(force = false) {
     if (dockWrap) dockWrap.style.display = showNav ? "flex" : "none";
     if (recentRow) recentRow.classList.toggle("solo", !showNav);
     if (powerGrp) powerGrp.classList.toggle("solo", !showNav && !showRecent);
     if (!showNav || !dockEl) return;
     const enabled = router.getEnabledPages().filter((id) => id !== "home");
+    const sig = enabled.join(",");
+    if (!force && sig === dockRenderSig) return;
+    dockRenderSig = sig;
     dockEl.innerHTML = "";
     enabled.forEach((secId, idx) => {
       const meta = SECTION_NAV_META[secId];
@@ -552,7 +558,7 @@ export function createHomeModule({ router, mascot, playChime }) {
     if (recentTxt) recentTxt.textContent = t("home.recent");
     updateClockDetails();
     renderWeatherUI();
-    renderDock();
+    renderDock(true);
     renderRecentApps(true);
   }
 

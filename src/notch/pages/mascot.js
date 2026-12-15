@@ -14,9 +14,11 @@ export function createMascotModule(router) {
     );
 
   function render(nextStyle = style) {
-    style = nextStyle === "visor" ? "mochi" : nextStyle || "neko";
+    const resolved = nextStyle === "visor" ? "mochi" : nextStyle || "neko";
     const box = document.getElementById("mascotBox");
     if (!box) return;
+    if (resolved === style && box.firstElementChild) return;
+    style = resolved;
 
     if (style === "mochi") {
       box.innerHTML = `

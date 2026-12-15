@@ -26,6 +26,9 @@ const mascot = createMascotModule(router);
 let audioCtx = null;
 let soundFlags = { pomo: true, waterTap: true, waterRemind: true };
 let lastAppliedLang = "";
+let lastLangPref = "";
+let lastThemeSig = "";
+let lastGlassSig = "";
 
 function getAudioCtx() {
   try {
@@ -543,12 +546,25 @@ appWin.listen("notch-os-wheel", (ev) => {
 });
 
 async function applyConfigData(cfg) {
-  const resolvedLang = await setLanguage(cfg.language || "auto");
-  const langChanged = resolvedLang !== lastAppliedLang;
-  lastAppliedLang = resolvedLang;
+  const nextLangPref = cfg.language || "auto";
+  let langChanged = false;
+  if (nextLangPref !== lastLangPref) {
+    lastLangPref = nextLangPref;
+    const resolvedLang = await setLanguage(nextLangPref);
+    langChanged = resolvedLang !== lastAppliedLang;
+    lastAppliedLang = resolvedLang;
+  }
 
-  applyTheme(cfg.theme_preset, cfg);
-  applyGlassConfig(cfg);
+  const themeSig = `${cfg.theme_preset}|${cfg.custom_c1}|${cfg.custom_c2}|${cfg.custom_c3}|${!!cfg.notch_solid_dark}`;
+  if (themeSig !== lastThemeSig) {
+    lastThemeSig = themeSig;
+    applyTheme(cfg.theme_preset, cfg);
+  }
+  const glassSig = `${cfg.bg_opacity}|${cfg.comp_opacity}|${cfg.comp_blur}|${cfg.btn_opacity}|${cfg.btn_blur}|${cfg.glass_rim}|${!!cfg.dynamic_island}|${!!cfg.notch_solid_dark}`;
+  if (glassSig !== lastGlassSig) {
+    lastGlassSig = glassSig;
+    applyGlassConfig(cfg);
+  }
 
   router.state.interactionMode = cfg.interaction_mode || "hover";
   router.state.scrollNavEnabled = cfg.scroll_nav_enabled !== false;
@@ -698,6 +714,20 @@ appWin.listen("shelf-drag-position", (ev) =>
 );
 appWin.listen("shelf-drag-drop", (ev) => shelf.handleDropPaths(ev.payload));
 
+listen("notch-position-changed", (ev) => {
+  const nextPos = ["left", "center", "right"].includes(ev.payload)
+    ? ev.payload
+    : "center";
+  router.state.notchPosition = nextPos;
+  requestAnimationFrame(() => {
+    syncPositionOverlayUI();
+    mn.classList.remove("pos-land");
+    void mn.offsetWidth;
+    mn.classList.add("pos-land");
+    setTimeout(() => mn.classList.remove("pos-land"), 260);
+  });
+});
+
 // === GLOBAL BROADCAST EVENTS ===
 listen("config-updated", (ev) => applyConfigData(ev.payload));
 listen("calendar-updated", (ev) => calendar.loadJson(ev.payload));
@@ -717,24 +747,33 @@ listen("volume-sync", (ev) => {
   shortcuts.syncVolume(ev.payload.volume, ev.payload.muted);
 });
 
+const barBoxCache = Array.from(document.querySelectorAll(".js-bars")).map((barBox) => ({
+  barBox,
+  bars: Array.from(barBox.querySelectorAll("i")),
+}));
+let lastBarsActive = false;
+
 listen("audio-peak", (ev) => {
   const peak = Number(ev.payload) || 0;
   mascot.setAudioBeat(peak);
-  document.querySelectorAll(".js-bars").forEach((barBox) => {
-    const bars = barBox.querySelectorAll("i");
-    if (peak > 0.02) {
+  const active = peak > 0.02;
+  if (!active && !lastBarsActive) return;
+  lastBarsActive = active;
+  for (let k = 0; k < barBoxCache.length; k++) {
+    const { barBox, bars } = barBoxCache[k];
+    if (active) {
       barBox.classList.remove("playing");
       const mults = [0.65, 1.0, 0.85, 0.95, 0.7];
-      bars.forEach((b, i) => {
-        b.style.height = `${Math.max(22, Math.min(100, Math.round(peak * mults[i] * 115)))}%`;
-      });
+      for (let i = 0; i < bars.length; i++) {
+        bars[i].style.height = `${Math.max(22, Math.min(100, Math.round(peak * mults[i] * 115)))}%`;
+      }
     } else {
-      bars.forEach((b) => {
-        b.style.height = "";
-      });
+      for (let i = 0; i < bars.length; i++) {
+        bars[i].style.height = "";
+      }
       barBox.classList.toggle("playing", router.state.isPlaying);
     }
-  });
+  }
 });
 
 listen("system-peek", (ev) => {

@@ -16,8 +16,7 @@ use windows::{
         UI::WindowsAndMessaging::{
             GetForegroundWindow, GetWindowLongPtrW, SetForegroundWindow, SetWindowLongPtrW,
             SetWindowPos, SetWindowTextW, ShowWindow, GWL_EXSTYLE, GWL_STYLE, HWND_TOPMOST,
-            SWP_ASYNCWINDOWPOS, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-            SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE, SW_SHOWNOACTIVATE, WINDOW_LONG_PTR_INDEX, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+            SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE, SW_SHOWNOACTIVATE, WINDOW_LONG_PTR_INDEX, WS_EX_LAYERED, WS_EX_NOACTIVATE,
             WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
         },
     },
@@ -613,7 +612,7 @@ pub fn move_notch_x(notch_hwnd: HWND, mon: &MonitorItem, align: &str) {
             mon.y,
             0,
             0,
-            SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_ASYNCWINDOWPOS,
+            SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER,
         );
     }
 }
@@ -633,6 +632,7 @@ pub fn reposition_all_notches(app: &AppHandle, state: &SharedState) {
         .map(|m| m.values().map(|n| (n.label.clone(), n.monitor_index, n.positioned)).collect())
         .unwrap_or_default();
     let app_m = app.clone();
+    let align_emit = align.clone();
     let _ = app.run_on_main_thread(move || {
         for (label, mon_index, positioned) in entries {
             if !positioned {
@@ -651,6 +651,7 @@ pub fn reposition_all_notches(app: &AppHandle, state: &SharedState) {
                 let _ = (win, mon);
             }
         }
+        let _ = app_m.emit("notch-position-changed", align_emit);
     });
 }
 
