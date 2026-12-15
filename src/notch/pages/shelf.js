@@ -9,6 +9,10 @@ export function createShelfModule({ router, syncWidgetData }) {
   const itemsEl = document.getElementById("shelfItems");
   const clearBtn = document.getElementById("shelfClearBtn");
   const allBtn = document.getElementById("shelfAllBtn");
+  const addBtn = document.getElementById("shelfAddBtn");
+  const addTxt = document.getElementById("shelfAddTxt");
+  const pasteBtn = document.getElementById("shelfPasteBtn");
+  const pasteTxt = document.getElementById("shelfPasteTxt");
 
   // Celestial Optical Distortion Layer (SVG feDisplacementMap + Nebula + Waves + Starlight)
   const ndLayer = document.createElement("div");
@@ -58,6 +62,7 @@ export function createShelfModule({ router, syncWidgetData }) {
   let shelfFocused = false;
   let shelfEnabled = true;
   let pasteBusy = false;
+  let pickerBusy = false;
   let lastPasteTime = 0;
 
   let files = [];
@@ -81,6 +86,9 @@ export function createShelfModule({ router, syncWidgetData }) {
   function focusShelfKeyboard() {
     if (dragHovering || draggingOut || !isShelfActive()) return;
     shelfFocused = true;
+    try {
+      area?.focus?.({ preventScroll: true });
+    } catch {}
     invoke("set_notch_text_input", { active: true, pinOpen: false }).catch(
       () => {},
     );
@@ -287,14 +295,23 @@ export function createShelfModule({ router, syncWidgetData }) {
     updateAllBtn();
   }
 
+  function normKey(p) {
+    return String(p || "")
+      .trim()
+      .replace(/\//g, "\\")
+      .toLowerCase();
+  }
+
   function addPath(fullPath) {
     if (!fullPath || typeof fullPath !== "string") return;
+    const key = normKey(fullPath);
+    if (!key) return;
     const parts = fullPath.split(/[\\/]/);
     const name = parts[parts.length - 1] || fullPath;
     const extParts = name.split(".");
     const ext =
       extParts.length > 1 ? extParts.pop().slice(0, 5).toUpperCase() : "FILE";
-    if (!files.some((x) => x.path === fullPath)) {
+    if (!files.some((x) => normKey(x.path) === key)) {
       files.push({
         name,
         path: fullPath,
@@ -308,7 +325,8 @@ export function createShelfModule({ router, syncWidgetData }) {
 
   function addEnrichedItem(item) {
     if (!item || typeof item.path !== "string" || !item.path) return;
-    const idx = files.findIndex((x) => x.path === item.path);
+    const key = normKey(item.path);
+    const idx = files.findIndex((x) => normKey(x.path) === key);
     if (idx >= 0) {
       files[idx] = { ...item, selected: files[idx].selected !== false };
     } else {
@@ -321,7 +339,8 @@ export function createShelfModule({ router, syncWidgetData }) {
       const enriched = await invoke("prepare_shelf_files", { paths });
       if (Array.isArray(enriched) && enriched.length) {
         enriched.forEach((item) => {
-          const idx = files.findIndex((x) => x.path === item.path);
+          const key = normKey(item.path);
+          const idx = files.findIndex((x) => normKey(x.path) === key);
           if (idx >= 0)
             files[idx] = { ...item, selected: files[idx].selected !== false };
         });
@@ -368,7 +387,7 @@ export function createShelfModule({ router, syncWidgetData }) {
       }
     }
 
-    router.goToPage(3);
+    router.goToPage("shelf");
     render(true);
     triggerDropBurst();
     syncWidgetData();
@@ -429,7 +448,7 @@ export function createShelfModule({ router, syncWidgetData }) {
     }
   }
 
-  // Tangkap Ctrl+V langsung saat halaman Shelf aktif
+  // Tangkap Ctrl+V, Ctrl+A, dan Delete/Backspace saat halaman Shelf aktif
   window.addEventListener("keydown", (e) => {
     if (!isShelfActive()) return;
     const tag = document.activeElement?.tagName;
@@ -442,6 +461,27 @@ export function createShelfModule({ router, syncWidgetData }) {
       e.preventDefault();
       e.stopPropagation();
       pasteFromClipboard();
+    } else if (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      (e.code === "KeyA" || e.key?.toLowerCase() === "a") &&
+      files.length
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      const allSel = files.every((f) => f.selected !== false);
+      files.forEach((f) => {
+        f.selected = !allSel;
+      });
+      refreshSelection();
+    } else if ((e.key === "Delete" || e.key === "Backspace") && files.length) {
+      const hasSel = files.some((f) => f.selected !== false);
+      if (!hasSel) return;
+      e.preventDefault();
+      e.stopPropagation();
+      files = files.filter((f) => f.selected === false);
+      render(true);
+      syncWidgetData();
     }
   });
 
@@ -463,37 +503,68 @@ export function createShelfModule({ router, syncWidgetData }) {
     if (router.getCurrentPage() !== "shelf") router.goToPage("shelf");
     else router.renderActivePage();
     zone.classList.add("dragover");
+    itemsEl.classList.add("dragover");
     syncFlowState();
   }
 
   function handleDragPosition(p) {
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
-    zone.classList.add("file-drag-active");
+    const targetBox = files.length ? itemsEl : zone;
+    targetBox.classList.add("file-drag-active");
     if (!dragHovering) {
       dragHovering = true;
       syncFlowState();
     }
-    const r = zone.getBoundingClientRect();
-    const x = Math.max(0, Math.min(r.width, p.x - r.left));
-    const y = Math.max(0, Math.min(r.height, p.y - r.top));
-    zone.style.setProperty("--drag-x", `${x}px`);
-    zone.style.setProperty("--drag-y", `${y}px`);
+    const r = targetBox.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      const x = Math.max(0, Math.min(r.width, p.x - r.left));
+      const y = Math.max(0, Math.min(r.height, p.y - r.top));
+      targetBox.style.setProperty("--drag-x", `${x}px`);
+      targetBox.style.setProperty("--drag-y", `${y}px`);
+    }
   }
 
   function clearDragVisual() {
     dragHovering = false;
     syncFlowState();
-    zone.classList.remove("dragover", "file-drag-active");
-    zone.style.removeProperty("--drag-x");
-    zone.style.removeProperty("--drag-y");
+    [zone, itemsEl].forEach((el) => {
+      el.classList.remove("dragover", "file-drag-active");
+      el.style.removeProperty("--drag-x");
+      el.style.removeProperty("--drag-y");
+    });
   }
 
-  zone.addEventListener("click", async (e) => {
-    e.stopPropagation();
+  async function pickFilesNow() {
+    if (pickerBusy) return;
+    pickerBusy = true;
     try {
       const picked = await invoke("pick_shelf_files");
       if (Array.isArray(picked) && picked.length) handleDropPaths(picked);
-    } catch {}
+    } catch {
+    } finally {
+      pickerBusy = false;
+      focusShelfKeyboard();
+    }
+  }
+
+  zone.addEventListener("click", (e) => {
+    e.stopPropagation();
+    pickFilesNow();
+  });
+
+  addBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    pickFilesNow();
+  });
+
+  pasteBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    focusShelfKeyboard();
+    pasteFromClipboard();
+  });
+
+  area.addEventListener("mousedown", (e) => {
+    if (!e.target.closest?.(".sh-card")) focusShelfKeyboard();
   });
 
   allBtn.addEventListener("click", (e) => {
@@ -538,10 +609,12 @@ export function createShelfModule({ router, syncWidgetData }) {
                 .map((f) => f.path)
             : [];
         if (!targets.length) targets = [card.path];
-        invoke("start_file_drag", { paths: targets }).finally(() => {
-          lastDragEnd = performance.now();
-          draggingOut = false;
-        });
+        invoke("start_file_drag", { paths: targets })
+          .catch(() => false)
+          .finally(() => {
+            lastDragEnd = performance.now();
+            draggingOut = false;
+          });
       } else {
         draggingOut = false;
       }
@@ -550,7 +623,6 @@ export function createShelfModule({ router, syncWidgetData }) {
 
   window.addEventListener("mouseup", () => {
     dragIdx = -1;
-    draggingOut = false;
   });
 
   itemsEl.addEventListener("click", (e) => {
@@ -581,6 +653,7 @@ export function createShelfModule({ router, syncWidgetData }) {
 
   itemsEl.addEventListener("dblclick", (e) => {
     if (e.target.closest(".sh-del, .sh-sel")) return;
+    if (performance.now() - lastDragEnd < 400) return;
     const card = e.target.closest(".sh-card[data-idx]");
     if (!card) return;
     e.stopPropagation();
@@ -598,8 +671,13 @@ export function createShelfModule({ router, syncWidgetData }) {
   });
 
   function refreshLanguage() {
-    document.getElementById("shelfDropTxt").textContent = t("notch.shelf_drop");
-    document.getElementById("shelfHintTxt").textContent = t("notch.shelf_hint");
+    const dropTxt = document.getElementById("shelfDropTxt");
+    const hintTxt = document.getElementById("shelfHintTxt");
+    if (dropTxt) dropTxt.textContent = t("notch.shelf_drop");
+    if (hintTxt) hintTxt.textContent = t("notch.shelf_hint");
+    if (addTxt) addTxt.textContent = t("notch.shelf_add");
+    if (pasteTxt) pasteTxt.textContent = t("notch.shelf_paste");
+    if (allBtn) allBtn.textContent = t("notch.shelf_all");
   }
 
   function onConfig(cfg) {

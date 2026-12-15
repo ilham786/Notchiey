@@ -205,14 +205,24 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 .cup-dot.pop { animation: chkPop .38s var(--spring-pop); }
 
 /* FILE SHELF + CELESTIAL DISTORTION WAVE */
-.sh-act-row { left: 86px; top: 19px; display: flex; align-items: center; gap: 4px; z-index: 25; }
+#shelfArea:focus { outline: none; }
+.sh-act-row { left: auto; right: 44px; top: 17px; display: flex; align-items: center; gap: 4px; z-index: 25; }
 .sh-clear {
   height: 19px; padding: 0 7px; border-radius: 99px; flex-shrink: 0; display: none; align-items: center; gap: 3px; cursor: pointer;
-  font-size: 9.5px; font-weight: 700; color: var(--c1);
+  font-size: 9.5px; font-weight: 700; color: var(--c1); background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .1); transition: background .18s ease, color .18s ease, transform .15s ease;
 }
+.sh-clear.sh-act-always { display: inline-flex; color: var(--ink-1); }
 .sh-clear:hover { background-color: color-mix(in srgb, var(--danger) 34%, var(--btn-surface)); color: #fff; }
+.sh-clear:active { transform: scale(.94); }
+.sh-clear.sh-add:hover, .sh-clear.sh-paste:hover {
+  background-color: color-mix(in srgb, var(--c1) 28%, var(--btn-surface));
+  border-color: color-mix(in srgb, var(--c1) 46%, rgba(255, 255, 255, .18));
+  color: #fff;
+}
 .sh-clear svg { width: 9.5px; height: 9.5px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 .sh-all { color: var(--c3); }
+.sh-all:hover { background-color: color-mix(in srgb, var(--c3) 26%, var(--btn-surface)); color: #fff; }
 .sh-all.on { background: var(--hy-milk-c3); color: var(--hy-ink); }
 
 .zone {
@@ -237,7 +247,13 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 .shelf-items {
   left: 44px; top: 34px; width: 332px; height: 86px; display: none; gap: 8px;
   align-items: center; overflow-x: auto; padding: 4px 6px; scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x proximity; border-radius: 14px; border: 1px solid transparent;
+  transition: background .25s ease, border-color .25s ease;
+}
+.shelf-items.dragover, .shelf-items.file-drag-active {
+  --drag-x: 50%; --drag-y: 50%;
+  border-color: color-mix(in srgb, var(--c1) 48%, rgba(255, 255, 255, .25));
+  background: radial-gradient(ellipse 110px 76px at var(--drag-x) var(--drag-y), color-mix(in srgb, var(--c1) 24%, transparent), rgba(255, 255, 255, .04) 76%);
 }
 .shelf-items::-webkit-scrollbar { height: 3px; }
 .shelf-items::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .3); border-radius: 2px; }

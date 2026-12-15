@@ -430,11 +430,17 @@
       </div>
 
       <!-- PAGE 4: FILE SHELF -->
-      <div class="ly l-shelf" id="shelfArea">
+      <div class="ly l-shelf" id="shelfArea" tabindex="-1">
         <span class="a ttl vc">File <span style="color:var(--c1)">Shelf</span></span>
         <div class="a sh-act-row vc">
+          <span class="sh-clear sh-act-always sh-add" id="shelfAddBtn" title="Add files (Picker)">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="shelfAddTxt">Add</span>
+          </span>
+          <span class="sh-clear sh-act-always sh-paste" id="shelfPasteBtn" title="Paste from clipboard (Ctrl+V)">
+            <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span id="shelfPasteTxt">Paste</span>
+          </span>
           <span class="sh-clear sh-all" id="shelfAllBtn">All</span>
-          <span class="sh-clear" id="shelfClearBtn">
+          <span class="sh-clear" id="shelfClearBtn" title="Clear shelf">
             <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
           </span>
         </div>

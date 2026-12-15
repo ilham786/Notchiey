@@ -255,7 +255,7 @@ mn.addEventListener(
     }
     if (
       e.target.closest?.(
-        "button, input, textarea, select, a, #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .shelf-item, .todo-row, .vol-track, .sc-tile, .arw",
+        "button, input, textarea, select, a, #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .vol-track, .sc-tile, .arw",
       )
     ) {
       return;
@@ -673,26 +673,6 @@ appWin.listen("shelf-drag-position", (ev) =>
   shelf.handleDragPosition(ev.payload),
 );
 appWin.listen("shelf-drag-drop", (ev) => shelf.handleDropPaths(ev.payload));
-
-if (typeof appWin.onDragDropEvent === "function") {
-  appWin.onDragDropEvent((ev) => {
-    const p = ev.payload;
-    if (!p) return;
-    if (p.type === "enter") {
-      shelf.handleDragEnter();
-    } else if (p.type === "over" && p.position) {
-      const dpr = window.devicePixelRatio || 1;
-      shelf.handleDragPosition({
-        x: p.position.x / dpr,
-        y: p.position.y / dpr,
-      });
-    } else if (p.type === "drop") {
-      shelf.handleDropPaths(p.paths || []);
-    } else if (p.type === "leave") {
-      shelf.handleDragLeave();
-    }
-  });
-}
 
 // === GLOBAL BROADCAST EVENTS ===
 listen("config-updated", (ev) => applyConfigData(ev.payload));

@@ -1431,8 +1431,8 @@ fn prepare_shelf_files(paths: Vec<String>) -> Vec<ShelfItem> {
 }
 
 #[tauri::command]
-fn pick_shelf_files() -> Vec<ShelfItem> {
-    shelf::pick_files()
+async fn pick_shelf_files() -> Vec<ShelfItem> {
+    shelf::pick_files_async().await
 }
 
 #[tauri::command]
@@ -1462,8 +1462,8 @@ fn reveal_shelf_file(path: String) {
 }
 
 #[tauri::command]
-fn start_file_drag(app: AppHandle, window: WebviewWindow, paths: Vec<String>) {
-    shelf::start_drag_out(app, window.label().to_string(), paths);
+async fn start_file_drag(app: AppHandle, window: WebviewWindow, paths: Vec<String>) -> bool {
+    shelf::start_drag_out_async(app, window.label().to_string(), paths).await
 }
 
 // === NOTIFICATION CENTER COMMANDS ===
@@ -2248,6 +2248,12 @@ pub fn run() {
                             .iter()
                             .map(|p| p.to_string_lossy().to_string())
                             .collect();
+                        if let Ok(mut map) = state.0.notches.lock() {
+                            if let Some(inst) = map.get_mut(&label) {
+                                inst.hitbox.hold_until =
+                                    Some(std::time::Instant::now() + std::time::Duration::from_millis(1000));
+                            }
+                        }
                         let _ = app.emit_to(&label, "shelf-drag-drop", str_paths);
                     }
                     DragDropEvent::Leave => {

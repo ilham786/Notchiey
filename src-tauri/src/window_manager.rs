@@ -48,6 +48,8 @@ pub static PINNED_NOTCH_HWND: AtomicIsize = AtomicIsize::new(0);
 pub static NOTCH_USER_HIDDEN: AtomicBool = AtomicBool::new(false);
 pub static NOTCH_PREV_FG: AtomicIsize = AtomicIsize::new(0);
 pub static CONTROL_HWND: AtomicIsize = AtomicIsize::new(0);
+pub static SHELF_DRAG_OUT_ACTIVE: AtomicBool = AtomicBool::new(false);
+pub static SHELF_PICKER_ACTIVE: AtomicBool = AtomicBool::new(false);
 
 static RECONCILE_LOCK: Mutex<()> = Mutex::new(());
 static CONTROL_CREATING: AtomicBool = AtomicBool::new(false);

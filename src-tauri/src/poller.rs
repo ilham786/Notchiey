@@ -3,7 +3,8 @@ use crate::notifications::record_notification;
 use crate::state::SharedState;
 use crate::window_manager::{
     set_hwnd_click_through, set_text_input_for_window, CONTROL_HWND, NOTCH_USER_HIDDEN,
-    PINNED_NOTCH_HWND, TEXT_INPUT_HWND, TEXT_INPUT_PIN_OPEN,
+    PINNED_NOTCH_HWND, SHELF_DRAG_OUT_ACTIVE, SHELF_PICKER_ACTIVE, TEXT_INPUT_HWND,
+    TEXT_INPUT_PIN_OPEN,
 };
 use serde::Serialize;
 use std::collections::HashMap;
@@ -164,7 +165,7 @@ fn spawn_wheel_hook(app: AppHandle) {
 }
 
 // --- Tuning hitbox / drag (px logis; dikalikan skala DPI lewat scale_px) ---
-const DRAG_START_MIN_Y: i32 = 85; // drag baru dianggap "drag file" kalau mulai di bawah ini
+const DRAG_START_MIN_Y: i32 = 38; // start detecting incoming file drag anywhere below the 32px resting pill
 const APPROACH_HALF_W: i32 = 220; // lebar zona "mendekati notch" saat drag
 const APPROACH_BELOW: i32 = 110; // tinggi zona "mendekati notch" saat drag
 const HOVER_PAD_X: i32 = 12; // margin hover kiri/kanan saat expanded (dulu +55)
@@ -800,6 +801,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
         let mut drag_start_pt: Option<WinPoint> = None;
         let mut prev_lbutton = false;
         let mut prev_hotkey = false;
+        let mut prev_shelf_busy = false;
         let mut tick: u32 = 0;
 
         #[cfg(windows)]
@@ -850,6 +852,9 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                 .lock()
                 .ok()
                 .and_then(|g| g.clone());
+            let drag_out_active = SHELF_DRAG_OUT_ACTIVE.load(Ordering::SeqCst);
+            let picker_active = SHELF_PICKER_ACTIVE.load(Ordering::SeqCst);
+            let shelf_busy = drag_out_active || picker_active;
 
             #[cfg(windows)]
             unsafe {
@@ -1190,11 +1195,13 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         }
 
                         let is_mouse_dragging = is_dragging_shelf
-                            || drag_start_pt.map_or(false, |start| {
-                                start.y > win_rect.top + scale_px(DRAG_START_MIN_Y)
-                                    && ((pt.x - start.x).abs() + (pt.y - start.y).abs())
-                                        > scale_px(20)
-                            });
+                            || (!drag_out_active
+                                && drag_start_pt.map_or(false, |start| {
+                                    start.y > win_rect.top + scale_px(DRAG_START_MIN_Y)
+                                        && ((pt.x - start.x).abs() + (pt.y - start.y).abs())
+                                            > scale_px(20)
+                                }));
+                        let hold_shelf_open = is_dragging_shelf || shelf_busy;
 
                         let expanding_hover = poll.is_hovered
                             && (!rt.interaction_mode_click
@@ -1289,6 +1296,13 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             focused_here && TEXT_INPUT_PIN_OPEN.load(Ordering::SeqCst);
                         let pinned_here = PINNED_NOTCH_HWND.load(Ordering::SeqCst) == inst.hwnd;
                         let now_inst = Instant::now();
+                        if prev_shelf_busy && !shelf_busy && poll.is_hovered {
+                            let release_hold = now_inst + Duration::from_millis(950);
+                            poll.click_hold_until = Some(
+                                poll.click_hold_until.map_or(release_hold, |c| c.max(release_hold)),
+                            );
+                            poll.outside_ticks = 0;
+                        }
                         if let Some(req_until) = inst.hitbox.hold_until {
                             if req_until > now_inst && poll.is_hovered {
                                 poll.click_hold_until = Some(
@@ -1326,7 +1340,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             && !poll.hotkey_pinned_open
                             && !pinned_here
                             && !typing_here
-                            && !is_dragging_shelf
+                            && !hold_shelf_open
                             && hold_active
                         {
                             poll.outside_ticks = 0;
@@ -1334,7 +1348,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                             && !poll.hotkey_pinned_open
                             && !pinned_here
                             && !typing_here
-                            && !is_dragging_shelf
+                            && !hold_shelf_open
                         {
                             poll.outside_ticks += 1;
                             let dx_out = ((pt.x - notch_center_x).abs() - half_w).max(0);
@@ -1380,8 +1394,9 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                 && pt.y >= win_rect.top - scale_px(CAPTURE_PAD_TOP)
                                 && pt.y <= win_rect.top + scale_px(effective_h + CAPTURE_PAD_BOTTOM);
                         let want_capture = poll.is_hovered
+                            && !picker_active
                             && (over_notch
-                                || is_mouse_dragging
+                                || (!drag_out_active && is_mouse_dragging)
                                 || is_dragging_shelf
                                 || typing_here
                                 || poll.hotkey_pinned_open);
@@ -1392,7 +1407,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         if poll.is_hovered
                             && rt.scroll_nav_enabled
                             && !typing_here
-                            && !is_dragging_shelf
+                            && !hold_shelf_open
                             && over_notch
                         {
                             wheel_box = Some((
@@ -1433,6 +1448,7 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                         }
                     }
                 }
+                prev_shelf_busy = shelf_busy;
 
                 if let Some((lbl, l, t, r, b, wl, wt, dm)) = wheel_box {
                     WHEEL_LEFT.store(l, Ordering::Relaxed);
