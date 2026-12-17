@@ -1,6 +1,6 @@
 # Notchiey — Project Memory & Architecture Map
 
-> **Current Version:** `3.1.6` (tag `v3.1.6`, released `2026-12-18`)
+> **Current Version:** `3.1.7` (tag `v3.1.7`, released `2026-12-18`)
 > **Repository:** `https://github.com/ilham786/Notchiey` | **Website:** `https://notchiey.vercel.app`
 > **Stack:** Tauri v2 (`2.x`) · Rust (`edition 2021`) · Windows Win32 (`windows` crate) · Vanilla ES Modules (zero frontend bundler)
 

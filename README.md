@@ -10,7 +10,7 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.1.6-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.1.7-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -103,7 +103,7 @@ Notchiey/
 │   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
 │   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
 └── src-tauri/
-    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.1.6)
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.1.7)
     ├── icons/                       # Unified Notchiey app logo & installer icons
     └── src/
         ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
@@ -146,12 +146,15 @@ pnpm tauri build --bundles nsis
 ```
 
 The installer output is generated at:
-`src-tauri/target/release/bundle/nsis/Notchiey_3.1.6_x64-setup.exe`
+`src-tauri/target/release/bundle/nsis/Notchiey_3.1.7_x64-setup.exe`
 
 ---
 
-## 📦 Release v3.1.6 Summary
+## 📦 Release v3.1.7 Summary
 
+- **Distinct Windows Backdrop Engine (`Acrylic` · `Mica` · `Mica Alt` · `Clear`):** Paired `window-vibrancy` native Win32/DWM material transitions (`SWP_FRAMECHANGED`) with calibrated translucent CSS tiers (`Mica` wallpaper tint, `Mica Alt` deep tint, frosted `Acrylic`, and crisp `Clear / No Blur`) so switching backdrops changes the Control Center appearance cleanly in real time.
+- **Effortless Pomodoro Double-Click Editing:** Rebuilt `#pomoTime` as an accessible button with hover pencil trigger (`#pomoEditTrigger`), isolated `#pomoTimeDigits` updates from click hit-testing, excluded timer controls from 5-second hold-to-dock, and added reliable `<= 460ms` double-click handling.
+- **Calmer Calendar Navigation & Scroll-Lock:** Stopped resetting your selected calendar day on every visit, prevented background ring pulse flashes, locked vertical scrolling inside Calendar lists/grids (`#calList`, `#calStrip`, `#cxGrid`) so wheel gestures stay in the calendar, and gave event cards extra room.
 - **Bulletproof Updater Networking (`Vercel CDN + IPv4-First`):** Fixed `error sending request` timeouts by routing manifest lookups through `https://notchiey.vercel.app/latest.json` + GitHub fallback over IPv4-first sockets, and raised the installer download cap from `20s` to `30m` while preserving strict Ed25519 verification.
 - **Double-Click Pomodoro Timer Editor & Reset Controls:** Double-click the timer in the Notch to edit Focus or Break minutes inline (`−` / `+` / keyboard) synced to Settings, plus instant **Reset Timer** (`↺`) and **Restore 25m / 5m** buttons in **Settings → Productivity**.
 - **Smart Scroll-Lock for Notifications & Shortcuts:** Vertical scrolling over the Notifications feed or Shortcuts grid stays smoothly inside those lists (even at edges with a subtle rubber-band nudge) and resumes section switching once your cursor moves outside.
@@ -199,7 +202,7 @@ Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.i
     <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
   </a>
   <a href="https://github.com/ilham786/Notchiey/releases">
-    <img src="https://img.shields.io/badge/Releases-v3.1.6-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
+    <img src="https://img.shields.io/badge/Releases-v3.1.7-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
   </a>
 </p>
 

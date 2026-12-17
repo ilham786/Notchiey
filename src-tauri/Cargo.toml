@@ -1,6 +1,6 @@
 [package]
 name = "notchiey"
-version = "3.1.6"
+version = "3.1.7"
 license = "MIT"
 description = "Notchiey - Living Notch for Windows"
 authors = ["ILHAM FAROOQUE <ilhamfarooque786@gmail.com>"]
@@ -20,6 +20,7 @@ serde_json = "1"
 base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
+window-vibrancy = "0.8"
 windows = { version = "0.58", features = [
     "Foundation",
     "Foundation_Collections",

@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.7] — 2026-12-18
+### Fixed & Improved
+- **True Windows Window Backdrop Switching (`Acrylic` · `Mica` · `Mica Alt` · `Clear / No Blur`):** Rebuilt Control Center backdrop switching using `window-vibrancy` (`clear_*` + `apply_acrylic` / `apply_mica` / `apply_tabbed`) paired with DWM frame resets (`SWP_FRAMECHANGED`), live `<select>` `previewGlass` emission, and calibrated optical translucency (`0.36–0.42` for Mica, `0.56–0.64` for Mica Alt, matte translucent `0.66–0.74` for Clear) so every glass material looks genuinely distinct.
+- **Reliable Pomodoro Double-Click & Inline Edit Trigger:** Replaced `#pomoTime` span with a keyboard-accessible `#pomoTime` button + hover pencil trigger (`#pomoEditTrigger`), isolated digits in `#pomoTimeDigits` so 1s timer ticks never disrupt click targets, excluded timer controls from 5-second hold-to-dock capture, and added manual `<= 460ms` second-click fallback alongside `dblclick`.
+- **Calm Calendar Experience & Scroll-Lock:** Preserved the user's selected calendar date across Notch page visits (`onEnter`), restricted selection ring pulse animations (`calSelRing`) to explicit date picks, locked vertical wheel scrolling inside `#calList`, `#calStrip`, and `#cxGrid` (`overscroll-behavior: contain` + `handleNotchScroll` containment), and increased `.cal-list` comfortable height.
+
+---
+
 ## [v3.1.6] — 2026-12-18
 ### Fixed & Improved
 - **IPv4-First Updater + Dual-Stack Fallback (`updater_sys.rs`):** Fixed `error sending request for url` caused by stalled ISP IPv6 routing to `release-assets.githubusercontent.com` by binding IPv4 sockets cleanly (`12s` connect / `45s` idle read) with automatic dual-stack fallback.

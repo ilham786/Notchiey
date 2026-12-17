@@ -424,6 +424,15 @@ pub fn apply_control_backdrop(hwnd: HWND, mode: &str) {
             4,
         );
 
+        // Reset to NONE first so Windows DWM cleanly drops old composition attributes
+        let none: u32 = DWMSBT_NONE;
+        let _ = DwmSetWindowAttribute(
+            hwnd.0 as isize,
+            DWMWA_SYSTEMBACKDROP_TYPE,
+            &none as *const _ as *const std::ffi::c_void,
+            4,
+        );
+
         let backdrop: u32 = match mode {
             "mica" => DWMSBT_MAINWINDOW,
             "mica_alt" => DWMSBT_TABBEDWINDOW,
@@ -436,6 +445,39 @@ pub fn apply_control_backdrop(hwnd: HWND, mode: &str) {
             &backdrop as *const _ as *const std::ffi::c_void,
             4,
         );
+        let _ = SetWindowPos(
+            hwnd,
+            HWND::default(),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        );
+    }
+}
+
+#[cfg(windows)]
+pub fn apply_control_window_backdrop(win: &WebviewWindow, mode: &str) {
+    let _ = window_vibrancy::clear_acrylic(win);
+    let _ = window_vibrancy::clear_mica(win);
+    let _ = window_vibrancy::clear_tabbed(win);
+    let _ = window_vibrancy::clear_blur(win);
+
+    match mode {
+        "mica" => {
+            let _ = window_vibrancy::apply_mica(win, Some(true));
+        }
+        "mica_alt" => {
+            let _ = window_vibrancy::apply_tabbed(win, Some(true));
+        }
+        "none" => {}
+        _ => {
+            let _ = window_vibrancy::apply_acrylic(win, Some((14, 16, 23, 18)));
+        }
+    }
+    if let Some(hwnd) = get_hwnd(win) {
+        apply_control_backdrop(hwnd, mode);
     }
 }
 
@@ -825,8 +867,9 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
                     CONTROL_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
-                    apply_control_backdrop(hwnd, &backdrop_mode);
                 }
+                #[cfg(windows)]
+                apply_control_window_backdrop(&win, &backdrop_mode);
                 let _ = win.show();
                 let _ = win.unminimize();
                 let _ = win.set_always_on_top(true);
@@ -915,8 +958,9 @@ pub fn show_control_center_safe(app: &AppHandle, state: &SharedState) {
                 #[cfg(windows)]
                 if let Some(hwnd) = get_hwnd(&win) {
                     CONTROL_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
-                    apply_control_backdrop(hwnd, &backdrop_mode);
                 }
+                #[cfg(windows)]
+                apply_control_window_backdrop(&win, &backdrop_mode);
                 let _ = win.show();
                 let _ = win.unminimize();
                 let _ = win.set_always_on_top(true);

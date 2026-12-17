@@ -1,7 +1,7 @@
 {
   "name": "notchiey",
   "private": true,
-  "version": "3.1.6",
+  "version": "3.1.7",
   "homepage": "https://notchiey.vercel.app",
   "license": "MIT",
   "scripts": {

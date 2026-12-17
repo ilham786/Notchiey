@@ -176,12 +176,15 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
 
   const pomoLayer = document.querySelector(".l-pomo");
   const timeEl = document.getElementById("pomoTime");
+  const timeDigitsEl = document.getElementById("pomoTimeDigits");
+  const editTriggerEl = document.getElementById("pomoEditTrigger");
   const editBox = document.getElementById("pomoEditBox");
   const minInp = document.getElementById("pomoMinInput");
   const decBtn = document.getElementById("pomoMinDec");
   const incBtn = document.getElementById("pomoMinInc");
   const saveBtn = document.getElementById("pomoMinSave");
   const resetBtn = document.getElementById("pomoResetBtn");
+  let lastTimeClickAt = 0;
 
   function setEditorInputFocus(active) {
     window.__TAURI__?.core
@@ -251,7 +254,14 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
   }
 
   function updateRing() {
-    document.getElementById("pomoTime").textContent = fmtTime(remSec);
+    if (!editorOpen) {
+      const nextStr = fmtTime(remSec);
+      if (timeDigitsEl) {
+        if (timeDigitsEl.textContent !== nextStr) timeDigitsEl.textContent = nextStr;
+      } else if (timeEl && timeEl.textContent !== nextStr) {
+        timeEl.textContent = nextStr;
+      }
+    }
     const frac = totalSec > 0 ? 1 - remSec / totalSec : 0;
     document.getElementById("pomoRingArc").style.strokeDashoffset = (
       201 * frac
@@ -458,8 +468,25 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
     resetTimer();
   });
   timeEl?.addEventListener("dblclick", (e) => {
+    e.preventDefault();
     e.stopPropagation();
+    lastTimeClickAt = 0;
     openEditor();
+  });
+  timeEl?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.target.closest?.("#pomoEditTrigger")) {
+      lastTimeClickAt = 0;
+      openEditor();
+      return;
+    }
+    const now = performance.now();
+    if (now - lastTimeClickAt <= 460) {
+      lastTimeClickAt = 0;
+      openEditor();
+    } else {
+      lastTimeClickAt = now;
+    }
   });
   editBox?.addEventListener("click", (e) => e.stopPropagation());
   const stepEditor = (delta) => {
@@ -490,12 +517,12 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
     }
   });
   minInp?.addEventListener("blur", () => {
-    if (!editorOpen || performance.now() - editorShownAt < 250) return;
+    if (!editorOpen || performance.now() - editorShownAt < 320) return;
     setTimeout(() => {
       if (editorOpen && !editBox?.contains(document.activeElement)) {
         hideInput();
       }
-    }, 120);
+    }, 160);
   });
   document.getElementById("ambientBtn")?.addEventListener("click", toggleRain);
 

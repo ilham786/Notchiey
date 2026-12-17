@@ -37,14 +37,33 @@ html, body {
     inset 0 0 0 1px rgba(255, 255, 255, calc(var(--glass-rim) * .7));
 }
 
-html[data-backdrop="none"] .ctrl-window {
+html[data-backdrop="mica"] .ctrl-window {
   background:
-    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) 8%, transparent), transparent 68%),
-    radial-gradient(54% 48% at 92% 16%, color-mix(in srgb, var(--c2) 6%, transparent), transparent 68%),
+    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) calc(var(--bg-opacity) * 7%), transparent), transparent 68%),
     linear-gradient(
       180deg,
-      rgba(16, 18, 24, max(var(--bg-opacity), 0.78)),
-      rgba(11, 13, 19, max(calc(var(--bg-opacity) * 1.06), 0.86))
+      rgba(16, 18, 25, calc(var(--bg-opacity) * .36)),
+      rgba(12, 14, 20, calc(var(--bg-opacity) * .42))
+    );
+}
+
+html[data-backdrop="mica_alt"] .ctrl-window {
+  background:
+    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) calc(var(--bg-opacity) * 9%), transparent), transparent 68%),
+    linear-gradient(
+      180deg,
+      rgba(14, 16, 23, calc(var(--bg-opacity) * .56)),
+      rgba(10, 12, 18, calc(var(--bg-opacity) * .64))
+    );
+}
+
+html[data-backdrop="none"] .ctrl-window {
+  background:
+    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) 6%, transparent), transparent 68%),
+    linear-gradient(
+      180deg,
+      rgba(15, 17, 23, calc(var(--bg-opacity) * .66)),
+      rgba(10, 12, 17, calc(var(--bg-opacity) * .74))
     );
 }
 

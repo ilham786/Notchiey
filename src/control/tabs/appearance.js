@@ -215,7 +215,10 @@ export function renderAppearanceTab(ctx) {
         { value: "none", label: t("glass.bd_none") },
       ],
       cfg.bg_backdrop || "acrylic",
-      (val) => updateConfig({ bg_backdrop: val }),
+      (val) => {
+        previewGlass({ bg_backdrop: val });
+        updateConfig({ bg_backdrop: val });
+      },
       ctrlSolid,
     ),
   );

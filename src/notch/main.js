@@ -279,7 +279,7 @@ mn.addEventListener(
     }
     if (
       e.target.closest?.(
-        "button, input, textarea, select, a, [role='button'], #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .home-vibe-card, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .trow, .vol-track, .vol-wrap, .sc-tile, .sc-qpill, .sc-hdr-btn, .cd, .c2, .ncard, .ctl, .wbtn, .pill, .bub, .mmpin, .mmoff, .arw, .pos-opt, .pos-done-btn, .l-pos, .l-update, .upd-btn, .upd-skip-btn",
+        "button, input, textarea, select, a, [role='button'], #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .home-vibe-card, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .trow, .vol-track, .vol-wrap, .sc-tile, .sc-qpill, .sc-hdr-btn, .cd, .c2, .ncard, .ctl, .wbtn, .pill, .bub, .mmpin, .mmoff, .arw, .pos-opt, .pos-done-btn, .l-pos, .l-update, .upd-btn, .upd-skip-btn, .pomo-time-btn, .pomo-edit, .pomo-nudge, .pomo-min-inp, .pomo-save, .pomo-reset-btn",
       )
     ) {
       return;
@@ -487,6 +487,35 @@ function handleNotchScroll(target, deltaX, deltaY, rawEvent = null) {
         rawEvent?.preventDefault?.();
         nudgeScrollEdge(inSc, dy);
       }
+      wheelAccum = 0;
+      return;
+    }
+
+    // Calendar scroll containment: scroll events, week strip, or month grid without jumping Notch pages
+    const inCalList = hitEl.closest("#calList");
+    if (inCalList) {
+      if (canScrollYAt(inCalList, dy)) {
+        if (!rawEvent) inCalList.scrollTop += dy;
+      } else {
+        rawEvent?.preventDefault?.();
+        nudgeScrollEdge(inCalList, dy);
+      }
+      wheelAccum = 0;
+      return;
+    }
+
+    const inCalStrip = hitEl.closest("#calStrip");
+    if (inCalStrip) {
+      rawEvent?.preventDefault?.();
+      calendar.stepWeek?.(dy > 0 ? 1 : -1);
+      wheelAccum = 0;
+      return;
+    }
+
+    const inCalGrid = hitEl.closest("#cxGrid");
+    if (inCalGrid) {
+      rawEvent?.preventDefault?.();
+      calendar.stepMonth?.(dy > 0 ? 1 : -1);
       wheelAccum = 0;
       return;
     }

@@ -318,6 +318,7 @@ export function createCalendarModule({ router, mascot, playChime }) {
   let editing = null;
   let qs = { day: null, rep: "", rm: 10, tm: "" };
   let py = new Date().getFullYear();
+  let pulsePicked = false;
   let holRegionPref = "auto";
   let remEnabled = true;
   let remLeadMin = 10;
@@ -581,7 +582,7 @@ export function createCalendarModule({ router, mascot, playChime }) {
           h = HOL[k.slice(5)],
           has = eventsFor(k).length || h;
         const tip = h ? (getActiveLang() === "id" ? h[0] : h[1]) : "";
-        return `<span class="c2${d.getMonth() !== m ? " out" : ""}${k === today ? " today" : ""}${k === sk ? " sel" : ""}${has ? " has" : ""}${h ? " hol" : ""}" data-d="${k}"${tip ? ` title="${escHtml(tip)}"` : ""}><b>${d.getDate()}</b><u></u></span>`;
+        return `<span class="c2${d.getMonth() !== m ? " out" : ""}${k === today ? " today" : ""}${k === sk ? ` sel${pulsePicked ? " just-picked" : ""}` : ""}${has ? " has" : ""}${h ? " hol" : ""}" data-d="${k}"${tip ? ` title="${escHtml(tip)}"` : ""}><b>${d.getDate()}</b><u></u></span>`;
       })
       .join("");
 
@@ -610,9 +611,10 @@ export function createCalendarModule({ router, mascot, playChime }) {
           h = HOL[k.slice(5)],
           has = eventsFor(k).length || h;
         const tip = h ? (getActiveLang() === "id" ? h[0] : h[1]) : "";
-        return `<span class="cd${k === today ? " today" : ""}${k === sk ? " sel" : ""}${has ? " has" : ""}${h ? " hol" : ""}" style="--k:${i}" data-d="${k}"${tip ? ` title="${escHtml(tip)}"` : ""}><i>${d.toLocaleDateString(loc, { weekday: "narrow" })}</i><b>${d.getDate()}</b><u></u></span>`;
+        return `<span class="cd${k === today ? " today" : ""}${k === sk ? ` sel${pulsePicked ? " just-picked" : ""}` : ""}${has ? " has" : ""}${h ? " hol" : ""}" style="--k:${i}" data-d="${k}"${tip ? ` title="${escHtml(tip)}"` : ""}><i>${d.toLocaleDateString(loc, { weekday: "narrow" })}</i><b>${d.getDate()}</b><u></u></span>`;
       })
       .join("");
+    pulsePicked = false;
 
     if (dir) {
       strip.style.setProperty("--wd", `${dir * 14}px`);
@@ -872,16 +874,23 @@ export function createCalendarModule({ router, mascot, playChime }) {
     e.stopPropagation();
     const [yy, mm, dd] = c.dataset.d.split("-").map(Number);
     sel = new Date(yy, mm - 1, dd);
+    pulsePicked = true;
     render(0);
   });
+  let stripWheelTs = 0;
+  function stepWeek(dir) {
+    const now = performance.now();
+    if (now - stripWheelTs < 140) return;
+    stripWheelTs = now;
+    sel.setDate(sel.getDate() + (dir > 0 ? 1 : -1) * 7);
+    render(dir > 0 ? 1 : -1);
+  }
   $("calStrip").addEventListener(
     "wheel",
     (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const dir = e.deltaY > 0 ? 1 : -1;
-      sel.setDate(sel.getDate() + dir * 7);
-      render(dir);
+      stepWeek(e.deltaY > 0 ? 1 : -1);
     },
     { passive: false },
   );
@@ -894,18 +903,22 @@ export function createCalendarModule({ router, mascot, playChime }) {
     const next = new Date(yy, mm - 1, dd);
     const dir = next.getMonth() !== sel.getMonth() ? (next > sel ? 1 : -1) : 0;
     sel = next;
+    pulsePicked = true;
     render(dir);
   });
   let wheelTs = 0;
+  function stepMonth(dir) {
+    const now = performance.now();
+    if (now - wheelTs < 160) return;
+    wheelTs = now;
+    shiftMonth(dir > 0 ? 1 : -1);
+  }
   $("cxGrid").addEventListener(
     "wheel",
     (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const now = performance.now();
-      if (now - wheelTs < 140) return;
-      wheelTs = now;
-      shiftMonth(e.deltaY > 0 ? 1 : -1);
+      stepMonth(e.deltaY > 0 ? 1 : -1);
     },
     { passive: false },
   );
@@ -1074,15 +1087,10 @@ export function createCalendarModule({ router, mascot, playChime }) {
   return {
     onConfig,
     loadJson,
+    stepWeek,
+    stepMonth,
     onEnter: () => {
-      sel = new Date();
       render(0);
-      const s = $("calStrip");
-      if (s) {
-        s.classList.remove("enter");
-        void s.offsetWidth;
-        s.classList.add("enter");
-      }
     },
     refreshLanguage: () => render(0),
     isInputOpen: () => open,

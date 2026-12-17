@@ -39,7 +39,7 @@ use window_manager::{
 use config::{is_packaged_app, query_packaged_startup, wide};
 #[cfg(windows)]
 use window_manager::{
-    apply_control_backdrop, get_hwnd, get_window_dpi_scale, position_notch_on_monitor,
+    apply_control_window_backdrop, get_hwnd, get_window_dpi_scale, position_notch_on_monitor,
     reposition_all_notches, restore_all_notch_wndprocs, set_hwnd_click_through,
 };
 #[cfg(windows)]
@@ -380,9 +380,7 @@ fn preview_glass_live(app: AppHandle, state: State<'_, SharedState>, patch: Glas
         let _ = app.run_on_main_thread(move || {
             #[cfg(windows)]
             if let Some(ctrl) = app_c.get_webview_window("control") {
-                if let Some(hwnd) = get_hwnd(&ctrl) {
-                    apply_control_backdrop(hwnd, &mode);
-                }
+                apply_control_window_backdrop(&ctrl, &mode);
             }
         });
     }
@@ -435,9 +433,7 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
         let _ = app.run_on_main_thread(move || {
             #[cfg(windows)]
             if let Some(ctrl) = app_c.get_webview_window("control") {
-                if let Some(hwnd) = get_hwnd(&ctrl) {
-                    apply_control_backdrop(hwnd, &mode);
-                }
+                apply_control_window_backdrop(&ctrl, &mode);
             }
         });
     }
