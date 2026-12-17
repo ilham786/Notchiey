@@ -1,9 +1,9 @@
 {
-  "latest_version": "3.1.1",
-  "min_supported_version": "1.3.0",
-  "store_latest_version": "3.1.1",
-  "store_min_supported_version": "1.3.0",
-  "release_notes": "Update v3.1.1: Cryptographically signed in-app auto-updater with in-Notch update popup, Control Center updater & progress bar, Tray Check for Updates, automatic background checks, and Skip/Later controls.",
-  "github_download_url": "https://github.com/ilham786/Notchiey/releases/latest",
-  "store_url": "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
+    "latest_version":  "3.1.2",
+    "min_supported_version":  "1.3.0",
+    "store_latest_version":  "3.1.2",
+    "store_min_supported_version":  "1.3.0",
+    "release_notes":  "Update v3.1.2: Dedicated Updates section in Settings, clean old-version removal on upgrade preserving settings/data, and release-only update checks.",
+    "github_download_url":  "https://github.com/ilham786/Notchiey/releases/latest",
+    "store_url":  "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
 }

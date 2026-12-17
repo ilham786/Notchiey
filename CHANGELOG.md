@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.2] — 2026-12-17
+### Added & Improved
+- **Dedicated Settings → Updates Tab & Version Pill Shortcut:** Added a clear **Updates** section in Settings (plus clickable `v3.1.2` version badge) showing whether Notchiey is **Updated / Latest Version**, **Last Checked** time, **Check for Updates**, **Update Now**, and release notes.
+- **Release-Only Update Checks (No Premature Prompts):** Normal update detection now reads strictly from published signed GitHub Releases (`latest.json`) rather than preview `main/version.json` commits, preventing unpublished version alerts.
+- **Seamless In-Place Upgrades Preserving Data (`src-tauri/nsis/hooks.nsh`):** NSIS upgrades automatically stop any running `notchiey.exe`, cleanly remove previous install binaries/entries without file-lock conflicts, and preserve all user settings and data in `%AppData%\Notchiey`.
+
+---
+
 ## [v3.1.1] — 2026-12-17
 ### Added
 - **Cryptographically Signed In-App Auto-Updater (`tauri-plugin-updater` v2):**

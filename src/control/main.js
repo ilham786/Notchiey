@@ -17,7 +17,7 @@ const VERSION_MANIFEST_URL =
 
 let currentCfg = null;
 let monitors = [];
-let appVersion = "3.1.1";
+let appVersion = "3.1.2";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;
@@ -299,10 +299,11 @@ function applyBannerFromStatus(p) {
   const titleEl = document.getElementById("updateBannerTitle");
   const subEl = document.getElementById("updateBannerSub");
   const btn = document.getElementById("updateBannerBtn");
-  const aboutCard = document.getElementById("aboutUpdateCard");
-  if (aboutCard && typeof aboutCard._syncUpdUI === "function") {
-    aboutCard._syncUpdUI(p);
-  }
+  document.querySelectorAll(".js-upd-card").forEach((card) => {
+    if (typeof card._syncUpdUI === "function") {
+      card._syncUpdUI(p);
+    }
+  });
   if (!banner || !p || p.is_msix) {
     if (banner) banner.style.display = "none";
     return;
@@ -355,6 +356,8 @@ async function checkAppUpdate() {
           ? data.store_min_supported_version || "1.0.0"
           : data.min_supported_version || "1.0.0";
 
+      // Only trigger forced emergency lockout from version.json; normal updates come
+      // strictly from signed published GitHub Releases via updater_sys (latest.json).
       if (minVer && compareSemver(appVersion, minVer) < 0) {
         document.getElementById("forcedNotes").textContent =
           data.release_notes || t("app.force_desc");
@@ -388,7 +391,11 @@ async function init() {
   try {
     appVersion = await invoke("get_app_version");
   } catch {}
-  document.getElementById("hdrVerPill").textContent = `v${appVersion}`;
+  const verPillEl = document.getElementById("hdrVerPill");
+  verPillEl.textContent = `v${appVersion}`;
+  verPillEl.style.cursor = "pointer";
+  verPillEl.title = t("about.upd_check_btn");
+  verPillEl.addEventListener("click", () => router.focusTab("updates"));
 
   try {
     logoDataUrl = await invoke("get_app_logo");

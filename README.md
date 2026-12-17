@@ -10,7 +10,7 @@
 
   <p>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.1.1-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -103,7 +103,7 @@ Notchiey/
 │   │   └── tabs/                    # general, appearance, time_date, home_screen, mascot, audio, productivity, shortcuts, about, uninstall
 │   └── shared/                      # theme.js, i18n.js, glass.css, shortcut_icons.js & 14 locale JSONs
 └── src-tauri/
-    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.1.1)
+    ├── tauri.conf.json              # App metadata (com.notchiey.app · v3.1.2)
     ├── icons/                       # Unified Notchiey app logo & installer icons
     └── src/
         ├── lib.rs                   # Window setup, deferred low-lag boot, tray menu, Tauri IPC commands
@@ -146,13 +146,15 @@ pnpm tauri build --bundles nsis
 ```
 
 The installer output is generated at:
-`src-tauri/target/release/bundle/nsis/Notchiey_3.1.1_x64-setup.exe`
+`src-tauri/target/release/bundle/nsis/Notchiey_3.1.2_x64-setup.exe`
 
 ---
 
-## 📦 Release v3.1.1 Summary
+## 📦 Release v3.1.2 Summary
 
-- **Cryptographically Signed In-App Auto-Updater:** Official Ed25519-verified Tauri v2 updater with a sleek in-Notch update popup (**Update Now**, **Later**, **Skip**), live download/install progress bar, **About → Software Updates** panel, Tray **Check for Updates**, and optional automatic background checks.
+- **Dedicated Settings → Updates Tab & Accurate Version Sync:** Clear **Updates** panel in Control Center showing **Updated / Latest Version** status, **Last Checked** timestamp, and **Check for Updates**, reading strictly from signed published GitHub Releases (`latest.json`).
+- **Seamless Upgrades Preserving Data (`NSIS` Preinstall Hooks):** Automatically closes running instances, cleans up older binaries cleanly, and preserves `%AppData%\Notchiey` settings, tasks, shortcuts, and File Shelf.
+- **Cryptographically Signed In-App Auto-Updater:** Official Ed25519-verified Tauri v2 updater with an interactive in-Notch update popup (**Update Now**, **Later**, **Skip**), live progress bar, Tray **Check for Updates**, and optional automatic background checks.
 
 - **5-Second Hold-to-Dock (Left / Center / Right):** Hold the Notch background for 5 seconds or use Settings to move your notch smoothly between **Left**, **Center**, and **Right** with synchronized OS positioning and zero config-rebuild stutter.
 - **Minimal Stealth Hide & Adaptive Home Hub:** Clicking **Hide** shrinks Notchiey to a luminous `4.5px` top sliver; hiding the Home quote cleanly elevates the Recent Windows Apps dock into a compact middle bar.
@@ -189,7 +191,7 @@ Designed & engineered by **ILHAM FAROOQUE** ([`@relativistic.dev`](https://www.i
     <img src="https://img.shields.io/badge/GitHub-ilham786%2FNotchiey-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
   </a>
   <a href="https://github.com/ilham786/Notchiey/releases">
-    <img src="https://img.shields.io/badge/Releases-v3.1.1-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
+    <img src="https://img.shields.io/badge/Releases-v3.1.2-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="Releases" />
   </a>
 </p>
 

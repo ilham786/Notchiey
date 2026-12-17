@@ -8,6 +8,7 @@ import { renderAudioTab } from "./tabs/audio.js";
 import { renderProductivityTab } from "./tabs/productivity.js";
 import { renderShortcutsTab } from "./tabs/shortcuts.js";
 import { renderAboutTab } from "./tabs/about.js";
+import { renderUpdatesTab } from "./tabs/updates.js";
 import { renderUninstallTab } from "./tabs/uninstall.js";
 
 export const ROUTES = [
@@ -58,6 +59,12 @@ export const ROUTES = [
     titleKey: "nav.shortcuts",
     icon: `<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`,
     render: renderShortcutsTab,
+  },
+  {
+    id: "updates",
+    titleKey: "nav.updates",
+    icon: `<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><path d="M12 8v5l3 2"/>`,
+    render: renderUpdatesTab,
   },
   {
     id: "about",
