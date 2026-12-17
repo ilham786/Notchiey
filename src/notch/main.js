@@ -277,7 +277,7 @@ mn.addEventListener(
     }
     if (
       e.target.closest?.(
-        "button, input, textarea, select, a, [role='button'], #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .home-vibe-card, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .trow, .vol-track, .vol-wrap, .sc-tile, .sc-qpill, .sc-hdr-btn, .cd, .c2, .ncard, .ctl, .wbtn, .pill, .bub, .mmpin, .mmoff, .arw, .pos-opt, .pos-done-btn, .l-pos",
+        "button, input, textarea, select, a, [role='button'], #pageDots, .home-nav-btn, .home-app-pill, .home-stat-pill, .home-ctrl-pill, .home-vibe-card, .sh-card, .sh-clear, .zone, #shelfItems, .todo-row, .trow, .vol-track, .vol-wrap, .sc-tile, .sc-qpill, .sc-hdr-btn, .cd, .c2, .ncard, .ctl, .wbtn, .pill, .bub, .mmpin, .mmoff, .arw, .pos-opt, .pos-done-btn, .l-pos, .l-update, .upd-btn, .upd-skip-btn",
       )
     ) {
       return;
@@ -335,6 +335,7 @@ mn.addEventListener("click", (e) => {
     return;
   }
   if (
+    !router.state.isUpdatePopup &&
     router.state.interactionMode === "click" &&
     !router.state.isExpandedByClick
   ) {
@@ -648,6 +649,7 @@ async function applyConfigData(cfg) {
     shortcuts.refreshLanguage();
     router.refreshDotLabels();
     syncPositionOverlayUI();
+    syncUpdatePopupLabels();
   }
   updateClock();
 
@@ -660,11 +662,106 @@ appWin.listen("notch-hover", (ev) => {
   router.state.isHovered = !!ev.payload;
   if (!router.state.isHovered) {
     router.state.isExpandedByClick = false;
-  } else if (router.state.interactionMode === "hover") {
+  } else if (router.state.interactionMode === "hover" && !router.state.isUpdatePopup) {
     router.clearPeek();
     media.syncVolumeFromSystem();
   }
   router.renderActivePage();
+});
+
+// === SOFTWARE UPDATE NOTCH POP-UP ===
+const notchUpdKicker = document.getElementById("notchUpdKicker");
+const notchUpdVer = document.getElementById("notchUpdVer");
+const notchUpdNotes = document.getElementById("notchUpdNotes");
+const notchUpdSkipBtn = document.getElementById("notchUpdSkipBtn");
+const notchUpdLaterBtn = document.getElementById("notchUpdLaterBtn");
+const notchUpdInstallBtn = document.getElementById("notchUpdInstallBtn");
+const notchUpdProgFill = document.getElementById("notchUpdProgFill");
+const notchUpdProgTxt = document.getElementById("notchUpdProgTxt");
+let activeUpdateVer = "";
+
+function syncUpdatePopupLabels() {
+  if (notchUpdKicker) notchUpdKicker.textContent = t("upd.kicker");
+  if (notchUpdSkipBtn) notchUpdSkipBtn.textContent = t("upd.skip");
+  if (notchUpdLaterBtn) notchUpdLaterBtn.textContent = t("upd.later");
+  if (notchUpdInstallBtn) notchUpdInstallBtn.textContent = t("app.update_now");
+}
+
+function renderNotchUpdateStatus(p) {
+  if (!p) return;
+  syncUpdatePopupLabels();
+  if (p.latest_version) activeUpdateVer = p.latest_version;
+  if (notchUpdVer) {
+    notchUpdVer.textContent = activeUpdateVer ? `v${activeUpdateVer}` : "";
+  }
+  const st = p.status || "idle";
+  const busy = st === "downloading" || st === "installing";
+  mn.classList.toggle("upd-busy", busy);
+
+  if (st === "downloading") {
+    const pct = Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
+    if (notchUpdProgFill) notchUpdProgFill.style.width = `${pct}%`;
+    if (notchUpdProgTxt) notchUpdProgTxt.textContent = `${t("upd.downloading")} ${pct}%`;
+    if (notchUpdNotes) notchUpdNotes.textContent = t("upd.verifying_sub");
+  } else if (st === "installing") {
+    if (notchUpdProgFill) notchUpdProgFill.style.width = "100%";
+    if (notchUpdProgTxt) notchUpdProgTxt.textContent = t("upd.installing");
+    if (notchUpdNotes) notchUpdNotes.textContent = t("upd.restarting_sub");
+  } else if (st === "error") {
+    if (notchUpdNotes) notchUpdNotes.textContent = p.error || t("upd.err_generic");
+  } else if (st === "available") {
+    if (notchUpdNotes) {
+      notchUpdNotes.textContent = p.release_notes || t("app.update_sub");
+    }
+  }
+}
+
+notchUpdLaterBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  playChime?.("water_tap");
+  invoke("dismiss_update_popup").catch(() => {});
+  router.hideUpdatePopup();
+});
+
+notchUpdSkipBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  playChime?.("water_tap");
+  if (activeUpdateVer) {
+    invoke("skip_update_version", { version: activeUpdateVer }).catch(() => {});
+  }
+  router.hideUpdatePopup();
+});
+
+notchUpdInstallBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  playChime?.("water_tap");
+  mn.classList.add("upd-busy");
+  if (notchUpdProgFill) notchUpdProgFill.style.width = "4%";
+  if (notchUpdProgTxt) notchUpdProgTxt.textContent = `${t("upd.downloading")} 0%`;
+  invoke("install_app_update").catch(() => {});
+});
+
+listen("notch-update-available", (ev) => {
+  const p = ev.payload;
+  if (!p) return;
+  renderNotchUpdateStatus(p);
+  mascot.bumpActivity();
+  mascot.setMood("happy", 1500);
+  playChime?.("water_tap");
+  router.showUpdatePopup();
+});
+
+listen("update-status-changed", (ev) => {
+  const p = ev.payload;
+  if (!p) return;
+  renderNotchUpdateStatus(p);
+  if ((p.status === "downloading" || p.status === "installing") && !router.state.isUpdatePopup) {
+    router.showUpdatePopup();
+  }
+});
+
+listen("notch-update-dismiss", () => {
+  router.hideUpdatePopup();
 });
 
 appWin.listen("notch-proximity", (ev) => {

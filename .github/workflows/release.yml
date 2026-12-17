@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build & publish (e.g. v3.1.0)"
+        description: "Release tag to build & publish (e.g. v3.1.1)"
         required: false
-        default: "v3.1.0"
+        default: "v3.1.1"
 
 permissions:
   contents: write
@@ -45,6 +45,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Notchiey Windows NSIS Installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm tauri build --bundles nsis
 
       - name: Check Signing Configuration
@@ -77,15 +80,49 @@ jobs:
           }
           Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
 
-      - name: Generate SHA-256 Checksum
+      - name: Generate SHA-256 Checksum & Tauri Updater Manifest
         shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          $exe = Get-Item "src-tauri/target/release/bundle/nsis/*_x64-setup.exe" | Select-Object -First 1
+          $nsisDir = "src-tauri/target/release/bundle/nsis"
+          $exe = Get-Item "$nsisDir/*_x64-setup.exe" | Select-Object -First 1
+          if (-not $exe) { throw "NSIS installer executable not found in $nsisDir" }
           $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
-          Set-Content -Path "src-tauri/target/release/bundle/nsis/SHA256SUMS.txt" -Value "$hash  $($exe.Name)" -Encoding UTF8
+          [System.IO.File]::WriteAllText(
+            (Join-Path (Resolve-Path $nsisDir) "SHA256SUMS.txt"),
+            "$hash  $($exe.Name)`n",
+            [System.Text.UTF8Encoding]::new($false)
+          )
           "INSTALLER_NAME=$($exe.Name)" >> $env:GITHUB_ENV
           "INSTALLER_SHA256=$hash" >> $env:GITHUB_ENV
-          Get-Content "src-tauri/target/release/bundle/nsis/SHA256SUMS.txt"
+          Get-Content "$nsisDir/SHA256SUMS.txt"
+
+          $sigFile = Get-Item "$nsisDir/*_x64-setup.exe.sig" | Select-Object -First 1
+          if ($sigFile) {
+            $sig = (Get-Content $sigFile.FullName -Raw).Trim()
+            $tag = $env:RELEASE_TAG.Trim()
+            $conf = Get-Content "src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+            $appVersion = if ($conf.version) { $conf.version } else { $tag.TrimStart('v') }
+            $manifest = [ordered]@{
+              version = $appVersion
+              notes = "Notchiey $tag is ready with improvements and fixes."
+              pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = [ordered]@{
+                "windows-x86_64" = [ordered]@{
+                  signature = $sig
+                  url = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$tag/$($exe.Name)"
+                }
+              }
+            }
+            $json = $manifest | ConvertTo-Json -Depth 4
+            $manifestPath = Join-Path (Resolve-Path $nsisDir) "latest.json"
+            [System.IO.File]::WriteAllText($manifestPath, $json, [System.Text.UTF8Encoding]::new($false))
+            Write-Host "Generated $manifestPath for v$appVersion"
+          } else {
+            Write-Warning "No .sig file generated (set TAURI_SIGNING_PRIVATE_KEY secret to enable signed in-app auto-updates)."
+          }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -99,6 +136,7 @@ jobs:
           body: |
             ### What's New in Notchiey ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
+            - **Cryptographically Signed In-App Auto-Updater:** Official Ed25519-verified Tauri v2 updater with a sleek in-Notch update popup (**Update Now**, **Later**, **Skip**), live download/install progress bar, **About → Software Updates** panel, Tray **Check for Updates**, and optional automatic background checks.
             - **5-Second Hold-to-Dock (Left · Center · Right):** Hold the Notch background for 5 seconds or use **Settings → General** to dock smoothly Left, Center, or Right with synchronized OS placement and zero config-rebuild stutter.
             - **Minimal `4.5px` Stealth Hide & Adaptive Home Hub:** Clicking **Hide** shrinks Notchiey into a glowing `4.5px` top sliver; hiding the Home quote promotes your **Recent Windows Apps** into a sleek centered middle dock bar.
             - **4-Step Interactive Setup Tour & Bigger Control Center:** Guided Next/Back/Skip onboarding tour on first launch (`980×680` default Control Center) so users can customize every dial effortlessly.
@@ -110,4 +148,6 @@ jobs:
             - SHA-256: `${{ env.INSTALLER_SHA256 }}`
           files: |
             src-tauri/target/release/bundle/nsis/*_x64-setup.exe
+            src-tauri/target/release/bundle/nsis/*_x64-setup.exe.sig
+            src-tauri/target/release/bundle/nsis/latest.json
             src-tauri/target/release/bundle/nsis/SHA256SUMS.txt

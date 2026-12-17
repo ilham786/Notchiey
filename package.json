@@ -1,7 +1,7 @@
 {
   "name": "notchiey",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.1.1",
   "homepage": "https://notchiey.vercel.app",
   "license": "MIT",
   "scripts": {
@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0"
+  },
+  "dependencies": {
+    "@tauri-apps/plugin-updater": "~2.14.1"
   }
 }

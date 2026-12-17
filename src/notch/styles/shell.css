@@ -109,6 +109,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
 .mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
+.mn[data-s="update"]      { --w: 406px; --h: 112px; --r: 26px; --e: 16px; }
 .mn[data-s="position"]    { --w: 344px; --h: 92px; --r: 22px; --e: 14px; }
 .mn[data-s="home"]        { --w: 500px; --h: 192px; --r: 30px; --e: 18px; }
 .mn[data-s="home"].home-no-quote                { --w: 500px; --h: 158px; }
@@ -180,6 +181,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="live"] .l-live,
 .mn[data-s="peek"] .l-peek,
 .mn[data-s="notif-peek"] .l-notif-peek,
+.mn[data-s="update"] .l-update,
 .mn[data-s="position"] .l-pos,
 .mn[data-s="home"] .l-home,
 .mn[data-s="home"] .l-dots,
@@ -208,6 +210,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .ly.l-dots { z-index: 60; }
 .ly:not(.l-dots) * { pointer-events: none; }
 .mn[data-s="notif-peek"] .l-notif-peek *,
+.mn[data-s="update"] .l-update *,
 .mn[data-s="position"] .l-pos *,
 .mn[data-s="home"] .l-home *,
 .mn[data-s="home"] .l-dots .dots,

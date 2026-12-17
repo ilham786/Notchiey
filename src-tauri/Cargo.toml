@@ -1,6 +1,6 @@
 [package]
 name = "notchiey"
-version = "3.1.0"
+version = "3.1.1"
 license = "MIT"
 description = "Notchiey - Living Notch for Windows"
 authors = ["ILHAM FAROOQUE <ilhamfarooque786@gmail.com>"]
@@ -46,6 +46,9 @@ windows = { version = "0.58", features = [
     "Win32_Media_Audio",
     "Win32_Media_Audio_Endpoints",
 ] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
 
 [profile.release]
 panic = "abort"

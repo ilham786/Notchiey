@@ -17,7 +17,7 @@ const VERSION_MANIFEST_URL =
 
 let currentCfg = null;
 let monitors = [];
-let appVersion = "3.1.0";
+let appVersion = "3.1.1";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;
@@ -261,6 +261,15 @@ const router = createRouter(() => ({
   resetDefaultConfig,
   replayOnboarding: () => onboarding.replay(),
   getUninstallInfo: () => invoke("get_uninstall_info"),
+  getUpdateStatus: () => invoke("get_update_status"),
+  triggerUpdateCheck: (manual = true) =>
+    invoke("check_app_update", { manual: !!manual }).catch((err) => {
+      if (manual) showToast(String(err || "Update check failed"));
+    }),
+  triggerUpdateInstall: () =>
+    invoke("install_app_update").catch((err) => {
+      showToast(String(err || "Update install failed"));
+    }),
   uninstallCleanupStartup: () => invoke("uninstall_cleanup_startup"),
   uninstallCleanupData: (removeData, clearCache) =>
     invoke("uninstall_cleanup_data", {
@@ -285,52 +294,82 @@ function compareSemver(v1, v2) {
   return 0;
 }
 
+function applyBannerFromStatus(p) {
+  const banner = document.getElementById("updateBanner");
+  const titleEl = document.getElementById("updateBannerTitle");
+  const subEl = document.getElementById("updateBannerSub");
+  const btn = document.getElementById("updateBannerBtn");
+  const aboutCard = document.getElementById("aboutUpdateCard");
+  if (aboutCard && typeof aboutCard._syncUpdUI === "function") {
+    aboutCard._syncUpdUI(p);
+  }
+  if (!banner || !p || p.is_msix) {
+    if (banner) banner.style.display = "none";
+    return;
+  }
+  const st = p.status || "idle";
+  if (st === "available" && p.latest_version) {
+    titleEl.textContent = `Notchiey v${p.latest_version} — ${t("app.update_avail")}`;
+    subEl.textContent = p.release_notes || t("app.update_sub");
+    btn.textContent = t("app.update_now");
+    btn.disabled = false;
+    btn.onclick = () => {
+      btn.disabled = true;
+      invoke("install_app_update").catch((err) => {
+        btn.disabled = false;
+        showToast(String(err || "Update install failed"));
+      });
+    };
+    banner.style.display = "flex";
+  } else if (st === "downloading" || st === "installing") {
+    const pct = st === "installing" ? 100 : Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
+    titleEl.textContent = st === "installing" ? t("upd.installing") : `${t("upd.downloading")} v${p.latest_version || ""} (${pct}%)`;
+    subEl.textContent = st === "installing" ? t("upd.restarting_sub") : t("upd.verifying_sub");
+    btn.textContent = `${pct}%`;
+    btn.disabled = true;
+    banner.style.display = "flex";
+  } else if (st !== "error") {
+    banner.style.display = "none";
+  }
+}
+
+listen("update-status-changed", (ev) => {
+  applyBannerFromStatus(ev.payload);
+});
+
 async function checkAppUpdate() {
   try {
     const channel = await invoke("get_install_channel");
     const res = await fetch(`${VERSION_MANIFEST_URL}?t=${Date.now()}`, {
       cache: "no-store",
     });
-    if (!res.ok) return;
-    const data = await res.json();
+    if (res.ok) {
+      const data = await res.json();
+      const targetUrl =
+        channel === "msix"
+          ? data.store_url || "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
+          : data.github_download_url ||
+            "https://github.com/ilham786/Notchiey/releases/latest";
+      const minVer =
+        channel === "msix"
+          ? data.store_min_supported_version || "1.0.0"
+          : data.min_supported_version || "1.0.0";
 
-    const targetUrl =
-      channel === "msix"
-        ? data.store_url || "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
-        : data.github_download_url ||
-          "https://github.com/ilham786/Notchiey/releases/latest";
-    const minVer =
-      channel === "msix"
-        ? data.store_min_supported_version || "1.0.0"
-        : data.min_supported_version || "1.0.0";
-    const latestVer =
-      channel === "msix"
-        ? data.store_latest_version || appVersion
-        : data.latest_version || appVersion;
-
-    if (minVer && compareSemver(appVersion, minVer) < 0) {
-      document.getElementById("forcedNotes").textContent =
-        data.release_notes || t("app.force_desc");
-      document.getElementById("forcedUpdateBtn").onclick = () =>
-        invoke("launch_update_and_exit", { url: targetUrl });
-      document.getElementById("forcedUpdateModal").style.display = "grid";
-      invoke("trigger_update_window", { isForced: true });
-      return;
+      if (minVer && compareSemver(appVersion, minVer) < 0) {
+        document.getElementById("forcedNotes").textContent =
+          data.release_notes || t("app.force_desc");
+        document.getElementById("forcedUpdateBtn").onclick = () =>
+          invoke("launch_update_and_exit", { url: targetUrl });
+        document.getElementById("forcedUpdateModal").style.display = "grid";
+        invoke("trigger_update_window", { isForced: true });
+        return;
+      }
     }
+  } catch {}
 
-    const banner = document.getElementById("updateBanner");
-    if (latestVer && compareSemver(appVersion, latestVer) < 0) {
-      document.getElementById("updateBannerTitle").textContent =
-        `Notchiey v${latestVer} — ${t("app.update_avail")}`;
-      document.getElementById("updateBannerSub").textContent =
-        data.release_notes || t("app.update_sub");
-      const btn = document.getElementById("updateBannerBtn");
-      btn.textContent = t("app.update_now");
-      btn.onclick = () => invoke("launch_update_and_exit", { url: targetUrl });
-      banner.style.display = "flex";
-    } else {
-      banner.style.display = "none";
-    }
+  try {
+    const st = await invoke("get_update_status");
+    applyBannerFromStatus(st);
   } catch {}
 }
 

@@ -32,11 +32,15 @@ export function renderAboutTab(ctx) {
     monitors = [],
     appVersion,
     logoDataUrl,
+    updateConfig,
     openUrl,
     openConfigDir,
     resetDefaultConfig,
     replayOnboarding,
     getUninstallInfo,
+    getUpdateStatus,
+    triggerUpdateCheck,
+    triggerUpdateInstall,
   } = ctx;
   const frag = document.createDocumentFragment();
 
@@ -148,7 +152,130 @@ export function renderAboutTab(ctx) {
   });
   frag.appendChild(creditCard);
 
-  // 3. Local Data & Storage Row
+  // 3. Software Updates Card
+  frag.appendChild(createSectionTitle(t("about.sec_updates")));
+  const updCard = document.createElement("div");
+  updCard.className = "card padded about-upd-card";
+  updCard.innerHTML = `
+    <div class="about-upd-head">
+      <div class="about-upd-info">
+        <div class="about-upd-title-row">
+          <b id="aboutUpdState">Notchiey v${escHtml(appVersion)}</b>
+          <span class="about-upd-badge" id="aboutUpdBadge">${escHtml(t("about.upd_uptodate"))}</span>
+        </div>
+        <small id="aboutUpdSub">${escHtml(t("about.upd_auto_d"))}</small>
+      </div>
+      <div class="about-upd-acts">
+        <button type="button" class="g-btn" id="aboutUpdCheckBtn">${escHtml(t("about.upd_check_btn"))}</button>
+        <button type="button" class="g-btn primary" id="aboutUpdInstallBtn" style="display:none">${escHtml(t("app.update_now"))}</button>
+      </div>
+    </div>
+    <div class="about-upd-notes" id="aboutUpdNotes" style="display:none"></div>
+    <div class="about-upd-prog" id="aboutUpdProg" style="display:none">
+      <div class="about-upd-track"><i id="aboutUpdFill"></i></div>
+      <span id="aboutUpdPct">0%</span>
+    </div>
+    <div class="about-upd-auto-row">
+      <div class="lbl-wrap">
+        <b>${escHtml(t("about.upd_auto_t"))}</b>
+        <small>${escHtml(t("about.upd_auto_d"))}</small>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="aboutUpdAutoToggle" ${cfg.auto_check_updates !== false ? "checked" : ""}>
+        <span class="track"></span>
+      </label>
+    </div>
+  `;
+
+  const syncUpdUI = (p) => {
+    if (!p) return;
+    const stateEl = updCard.querySelector("#aboutUpdState");
+    const badgeEl = updCard.querySelector("#aboutUpdBadge");
+    const subEl = updCard.querySelector("#aboutUpdSub");
+    const checkBtn = updCard.querySelector("#aboutUpdCheckBtn");
+    const installBtn = updCard.querySelector("#aboutUpdInstallBtn");
+    const notesEl = updCard.querySelector("#aboutUpdNotes");
+    const progEl = updCard.querySelector("#aboutUpdProg");
+    const fillEl = updCard.querySelector("#aboutUpdFill");
+    const pctEl = updCard.querySelector("#aboutUpdPct");
+
+    const st = p.status || "idle";
+    if (p.is_msix) {
+      badgeEl.textContent = "Store";
+      badgeEl.className = "about-upd-badge ok";
+      subEl.textContent = t("about.upd_msix");
+      checkBtn.style.display = "none";
+      installBtn.style.display = "none";
+      notesEl.style.display = "none";
+      progEl.style.display = "none";
+      return;
+    }
+
+    checkBtn.disabled = st === "checking" || st === "downloading" || st === "installing";
+    checkBtn.textContent = st === "checking" ? t("about.upd_checking") : t("about.upd_check_btn");
+
+    if (st === "available") {
+      stateEl.textContent = `Notchiey v${p.latest_version}`;
+      badgeEl.textContent = t("about.upd_ready");
+      badgeEl.className = "about-upd-badge avail";
+      subEl.textContent = p.release_date ? `${t("about.upd_notes")} · ${p.release_date}` : t("app.update_sub");
+      installBtn.style.display = "inline-flex";
+      installBtn.disabled = false;
+      progEl.style.display = "none";
+      if (p.release_notes) {
+        notesEl.textContent = p.release_notes;
+        notesEl.style.display = "block";
+      } else {
+        notesEl.style.display = "none";
+      }
+    } else if (st === "downloading" || st === "installing") {
+      const pct = st === "installing" ? 100 : Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
+      stateEl.textContent = p.latest_version ? `Notchiey v${p.latest_version}` : `Notchiey v${appVersion}`;
+      badgeEl.textContent = st === "installing" ? t("upd.installing") : `${t("upd.downloading")} ${pct}%`;
+      badgeEl.className = "about-upd-badge avail";
+      subEl.textContent = st === "installing" ? t("upd.restarting_sub") : t("upd.verifying_sub");
+      installBtn.style.display = "none";
+      notesEl.style.display = "none";
+      progEl.style.display = "flex";
+      fillEl.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+    } else if (st === "error") {
+      stateEl.textContent = `Notchiey v${appVersion}`;
+      badgeEl.textContent = "Offline / Retry";
+      badgeEl.className = "about-upd-badge err";
+      subEl.textContent = p.error || t("upd.err_generic");
+      installBtn.style.display = p.latest_version ? "inline-flex" : "none";
+      progEl.style.display = "none";
+    } else {
+      stateEl.textContent = `Notchiey v${appVersion}`;
+      badgeEl.textContent = st === "checking" ? t("about.upd_checking") : t("about.upd_uptodate");
+      badgeEl.className = "about-upd-badge ok";
+      subEl.textContent = t("about.upd_auto_d");
+      installBtn.style.display = "none";
+      notesEl.style.display = "none";
+      progEl.style.display = "none";
+    }
+  };
+
+  updCard._syncUpdUI = syncUpdUI;
+  updCard.id = "aboutUpdateCard";
+
+  updCard.querySelector("#aboutUpdCheckBtn").addEventListener("click", () => {
+    triggerUpdateCheck?.(true);
+  });
+  updCard.querySelector("#aboutUpdInstallBtn").addEventListener("click", () => {
+    triggerUpdateInstall?.();
+  });
+  updCard.querySelector("#aboutUpdAutoToggle").addEventListener("change", (e) => {
+    updateConfig?.({ auto_check_updates: !!e.target.checked });
+  });
+
+  if (typeof getUpdateStatus === "function") {
+    getUpdateStatus().then(syncUpdUI).catch(() => {});
+  }
+  frag.appendChild(updCard);
+
+  // 4. Local Data & Storage Row
   frag.appendChild(createSectionTitle(t("sec.dev")));
   const dataBtns = document.createElement("div");
   dataBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";

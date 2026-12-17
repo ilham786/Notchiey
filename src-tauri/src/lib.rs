@@ -9,6 +9,7 @@ mod shelf;
 mod shortcuts;
 mod state;
 mod system_stats;
+mod updater_sys;
 mod window_manager;
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
@@ -140,57 +141,101 @@ fn shell_open(target: &str) {
 fn tray_labels(lang: &str, hidden: bool) -> (&'static str, &'static str, &'static str) {
     match resolve_language(lang).as_str() {
         "id" => (
-            if hidden { "Tampilkan Notch" } else { "Sembunyikan Notch" },
+            if hidden {
+                "Tampilkan Notch"
+            } else {
+                "Sembunyikan Notch"
+            },
             "Buka Control Center",
             "Keluar Notchiey",
         ),
         "ja" => (
-            if hidden { "Notch を表示" } else { "Notch を隠す" },
+            if hidden {
+                "Notch を表示"
+            } else {
+                "Notch を隠す"
+            },
             "コントロールセンターを開く",
             "Notchiey を終了",
         ),
         "ko" => (
-            if hidden { "Notch 표시" } else { "Notch 숨기기" },
+            if hidden {
+                "Notch 표시"
+            } else {
+                "Notch 숨기기"
+            },
             "제어 센터 열기",
             "Notchiey 종료",
         ),
         "zh-CN" => (
-            if hidden { "显示 Notch" } else { "隐藏 Notch" },
+            if hidden {
+                "显示 Notch"
+            } else {
+                "隐藏 Notch"
+            },
             "打开控制中心",
             "退出 Notchiey",
         ),
         "zh-TW" => (
-            if hidden { "顯示 Notch" } else { "隱藏 Notch" },
+            if hidden {
+                "顯示 Notch"
+            } else {
+                "隱藏 Notch"
+            },
             "開啟控制中心",
             "結束 Notchiey",
         ),
         "ms" => (
-            if hidden { "Tunjuk Notch" } else { "Sembunyi Notch" },
+            if hidden {
+                "Tunjuk Notch"
+            } else {
+                "Sembunyi Notch"
+            },
             "Buka Pusat Kawalan",
             "Keluar Notchiey",
         ),
         "es" => (
-            if hidden { "Mostrar Notch" } else { "Ocultar Notch" },
+            if hidden {
+                "Mostrar Notch"
+            } else {
+                "Ocultar Notch"
+            },
             "Abrir Centro de control",
             "Salir de Notchiey",
         ),
         "de" => (
-            if hidden { "Notch anzeigen" } else { "Notch ausblenden" },
+            if hidden {
+                "Notch anzeigen"
+            } else {
+                "Notch ausblenden"
+            },
             "Kontrollzentrum öffnen",
             "Notchiey beenden",
         ),
         "nl" => (
-            if hidden { "Notch tonen" } else { "Notch verbergen" },
+            if hidden {
+                "Notch tonen"
+            } else {
+                "Notch verbergen"
+            },
             "Bedieningspaneel openen",
             "Notchiey afsluiten",
         ),
         "fr" => (
-            if hidden { "Afficher Notch" } else { "Masquer Notch" },
+            if hidden {
+                "Afficher Notch"
+            } else {
+                "Masquer Notch"
+            },
             "Ouvrir le Centre de contrôle",
             "Quitter Notchiey",
         ),
         "ru" => (
-            if hidden { "Показать Notch" } else { "Скрыть Notch" },
+            if hidden {
+                "Показать Notch"
+            } else {
+                "Скрыть Notch"
+            },
             "Открыть Центр управления",
             "Выход из Notchiey",
         ),
@@ -202,14 +247,34 @@ fn tray_labels(lang: &str, hidden: bool) -> (&'static str, &'static str, &'stati
     }
 }
 
+fn tray_update_label(lang: &str) -> &'static str {
+    match resolve_language(lang).as_str() {
+        "id" => "Cek Pembaruan",
+        "ja" => "アップデートを確認",
+        "ko" => "업데이트 확인",
+        "zh-CN" => "检查更新",
+        "zh-TW" => "檢查更新",
+        "ms" => "Semak Kemas Kini",
+        "es" => "Buscar actualizaciones",
+        "de" => "Nach Updates suchen",
+        "nl" => "Controleren op updates",
+        "fr" => "Rechercher des mises à jour",
+        "ru" => "Проверить обновления",
+        "hi" => "अपडेट जांचें",
+        _ => "Check for Updates",
+    }
+}
+
 fn build_tray_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry>> {
     let hidden = NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
     let (lbl_toggle, lbl_open, lbl_quit) = tray_labels(lang, hidden);
+    let lbl_upd = tray_update_label(lang);
     let toggle_item = MenuItem::with_id(app, "toggle_notch", lbl_toggle, true, None::<&str>)?;
     let open_item = MenuItem::with_id(app, "open_ctrl", lbl_open, true, None::<&str>)?;
+    let upd_item = MenuItem::with_id(app, "check_updates", lbl_upd, true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", lbl_quit, true, None::<&str>)?;
-    Menu::with_items(app, &[&toggle_item, &open_item, &sep, &quit_item])
+    Menu::with_items(app, &[&toggle_item, &open_item, &upd_item, &sep, &quit_item])
 }
 
 fn apply_tray_language(app: &AppHandle, lang: &str) {
@@ -447,7 +512,9 @@ fn query_registry_uninstall_string() -> Option<String> {
                             .output()
                         {
                             if q.status.success() {
-                                if let Some(s) = extract_reg_str(&String::from_utf8_lossy(&q.stdout)) {
+                                if let Some(s) =
+                                    extract_reg_str(&String::from_utf8_lossy(&q.stdout))
+                                {
                                     return Some(s);
                                 }
                             }
@@ -530,10 +597,7 @@ fn dir_size_bytes(dir: &std::path::Path) -> u64 {
 #[tauri::command]
 fn get_uninstall_info(state: State<'_, SharedState>) -> UninstallInfo {
     let exe_pb = std::env::current_exe().unwrap_or_default();
-    let install_dir_pb = exe_pb
-        .parent()
-        .map(|p| p.to_path_buf())
-        .unwrap_or_default();
+    let install_dir_pb = exe_pb.parent().map(|p| p.to_path_buf()).unwrap_or_default();
     let data_dir_pb = get_config_dir();
     let cache_dir_pb = get_cache_dir();
     let data_size_kb = (dir_size_bytes(&data_dir_pb) + 1023) / 1024;
@@ -609,7 +673,10 @@ fn get_uninstall_info(state: State<'_, SharedState>) -> UninstallInfo {
 }
 
 #[tauri::command]
-fn uninstall_cleanup_startup(app: AppHandle, state: State<'_, SharedState>) -> Result<String, String> {
+fn uninstall_cleanup_startup(
+    app: AppHandle,
+    state: State<'_, SharedState>,
+) -> Result<String, String> {
     {
         if let Ok(mut cfg) = state.0.config.lock() {
             cfg.start_with_windows = false;
@@ -728,7 +795,8 @@ fn uninstall_execute_removal(
         let local_uninst = find_local_uninstaller(&exe_dir)
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_default();
-        let reg_uninst = if local_uninst.is_empty() && !is_packaged_app() && !cfg!(debug_assertions) {
+        let reg_uninst = if local_uninst.is_empty() && !is_packaged_app() && !cfg!(debug_assertions)
+        {
             query_registry_uninstall_string().unwrap_or_default()
         } else {
             String::new()
@@ -807,7 +875,10 @@ foreach ($lt in $lnkTargets) { if (Test-Path -LiteralPath $lt) { Remove-Item -Li
 
         ps_lines.push("if ($clearCache) { Remove-DirRetry $cacheDir }".to_string());
         ps_lines.push("if ($removeData) { Remove-DirRetry $dataDir }".to_string());
-        ps_lines.push("Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue".to_string());
+        ps_lines.push(
+            "Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue"
+                .to_string(),
+        );
 
         let tmp_ps1 = std::env::temp_dir().join(format!("notchiey_uninst_{pid}.ps1"));
         std::fs::write(&tmp_ps1, ps_lines.join("\r\n"))
@@ -874,12 +945,11 @@ fn notch_ready(app: AppHandle, window: WebviewWindow, state: State<'_, SharedSta
                 for _ in 0..50 {
                     std::thread::sleep(Duration::from_millis(100));
                     let st = app_r.state::<SharedState>();
-                    let exists = st
-                        .0
-                        .notches
-                        .lock()
-                        .map(|m| m.contains_key(&label_r))
-                        .unwrap_or(false);
+                    let exists =
+                        st.0.notches
+                            .lock()
+                            .map(|m| m.contains_key(&label_r))
+                            .unwrap_or(false);
                     if exists {
                         if let Some(w) = app_r.get_webview_window(&label_r) {
                             notch_ready(app_r.clone(), w, st);
@@ -1206,18 +1276,8 @@ async fn lyrics_http_get(url: String) -> HttpResponse {
                 &t_connect as *const u32 as *const std::ffi::c_void,
                 4,
             );
-            let _ = InternetSetOptionW(
-                h_net,
-                5,
-                &t_io as *const u32 as *const std::ffi::c_void,
-                4,
-            );
-            let _ = InternetSetOptionW(
-                h_net,
-                6,
-                &t_io as *const u32 as *const std::ffi::c_void,
-                4,
-            );
+            let _ = InternetSetOptionW(h_net, 5, &t_io as *const u32 as *const std::ffi::c_void, 4);
+            let _ = InternetSetOptionW(h_net, 6, &t_io as *const u32 as *const std::ffi::c_void, 4);
 
             let url_w = wide(&url);
             let hdr_w = wide("Accept: application/json\r\n");
@@ -1301,7 +1361,11 @@ fn is_public_https_url(url: &str) -> bool {
     if authority.starts_with('[') {
         return false;
     }
-    let host = authority.split(':').next().unwrap_or("").to_ascii_lowercase();
+    let host = authority
+        .split(':')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
     if host.is_empty()
         || host == "localhost"
         || host.ends_with(".local")
@@ -1542,11 +1606,7 @@ fn dismiss_notification(app: AppHandle, state: State<'_, SharedState>, id: u64) 
 }
 
 #[tauri::command]
-fn clear_notifications(
-    app: AppHandle,
-    state: State<'_, SharedState>,
-    category: Option<String>,
-) {
+fn clear_notifications(app: AppHandle, state: State<'_, SharedState>, category: Option<String>) {
     let (snap, removed_wids) = {
         let Ok(mut hub) = state.0.notifications.lock() else {
             return;
@@ -1592,21 +1652,12 @@ fn get_system_stats(state: State<'_, SharedState>) -> system_stats::SystemStatsP
 // === SHORTCUTS & QUICK TOGGLE COMMANDS ===
 
 #[tauri::command]
-fn run_shortcut(
-    app: AppHandle,
-    state: State<'_, SharedState>,
-    kind: String,
-    target: String,
-) {
+fn run_shortcut(app: AppHandle, state: State<'_, SharedState>, kind: String, target: String) {
     shortcuts::execute_shortcut(&app, state.inner(), &kind, &target);
 }
 
 #[tauri::command]
-fn save_shortcuts(
-    app: AppHandle,
-    state: State<'_, SharedState>,
-    shortcuts: Vec<ShortcutItem>,
-) {
+fn save_shortcuts(app: AppHandle, state: State<'_, SharedState>, shortcuts: Vec<ShortcutItem>) {
     let snapshot = {
         let mut cfg = state.0.config.lock().unwrap();
         cfg.shortcuts = shortcuts;
@@ -1749,7 +1800,9 @@ fn set_notch_hidden(app: AppHandle, state: State<'_, SharedState>, hidden: bool)
                 #[cfg(windows)]
                 if let Some(w) = app_m.get_webview_window(&inst.label) {
                     if let Some(hwnd) = get_hwnd(&w) {
-                        use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
+                        use windows::Win32::UI::WindowsAndMessaging::{
+                            ShowWindow, SW_SHOWNOACTIVATE,
+                        };
                         if hidden {
                             set_hwnd_click_through(hwnd, true);
                             let _ = app_m.emit_to(&inst.label, "notch-hover", false);
@@ -1833,7 +1886,10 @@ fn get_recent_apps() -> Vec<recent_apps::RecentAppItem> {
 }
 
 #[tauri::command]
-fn open_recent_app(app: AppHandle, exe_path: String) -> Result<Vec<recent_apps::RecentAppItem>, String> {
+fn open_recent_app(
+    app: AppHandle,
+    exe_path: String,
+) -> Result<Vec<recent_apps::RecentAppItem>, String> {
     let snap = recent_apps::open_recent_app(&exe_path)?;
     let _ = app.emit("recent-apps-sync", snap.clone());
     Ok(snap)
@@ -1985,6 +2041,9 @@ fn make_tray(app: &AppHandle, lang: &str) -> tauri::Result<()> {
                 let st = app.state::<SharedState>();
                 show_control_center_safe(app, st.inner());
             }
+            "check_updates" => {
+                updater_sys::spawn_tray_update_check(app);
+            }
             "quit" => {
                 quit_notch_app(app.clone());
             }
@@ -2038,7 +2097,9 @@ fn start_runtime_services(app: AppHandle, state: SharedState) {
     poller::start_poller(app.clone(), state.clone());
     media::spawn_media_poller(app.clone(), state.clone());
     system_stats::spawn_stats_poller(app.clone(), state.clone());
-    notifications::spawn_windows_notification_watcher(app, state);
+    notifications::spawn_windows_notification_watcher(app.clone(), state.clone());
+    let upd_state = app.state::<updater_sys::SharedUpdaterState>().inner().clone();
+    updater_sys::spawn_auto_update_checker(app, state, upd_state);
 }
 
 /// Kalau frontend tidak pernah memanggil notch_ready (JS error / renderer mati),
@@ -2070,7 +2131,12 @@ fn spawn_notch_ready_watchdog(app: AppHandle, state: SharedState) {
 /// Jalur login Windows: tunggu shell & monitor siap, bangun tray (dengan retry),
 /// lalu notch, lalu poller. Dijalankan di thread background.
 #[cfg(windows)]
-fn spawn_deferred_bootstrap(app: AppHandle, state: SharedState, lang: String, launched_at_login: bool) {
+fn spawn_deferred_bootstrap(
+    app: AppHandle,
+    state: SharedState,
+    lang: String,
+    launched_at_login: bool,
+) {
     std::thread::spawn(move || {
         wait_for_shell_ready(45_000);
         if launched_at_login {
@@ -2145,6 +2211,7 @@ pub fn run() {
     }
 
     let run_result = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             let mut cfg = load_config_from_disk();
             #[cfg(windows)]
@@ -2158,7 +2225,10 @@ pub fn run() {
             }
             let lang = cfg.language.clone();
             let shared_state = SharedState::new(cfg);
+            let upd_state =
+                updater_sys::SharedUpdaterState::new(app.package_info().version.to_string());
             app.manage(shared_state.clone());
+            app.manage(upd_state);
 
             #[cfg(windows)]
             spawn_show_control_listener(app.handle().clone(), show_ctrl_event);
@@ -2251,8 +2321,10 @@ pub fn run() {
                             .collect();
                         if let Ok(mut map) = state.0.notches.lock() {
                             if let Some(inst) = map.get_mut(&label) {
-                                inst.hitbox.hold_until =
-                                    Some(std::time::Instant::now() + std::time::Duration::from_millis(1000));
+                                inst.hitbox.hold_until = Some(
+                                    std::time::Instant::now()
+                                        + std::time::Duration::from_millis(1000),
+                                );
                             }
                         }
                         let _ = app.emit_to(&label, "shelf-drag-drop", str_paths);
@@ -2332,6 +2404,11 @@ pub fn run() {
             open_recent_app,
             copy_text_to_clipboard,
             open_control_center_tab,
+            updater_sys::get_update_status,
+            updater_sys::check_app_update,
+            updater_sys::install_app_update,
+            updater_sys::skip_update_version,
+            updater_sys::dismiss_update_popup,
         ])
         .run(tauri::generate_context!());
 

@@ -103,6 +103,7 @@ export function createNotchRouter(mn) {
     isObstructed: false,
     isUserHidden: false,
     isRepositioning: false,
+    isUpdatePopup: false,
     notchPosition: "center",
     holdRepositionEnabled: true,
     homeShowLine: true,
@@ -178,6 +179,7 @@ export function createNotchRouter(mn) {
   }
 
   function isNotchExpanded() {
+    if (state.isUpdatePopup || state.isRepositioning) return false;
     if (state.isPinned) return true;
     return state.interactionMode === "click"
       ? state.isHovered && state.isExpandedByClick
@@ -298,6 +300,9 @@ export function createNotchRouter(mn) {
     } else if (next === "notif-peek") {
       w = 352;
       h = 68;
+    } else if (next === "update") {
+      w = 406;
+      h = 112;
     } else if (next === "position") {
       w = 344;
       h = 92;
@@ -381,6 +386,12 @@ export function createNotchRouter(mn) {
     if (state.isRepositioning) {
       clearPeek();
       applyNotchState("position");
+      return;
+    }
+
+    if (state.isUpdatePopup) {
+      clearPeek();
+      applyNotchState("update");
       return;
     }
 
@@ -651,6 +662,25 @@ export function createNotchRouter(mn) {
     renderActivePage();
   }
 
+  function showUpdatePopup() {
+    if (state.bootPhase !== "done") return;
+    if (state.isUserHidden) {
+      state.isUserHidden = false;
+      mn.classList.remove("is-user-min", "min-hover");
+      invoke("set_notch_hidden", { hidden: false }).catch(() => {});
+    }
+    state.isExpandedByClick = false;
+    state.isUpdatePopup = true;
+    clearPeek();
+    renderActivePage();
+  }
+
+  function hideUpdatePopup() {
+    if (!state.isUpdatePopup) return;
+    state.isUpdatePopup = false;
+    renderActivePage();
+  }
+
   return {
     state,
     hooks,
@@ -674,6 +704,8 @@ export function createNotchRouter(mn) {
     showNotificationPeek,
     setDynamicWidths,
     setCalExpanded,
+    showUpdatePopup,
+    hideUpdatePopup,
     holdOpen,
   };
 }

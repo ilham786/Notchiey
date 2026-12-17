@@ -30,11 +30,7 @@ extern "system" {
         lp_data: *const std::ffi::c_void,
         cb_data: u32,
     ) -> i32;
-    fn RegDeleteKeyValueW(
-        hkey: isize,
-        lp_sub_key: *const u16,
-        lp_value_name: *const u16,
-    ) -> i32;
+    fn RegDeleteKeyValueW(hkey: isize, lp_sub_key: *const u16, lp_value_name: *const u16) -> i32;
 }
 
 #[cfg(windows)]
@@ -270,6 +266,11 @@ pub struct AppConfig {
     pub shelf: Vec<ShelfItem>,
     #[serde(default = "default_shortcuts_field")]
     pub shortcuts: Vec<ShortcutItem>,
+
+    #[serde(default = "default_true")]
+    pub auto_check_updates: bool,
+    #[serde(default)]
+    pub skipped_update_version: String,
 }
 
 impl Default for AppConfig {
@@ -388,6 +389,9 @@ impl Default for AppConfig {
             todos: Vec::new(),
             shelf: Vec::new(),
             shortcuts: crate::shortcuts::default_shortcuts(),
+
+            auto_check_updates: true,
+            skipped_update_version: String::new(),
         }
     }
 }
@@ -406,7 +410,10 @@ impl AppConfig {
         if self.interaction_mode != "click" && self.interaction_mode != "hover" {
             self.interaction_mode = "hover".to_string();
         }
-        if !matches!(self.hover_close_speed.as_str(), "fast" | "normal" | "relaxed") {
+        if !matches!(
+            self.hover_close_speed.as_str(),
+            "fast" | "normal" | "relaxed"
+        ) {
             self.hover_close_speed = "normal".to_string();
         }
         if self.todo_style != "horizontal" && self.todo_style != "vertical" {
@@ -421,7 +428,10 @@ impl AppConfig {
         if self.mascot_style == "visor" {
             self.mascot_style = "mochi".to_string();
         }
-        if !matches!(self.section_dots_align.as_str(), "left" | "center" | "right") {
+        if !matches!(
+            self.section_dots_align.as_str(),
+            "left" | "center" | "right"
+        ) {
             self.section_dots_align = "center".to_string();
         }
         if !matches!(self.notch_position.as_str(), "left" | "center" | "right") {
@@ -644,8 +654,8 @@ fn set_packaged_startup(enable: bool) {
         use windows::core::HSTRING;
         use windows::ApplicationModel::{StartupTask, StartupTaskState};
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        let Ok(task) = StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID))
-            .and_then(|op| op.get())
+        let Ok(task) =
+            StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID)).and_then(|op| op.get())
         else {
             return;
         };

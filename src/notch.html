@@ -108,6 +108,34 @@
         <div class="npeek-timer-track"><i class="npeek-timer-fill" id="npeekTimerFill"></i></div>
       </div>
 
+      <!-- In-Notch Software Update Pop-Up (.l-update) -->
+      <div class="ly l-update" id="updateNotchLayer">
+        <div class="ambient"></div>
+        <div class="upd-wrap">
+          <div class="upd-top">
+            <span class="upd-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
+            </span>
+            <div class="upd-meta">
+              <div class="upd-head">
+                <span class="upd-kicker" id="notchUpdKicker">UPDATE READY</span>
+                <span class="upd-ver" id="notchUpdVer">v3.2.0</span>
+                <button type="button" class="upd-skip-btn" id="notchUpdSkipBtn" title="Skip this version">Skip</button>
+              </div>
+              <div class="upd-notes" id="notchUpdNotes">New improvements and fixes ready to install.</div>
+            </div>
+          </div>
+          <div class="upd-actions" id="notchUpdActions">
+            <button type="button" class="upd-btn ghost" id="notchUpdLaterBtn">Later</button>
+            <button type="button" class="upd-btn primary" id="notchUpdInstallBtn">Update Now</button>
+          </div>
+          <div class="upd-progress" id="notchUpdProgress">
+            <div class="upd-prog-track"><i class="upd-prog-fill" id="notchUpdProgFill"></i></div>
+            <span class="upd-prog-txt" id="notchUpdProgTxt">Downloading 0%</span>
+          </div>
+        </div>
+      </div>
+
       <!-- System Peek Overlay -->
       <div class="ly l-peek">
         <span class="a c peek-ico" id="peekIcon" style="left:32px;top:31px"></span>
