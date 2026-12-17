@@ -98,17 +98,34 @@ function persistConfig(silent = false) {
     .catch(() => {});
 }
 
+let previewRaf = 0;
+let pendingPreviewPatch = {};
+
 function previewGlass(patch) {
   if (!currentCfg) return;
   Object.assign(currentCfg, patch);
-  applyTheme(currentCfg.theme_preset, currentCfg);
-  applyGlassConfig(currentCfg);
+  Object.assign(pendingPreviewPatch, patch);
+  if (!previewRaf) {
+    previewRaf = requestAnimationFrame(() => {
+      previewRaf = 0;
+      applyTheme(currentCfg.theme_preset, currentCfg);
+      applyGlassConfig(currentCfg);
+    });
+  }
   clearTimeout(selfSaveTimer);
-  selfSaveTimer = setTimeout(() => persistConfig(true), 60);
+  selfSaveTimer = setTimeout(() => {
+    const out = pendingPreviewPatch;
+    pendingPreviewPatch = {};
+    if (Object.keys(out).length) {
+      invoke("preview_glass_live", { patch: out }).catch(() => {});
+    }
+  }, 24);
 }
 
 function updateConfig(patch, opts = {}) {
   if (!currentCfg) return;
+  clearTimeout(selfSaveTimer);
+  pendingPreviewPatch = {};
   Object.assign(currentCfg, patch);
   applyTheme(currentCfg.theme_preset, currentCfg);
   applyGlassConfig(currentCfg);
@@ -160,10 +177,10 @@ async function resetDefaultConfig() {
     mascot_follow_cursor: false,
     notch_position: "center",
     hold_reposition_enabled: true,
-    theme_preset: "dusk",
-    custom_c1: "#FFB7C5",
-    custom_c2: "#E2D1F9",
-    custom_c3: "#A2E4F5",
+    theme_preset: "minimal",
+    custom_c1: "#8FA8C8",
+    custom_c2: "#A7B5C9",
+    custom_c3: "#7EB8DA",
     dynamic_island: true,
     album_art_glow: true,
     lyrics_pinned_open: false,

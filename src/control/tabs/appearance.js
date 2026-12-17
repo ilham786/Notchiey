@@ -86,19 +86,19 @@ export function renderAppearanceTab(ctx) {
     pickerRow.append(
       createColorPill(
         "Primary",
-        cfg.custom_c1 || "#FFB7C5",
+        cfg.custom_c1 || "#8FA8C8",
         (v) => previewGlass({ theme_preset: "custom", custom_c1: v }),
         (v) => updateConfig({ theme_preset: "custom", custom_c1: v }),
       ),
       createColorPill(
         "Secondary",
-        cfg.custom_c2 || "#E2D1F9",
+        cfg.custom_c2 || "#A7B5C9",
         (v) => previewGlass({ theme_preset: "custom", custom_c2: v }),
         (v) => updateConfig({ theme_preset: "custom", custom_c2: v }),
       ),
       createColorPill(
         "Accent",
-        cfg.custom_c3 || "#A2E4F5",
+        cfg.custom_c3 || "#7EB8DA",
         (v) => previewGlass({ theme_preset: "custom", custom_c3: v }),
         (v) => updateConfig({ theme_preset: "custom", custom_c3: v }),
       ),
@@ -123,14 +123,14 @@ export function renderAppearanceTab(ctx) {
         t("app.notch_solid"),
         t("app.notch_solid_desc"),
         createSwitch(!!cfg.notch_solid_dark, (val) =>
-          updateConfig({ notch_solid_dark: val }),
+          updateConfig({ notch_solid_dark: val }, { rerender: true }),
         ),
       ),
       createRow(
         t("app.ctrl_solid"),
         t("app.ctrl_solid_desc"),
         createSwitch(!!cfg.ctrl_solid_dark, (val) =>
-          updateConfig({ ctrl_solid_dark: val }),
+          updateConfig({ ctrl_solid_dark: val }, { rerender: true }),
         ),
       ),
     ]),
@@ -201,37 +201,50 @@ export function renderAppearanceTab(ctx) {
     updateConfig({ ...GLASS_DEFAULTS }, { rerender: true });
   });
 
+  const ctrlSolid = !!cfg.ctrl_solid_dark;
+  const notchSolid = !!cfg.notch_solid_dark;
+
+  const backdropRow = createRow(
+    t("glass.backdrop"),
+    t("glass.backdrop_desc"),
+    createSelect(
+      [
+        { value: "acrylic", label: t("glass.bd_acrylic") },
+        { value: "mica", label: t("glass.bd_mica") },
+        { value: "mica_alt", label: t("glass.bd_mica_alt") },
+        { value: "none", label: t("glass.bd_none") },
+      ],
+      cfg.bg_backdrop || "acrylic",
+      (val) => updateConfig({ bg_backdrop: val }),
+      ctrlSolid,
+    ),
+  );
+  if (ctrlSolid) backdropRow.classList.add("is-disabled");
+
+  const bgOpRow = createRow(
+    t("glass.bg_op"),
+    t("glass.bg_op_desc"),
+    glassSlider("bg_opacity", { min: 0, max: 96, step: 1, scale: 100 }),
+  );
+  if (ctrlSolid) bgOpRow.classList.add("is-disabled");
+
+  const notchOpRow = createRow(
+    t("glass.notch_op"),
+    t("glass.notch_op_desc"),
+    glassSlider("notch_bg_opacity", {
+      min: 35,
+      max: 100,
+      step: 1,
+      scale: 100,
+    }),
+  );
+  if (notchSolid) notchOpRow.classList.add("is-disabled");
+
   frag.appendChild(
     createCard([
-      createRow(
-        t("glass.backdrop"),
-        t("glass.backdrop_desc"),
-        createSelect(
-          [
-            { value: "acrylic", label: t("glass.bd_acrylic") },
-            { value: "mica", label: t("glass.bd_mica") },
-            { value: "mica_alt", label: t("glass.bd_mica_alt") },
-            { value: "none", label: t("glass.bd_none") },
-          ],
-          cfg.bg_backdrop || "acrylic",
-          (val) => updateConfig({ bg_backdrop: val }),
-        ),
-      ),
-      createRow(
-        t("glass.bg_op"),
-        t("glass.bg_op_desc"),
-        glassSlider("bg_opacity", { min: 0, max: 96, step: 1, scale: 100 }),
-      ),
-      createRow(
-        t("glass.notch_op"),
-        t("glass.notch_op_desc"),
-        glassSlider("notch_bg_opacity", {
-          min: 35,
-          max: 100,
-          step: 1,
-          scale: 100,
-        }),
-      ),
+      backdropRow,
+      bgOpRow,
+      notchOpRow,
       createRow(
         t("glass.comp_op"),
         t("glass.comp_op_desc"),

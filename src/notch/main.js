@@ -547,6 +547,7 @@ appWin.listen("notch-os-wheel", (ev) => {
 });
 
 async function applyConfigData(cfg) {
+  lastNotchCfg = cfg;
   const nextLangPref = cfg.language || "auto";
   let langChanged = false;
   if (nextLangPref !== lastLangPref) {
@@ -561,7 +562,7 @@ async function applyConfigData(cfg) {
     lastThemeSig = themeSig;
     applyTheme(cfg.theme_preset, cfg);
   }
-  const glassSig = `${cfg.bg_opacity}|${cfg.comp_opacity}|${cfg.comp_blur}|${cfg.btn_opacity}|${cfg.btn_blur}|${cfg.glass_rim}|${!!cfg.dynamic_island}|${!!cfg.notch_solid_dark}`;
+  const glassSig = `${cfg.bg_backdrop}|${cfg.bg_opacity}|${cfg.notch_bg_opacity}|${cfg.comp_opacity}|${cfg.comp_blur}|${cfg.btn_opacity}|${cfg.btn_blur}|${cfg.glass_rim}|${!!cfg.dynamic_island}|${!!cfg.notch_solid_dark}`;
   if (glassSig !== lastGlassSig) {
     lastGlassSig = glassSig;
     applyGlassConfig(cfg);
@@ -826,7 +827,33 @@ listen("notch-position-changed", (ev) => {
 });
 
 // === GLOBAL BROADCAST EVENTS ===
-listen("config-updated", (ev) => applyConfigData(ev.payload));
+let lastNotchCfg = null;
+let notchPreviewRaf = 0;
+let pendingNotchGlass = null;
+
+listen("glass-preview", (ev) => {
+  const patch = ev.payload;
+  if (!patch) return;
+  pendingNotchGlass = Object.assign(pendingNotchGlass || {}, patch);
+  if (notchPreviewRaf) return;
+  notchPreviewRaf = requestAnimationFrame(() => {
+    notchPreviewRaf = 0;
+    const p = pendingNotchGlass;
+    pendingNotchGlass = null;
+    if (!p) return;
+    const merged = Object.assign(lastNotchCfg ? { ...lastNotchCfg } : {}, p);
+    lastNotchCfg = merged;
+    lastThemeSig = `${merged.theme_preset}|${merged.custom_c1}|${merged.custom_c2}|${merged.custom_c3}|${!!merged.notch_solid_dark}`;
+    lastGlassSig = `${merged.bg_backdrop}|${merged.bg_opacity}|${merged.notch_bg_opacity}|${merged.comp_opacity}|${merged.comp_blur}|${merged.btn_opacity}|${merged.btn_blur}|${merged.glass_rim}|${!!merged.dynamic_island}|${!!merged.notch_solid_dark}`;
+    applyTheme(merged.theme_preset, merged);
+    applyGlassConfig(merged);
+  });
+});
+
+listen("config-updated", (ev) => {
+  lastNotchCfg = ev.payload;
+  applyConfigData(ev.payload);
+});
 listen("calendar-updated", (ev) => calendar.loadJson(ev.payload));
 listen("media-update", (ev) => media.applyMediaPayload(ev.payload));
 listen("media-seek-sync", (ev) => media.syncSeekFromRemote(ev.payload));

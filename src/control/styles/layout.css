@@ -24,17 +24,28 @@ html, body {
   border-radius: 8px;
   overflow: hidden;
   background:
-    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) calc(var(--bg-opacity) * 28%), transparent), transparent 68%),
-    radial-gradient(54% 48% at 92% 16%, color-mix(in srgb, var(--c2) calc(var(--bg-opacity) * 22%), transparent), transparent 68%),
-    radial-gradient(60% 54% at 78% 92%, color-mix(in srgb, var(--c3) calc(var(--bg-opacity) * 24%), transparent), transparent 70%),
+    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) calc(var(--bg-opacity) * 10%), transparent), transparent 68%),
+    radial-gradient(54% 48% at 92% 16%, color-mix(in srgb, var(--c2) calc(var(--bg-opacity) * 8%), transparent), transparent 68%),
+    radial-gradient(60% 54% at 78% 92%, color-mix(in srgb, var(--c3) calc(var(--bg-opacity) * 9%), transparent), transparent 70%),
     linear-gradient(
       180deg,
-      rgba(20, 16, 28, var(--bg-opacity)),
-      rgba(12, 10, 18, calc(var(--bg-opacity) * 1.08))
+      rgba(16, 18, 24, var(--bg-opacity)),
+      rgba(11, 13, 18, min(1, calc(var(--bg-opacity) * 1.08)))
     );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-rim) * 1.1)),
-    inset 0 0 0 1px rgba(255, 255, 255, calc(var(--glass-rim) * .75));
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-rim) * 1.05)),
+    inset 0 0 0 1px rgba(255, 255, 255, calc(var(--glass-rim) * .7));
+}
+
+html[data-backdrop="none"] .ctrl-window {
+  background:
+    radial-gradient(62% 54% at 10% 6%, color-mix(in srgb, var(--c1) 8%, transparent), transparent 68%),
+    radial-gradient(54% 48% at 92% 16%, color-mix(in srgb, var(--c2) 6%, transparent), transparent 68%),
+    linear-gradient(
+      180deg,
+      rgba(16, 18, 24, max(var(--bg-opacity), 0.78)),
+      rgba(11, 13, 19, max(calc(var(--bg-opacity) * 1.06), 0.86))
+    );
 }
 
 html.ctrl-maximized .ctrl-window {
@@ -208,7 +219,7 @@ html.ctrl-maximized .win-resize-edge { display: none; }
   border-radius: 0 0 14px 14px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   padding: 0 14px;
-  background: rgba(12, 9, 20, var(--notch-bg-opacity));
+  background: rgba(12, 14, 20, var(--notch-bg-opacity));
   transition: width .32s var(--spring-soft), border-radius .28s var(--spring-soft), transform .24s var(--spring-soft);
 }
 .np-notch.island { border-radius: 99px; margin-top: 0; }

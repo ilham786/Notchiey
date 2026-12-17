@@ -71,6 +71,7 @@
 - **Start with Windows:** ON by default (`true`).
 - **Dynamic Island style:** ON by default (`true`).
 - **Cursor eye-tracking:** OFF by default (`false`).
+- **Default Theme & Glass:** `"minimal"` (**Minimal Slate** `["#8FA8C8", "#A7B5C9", "#7EB8DA"]`, eye-comfort dark acrylic `bg_opacity: 0.78`, `comp_opacity: 0.07`, `btn_opacity: 0.11`, `glass_rim: 0.12`). Glass/palette slider drags use zero-disk-write `preview_glass_live` + `"glass-preview"` IPC, committing once via `save_full_config` on release.
 - **Hide button:** Collapses notch into minimal `4.5px` sliver; hiding Home motivational quote centers Recent Windows Apps in a sleek middle dock bar.
 - **5-second hold on Notch:** Opens Left / Center / Right position docking selector cleanly without triggering config-rebuild stutter.
 - **Control Center initial dimensions:** Spacious default (`980x680`, expandable/maximizable).

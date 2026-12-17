@@ -294,6 +294,106 @@ fn get_config(state: State<'_, SharedState>) -> AppConfig {
     state.0.config.lock().unwrap().clone()
 }
 
+#[derive(Clone, serde::Deserialize, serde::Serialize, Debug, Default)]
+pub struct GlassPreviewPatch {
+    pub theme_preset: Option<String>,
+    pub custom_c1: Option<String>,
+    pub custom_c2: Option<String>,
+    pub custom_c3: Option<String>,
+    pub bg_backdrop: Option<String>,
+    pub bg_opacity: Option<f32>,
+    pub notch_bg_opacity: Option<f32>,
+    pub comp_opacity: Option<f32>,
+    pub comp_blur: Option<f32>,
+    pub btn_opacity: Option<f32>,
+    pub btn_blur: Option<f32>,
+    pub glass_rim: Option<f32>,
+}
+
+/// Fast zero-disk-write live preview for appearance sliders & color pickers.
+#[tauri::command]
+fn preview_glass_live(app: AppHandle, state: State<'_, SharedState>, patch: GlassPreviewPatch) {
+    if UNINSTALLING.load(Ordering::SeqCst) {
+        return;
+    }
+    let (backdrop_changed, mode, preview_payload) = {
+        let mut cfg = state.0.config.lock().unwrap();
+        let prev_bd = cfg.bg_backdrop.clone();
+        if let Some(v) = patch.theme_preset {
+            cfg.theme_preset = v;
+        }
+        if let Some(v) = patch.custom_c1 {
+            cfg.custom_c1 = v;
+        }
+        if let Some(v) = patch.custom_c2 {
+            cfg.custom_c2 = v;
+        }
+        if let Some(v) = patch.custom_c3 {
+            cfg.custom_c3 = v;
+        }
+        if let Some(v) = patch.bg_backdrop {
+            cfg.bg_backdrop = v;
+        }
+        if let Some(v) = patch.bg_opacity {
+            cfg.bg_opacity = v;
+        }
+        if let Some(v) = patch.notch_bg_opacity {
+            cfg.notch_bg_opacity = v;
+        }
+        if let Some(v) = patch.comp_opacity {
+            cfg.comp_opacity = v;
+        }
+        if let Some(v) = patch.comp_blur {
+            cfg.comp_blur = v;
+        }
+        if let Some(v) = patch.btn_opacity {
+            cfg.btn_opacity = v;
+        }
+        if let Some(v) = patch.btn_blur {
+            cfg.btn_blur = v;
+        }
+        if let Some(v) = patch.glass_rim {
+            cfg.glass_rim = v;
+        }
+        cfg.sanitize();
+        let bd_changed = cfg.bg_backdrop != prev_bd && !cfg.ctrl_solid_dark;
+        let bd_mode = cfg.bg_backdrop.clone();
+        let mini = GlassPreviewPatch {
+            theme_preset: Some(cfg.theme_preset.clone()),
+            custom_c1: Some(cfg.custom_c1.clone()),
+            custom_c2: Some(cfg.custom_c2.clone()),
+            custom_c3: Some(cfg.custom_c3.clone()),
+            bg_backdrop: Some(cfg.bg_backdrop.clone()),
+            bg_opacity: Some(cfg.bg_opacity),
+            notch_bg_opacity: Some(cfg.notch_bg_opacity),
+            comp_opacity: Some(cfg.comp_opacity),
+            comp_blur: Some(cfg.comp_blur),
+            btn_opacity: Some(cfg.btn_opacity),
+            btn_blur: Some(cfg.btn_blur),
+            glass_rim: Some(cfg.glass_rim),
+        };
+        (bd_changed, bd_mode, mini)
+    };
+
+    if backdrop_changed {
+        let app_c = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            #[cfg(windows)]
+            if let Some(ctrl) = app_c.get_webview_window("control") {
+                if let Some(hwnd) = get_hwnd(&ctrl) {
+                    apply_control_backdrop(hwnd, &mode);
+                }
+            }
+        });
+    }
+
+    for label in app.webview_windows().keys() {
+        if label.starts_with("notch-") {
+            let _ = app.emit_to(label, "glass-preview", &preview_payload);
+        }
+    }
+}
+
 #[tauri::command]
 fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: AppConfig) {
     if UNINSTALLING.load(Ordering::SeqCst) {
@@ -309,6 +409,7 @@ fn save_full_config(app: AppHandle, state: State<'_, SharedState>, mut new_cfg: 
         let prev_bd = cfg.bg_backdrop.clone();
         let prev_cs = cfg.ctrl_solid_dark;
         let prev_p = cfg.notch_position.clone();
+        new_cfg.ui_comfort_migrated = true;
 
         *cfg = new_cfg;
         cfg.calendar_json = calendar_json;
@@ -2343,6 +2444,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_config,
+            preview_glass_live,
             save_full_config,
             close_control_center,
             get_monitors,

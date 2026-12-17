@@ -271,6 +271,8 @@ pub struct AppConfig {
     pub auto_check_updates: bool,
     #[serde(default)]
     pub skipped_update_version: String,
+    #[serde(default)]
+    pub ui_comfort_migrated: bool,
 }
 
 impl Default for AppConfig {
@@ -303,10 +305,10 @@ impl Default for AppConfig {
             mascot_follow_cursor: false,
             notch_position: "center".to_string(),
             hold_reposition_enabled: true,
-            theme_preset: "dusk".to_string(),
-            custom_c1: "#FFB7C5".to_string(),
-            custom_c2: "#E2D1F9".to_string(),
-            custom_c3: "#A2E4F5".to_string(),
+            theme_preset: "minimal".to_string(),
+            custom_c1: "#8FA8C8".to_string(),
+            custom_c2: "#A7B5C9".to_string(),
+            custom_c3: "#7EB8DA".to_string(),
             dynamic_island: true,
             album_art_glow: true,
             lyrics_pinned_open: false,
@@ -315,13 +317,13 @@ impl Default for AppConfig {
             ctrl_solid_dark: false,
 
             bg_backdrop: "acrylic".to_string(),
-            bg_opacity: 0.42,
+            bg_opacity: 0.78,
             notch_bg_opacity: 0.94,
-            comp_opacity: 0.06,
+            comp_opacity: 0.07,
             comp_blur: 14.0,
-            btn_opacity: 0.09,
+            btn_opacity: 0.11,
             btn_blur: 12.0,
-            glass_rim: 0.16,
+            glass_rim: 0.12,
 
             enable_audio_visualizer: true,
             ambient_volume: 55,
@@ -392,6 +394,7 @@ impl Default for AppConfig {
 
             auto_check_updates: true,
             skipped_update_version: String::new(),
+            ui_comfort_migrated: true,
         }
     }
 }
@@ -466,13 +469,13 @@ impl AppConfig {
             s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
         };
         if !valid_hex(&self.custom_c1) {
-            self.custom_c1 = "#FFB7C5".to_string();
+            self.custom_c1 = "#8FA8C8".to_string();
         }
         if !valid_hex(&self.custom_c2) {
-            self.custom_c2 = "#E2D1F9".to_string();
+            self.custom_c2 = "#A7B5C9".to_string();
         }
         if !valid_hex(&self.custom_c3) {
-            self.custom_c3 = "#A2E4F5".to_string();
+            self.custom_c3 = "#7EB8DA".to_string();
         }
 
         self.bg_opacity = self.bg_opacity.clamp(0.0, 0.96);
@@ -520,6 +523,24 @@ pub fn load_config_from_disk() -> AppConfig {
             if !data.contains("\"monitor_mode\"") && !cfg.use_primary_monitor {
                 cfg.monitor_mode = "custom".to_string();
                 cfg.selected_monitors = vec![cfg.selected_monitor_index];
+            }
+            if !cfg.ui_comfort_migrated {
+                cfg.ui_comfort_migrated = true;
+                // Smoothly upgrade untouched legacy bright-pink / washed-out 0.42 defaults
+                // to the calm eye-comfort Minimal Slate defaults while keeping custom setups.
+                if cfg.theme_preset == "dusk" && (cfg.bg_opacity - 0.42).abs() < 0.025 {
+                    cfg.theme_preset = "minimal".to_string();
+                    cfg.custom_c1 = "#8FA8C8".to_string();
+                    cfg.custom_c2 = "#A7B5C9".to_string();
+                    cfg.custom_c3 = "#7EB8DA".to_string();
+                    cfg.bg_opacity = 0.78;
+                    cfg.comp_opacity = 0.07;
+                    cfg.btn_opacity = 0.11;
+                    cfg.glass_rim = 0.12;
+                }
+                cfg.sanitize();
+                save_config_to_disk(&cfg);
+                return cfg;
             }
             cfg.sanitize();
             return cfg;
