@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.5] — 2026-12-18
+### Added & Improved
+- **Double-Click Pomodoro Duration Editor & Reset Control:** Double-clicking `#pomoTime` opens a tactile inline pill editor (`−` / minutes / `+` / `✓`) supporting keyboard entry (`set_notch_text_input`), `Shift` `±5m` nudges, and persistent sync to Settings via `set_pomo_durations`.
+- **Pomodoro Reset (Notch & Productivity Settings):** Added `#pomoResetBtn` (`↺`) right in the Notch timer controls plus **Reset Timer** & **Restore 25m / 5m** actions in **Settings → Productivity** (`reset_pomo_timer`).
+- **Smart Scroll-Lock in Notifications & Shortcuts:** Vertical mouse-wheel scrolling stays locked inside `#notifList` and `#scGrid` (`overscroll-behavior: contain` + `±3px` edge bounce) and only switches Notch sections once your cursor leaves those lists.
+
+---
+
 ## [v3.1.4] — 2026-12-17
 ### Fixed & Improved
 - **Instant Clickable & Lag-Free Notch Update Popup (`UPDATE_POPUP_OPEN` + GPU Bar):** Fixed click-through (`WS_EX_TRANSPARENT`) trap & hover capture conflicts in `poller.rs` so **Update Now**, **Later**, and **Skip** work cleanly on the very first click; paused background page animations during update popups, switched progress fill to GPU `transform: scaleX(...)`, and surfaced clear errors instead of silent hangs.
