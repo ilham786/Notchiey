@@ -111,6 +111,8 @@ shortcuts = createShortcutsModule({ router, mascot, playChime });
 
 // Router lifecycle hooks
 router.hooks.onHideInputs = (expanded, currentPage) => {
+  if (pomo.isInputOpen() && (!expanded || currentPage !== "pomo"))
+    pomo.hideInput();
   if (todo.isInputOpen() && (!expanded || currentPage !== "todo"))
     todo.hideInput();
   if (calendar.isInputOpen() && (!expanded || currentPage !== "calendar"))
@@ -402,6 +404,16 @@ let wheelAccum = 0;
 let wheelIdleTimer = null;
 let lastOsWheelAt = 0;
 
+function nudgeScrollEdge(el, dy) {
+  if (!el || el.dataset.edgeNudging === "1") return;
+  el.dataset.edgeNudging = "1";
+  el.style.transform = `translateY(${dy > 0 ? -3 : 3}px)`;
+  setTimeout(() => {
+    el.style.transform = "";
+    el.dataset.edgeNudging = "";
+  }, 140);
+}
+
 function canScrollYAt(el, dy) {
   if (!el || el.scrollHeight <= el.clientHeight + 2) return false;
   if (dy < 0) return el.scrollTop > 1;
@@ -453,15 +465,29 @@ function handleNotchScroll(target, deltaX, deltaY, rawEvent = null) {
       return;
     }
 
+    // Scroll-lock Notifications & Shortcuts lists: vertical scroll strictly stays inside
+    // the list while cursor is over it; moving cursor outside restores section scrolling.
     const inNotif = hitEl.closest("#notifList");
-    if (inNotif && canScrollYAt(inNotif, dy)) {
-      if (!rawEvent) inNotif.scrollTop += dy;
+    if (inNotif) {
+      if (canScrollYAt(inNotif, dy)) {
+        if (!rawEvent) inNotif.scrollTop += dy;
+      } else {
+        rawEvent?.preventDefault?.();
+        nudgeScrollEdge(inNotif, dy);
+      }
+      wheelAccum = 0;
       return;
     }
 
     const inSc = hitEl.closest("#scGrid");
-    if (inSc && canScrollYAt(inSc, dy)) {
-      if (!rawEvent) inSc.scrollTop += dy;
+    if (inSc) {
+      if (canScrollYAt(inSc, dy)) {
+        if (!rawEvent) inSc.scrollTop += dy;
+      } else {
+        rawEvent?.preventDefault?.();
+        nudgeScrollEdge(inSc, dy);
+      }
+      wheelAccum = 0;
       return;
     }
 
@@ -870,6 +896,7 @@ listen("config-updated", (ev) => {
   lastNotchCfg = ev.payload;
   applyConfigData(ev.payload);
 });
+listen("pomo-reset", () => pomo.resetTimer());
 listen("calendar-updated", (ev) => calendar.loadJson(ev.payload));
 listen("media-update", (ev) => media.applyMediaPayload(ev.payload));
 listen("media-seek-sync", (ev) => media.syncSeekFromRemote(ev.payload));

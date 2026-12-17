@@ -426,6 +426,11 @@ const BUILTIN = {
 
     "prod.pomo_dur": "Focus & Short Break (Minutes)",
     "prod.pomo_dur_desc": "Duration of main focus session and break interval",
+    "prod.pomo_reset": "Reset Pomodoro Timer",
+    "prod.pomo_reset_desc": "Reset live countdown or restore 25m / 5m defaults (also double-click time in Notch to edit)",
+    "prod.pomo_reset_btn": "Reset Timer",
+    "prod.pomo_reset_def": "Restore 25m / 5m",
+    "prod.pomo_reset_done": "Pomodoro reset ✓",
     "prod.pomo_auto": "Auto-Start Short Break",
     "prod.pomo_auto_desc":
       "Automatically start the break countdown when focus finishes",
@@ -624,6 +629,8 @@ const BUILTIN = {
     "notch.water_rem_msg": "Time to drink {cup} ml of water!",
     "notch.pomo_done_t": "Pomodoro Complete!",
     "notch.pomo_done_s": "Time for a short break",
+    "notch.pomo_edit_tip": "Double-click to edit timer",
+    "notch.pomo_reset": "Reset Timer",
     "notch.shelf_drop": "Drop files, click Select, or press Ctrl+V",
     "notch.shelf_hint":
       "Click = select · Double-click = open · Drag = move out",

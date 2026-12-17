@@ -171,6 +171,84 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
   let ambientStop = null;
   let activeMasterGain = null;
   let workletReady = false;
+  let editorOpen = false;
+  let editorShownAt = 0;
+
+  const pomoLayer = document.querySelector(".l-pomo");
+  const timeEl = document.getElementById("pomoTime");
+  const editBox = document.getElementById("pomoEditBox");
+  const minInp = document.getElementById("pomoMinInput");
+  const decBtn = document.getElementById("pomoMinDec");
+  const incBtn = document.getElementById("pomoMinInc");
+  const saveBtn = document.getElementById("pomoMinSave");
+  const resetBtn = document.getElementById("pomoResetBtn");
+
+  function setEditorInputFocus(active) {
+    window.__TAURI__?.core
+      ?.invoke("set_notch_text_input", { active: !!active })
+      .catch(() => {});
+  }
+
+  function openEditor() {
+    if (!pomoLayer || !minInp) return;
+    editorOpen = true;
+    editorShownAt = performance.now();
+    const curMin = currentMode === "break" ? breakMin : defaultMin;
+    minInp.max = currentMode === "break" ? "60" : "180";
+    minInp.value = String(Math.max(1, Math.round(curMin)));
+    pomoLayer.classList.add("is-editing");
+    setEditorInputFocus(true);
+    setTimeout(() => {
+      if (editorOpen) {
+        minInp.focus();
+        minInp.select();
+      }
+    }, 45);
+  }
+
+  function hideInput() {
+    if (!editorOpen) return;
+    editorOpen = false;
+    pomoLayer?.classList.remove("is-editing");
+    setEditorInputFocus(false);
+  }
+
+  function commitEditor() {
+    if (!minInp) return hideInput();
+    const maxAllowed = currentMode === "break" ? 60 : 180;
+    const raw = parseInt(minInp.value, 10);
+    const val = Number.isFinite(raw)
+      ? Math.min(maxAllowed, Math.max(1, raw))
+      : currentMode === "break"
+        ? breakMin
+        : defaultMin;
+    if (currentMode === "break") {
+      breakMin = val;
+    } else {
+      defaultMin = val;
+    }
+    setMode(val, currentMode);
+    hideInput();
+    playChime?.("water_tap");
+    window.__TAURI__?.core
+      ?.invoke("set_pomo_durations", {
+        focusMin: currentMode === "focus" ? val : null,
+        breakMin: currentMode === "break" ? val : null,
+      })
+      .catch(() => {});
+  }
+
+  function resetTimer() {
+    hideInput();
+    const targetMin = currentMode === "break" ? breakMin : defaultMin;
+    setMode(targetMin, currentMode);
+    if (resetBtn) {
+      resetBtn.classList.remove("spin");
+      void resetBtn.offsetWidth;
+      resetBtn.classList.add("spin");
+      setTimeout(() => resetBtn.classList.remove("spin"), 380);
+    }
+  }
 
   function updateRing() {
     document.getElementById("pomoTime").textContent = fmtTime(remSec);
@@ -196,6 +274,8 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
       ambTxt.textContent = ambientPlaying
         ? t("notch.rain_on")
         : t("notch.rain");
+    if (timeEl) timeEl.title = t("notch.pomo_edit_tip");
+    if (resetBtn) resetBtn.title = t("notch.pomo_reset");
   }
 
   function setMode(mins, mode) {
@@ -364,11 +444,58 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
   });
   document.getElementById("pomoBreakBtn")?.addEventListener("click", (e) => {
     e.stopPropagation();
+    hideInput();
     setMode(breakMin, "break");
   });
   document.getElementById("pomoFocusBtn")?.addEventListener("click", (e) => {
     e.stopPropagation();
+    hideInput();
     setMode(defaultMin, "focus");
+  });
+  resetBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    playChime?.("water_tap");
+    resetTimer();
+  });
+  timeEl?.addEventListener("dblclick", (e) => {
+    e.stopPropagation();
+    openEditor();
+  });
+  editBox?.addEventListener("click", (e) => e.stopPropagation());
+  const stepEditor = (delta) => {
+    if (!minInp) return;
+    const maxAllowed = currentMode === "break" ? 60 : 180;
+    const cur = parseInt(minInp.value, 10) || (currentMode === "break" ? breakMin : defaultMin);
+    minInp.value = String(Math.min(maxAllowed, Math.max(1, cur + delta)));
+  };
+  decBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    stepEditor(e.shiftKey ? -5 : -1);
+  });
+  incBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    stepEditor(e.shiftKey ? 5 : 1);
+  });
+  saveBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    commitEditor();
+  });
+  minInp?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitEditor();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      hideInput();
+    }
+  });
+  minInp?.addEventListener("blur", () => {
+    if (!editorOpen || performance.now() - editorShownAt < 250) return;
+    setTimeout(() => {
+      if (editorOpen && !editBox?.contains(document.activeElement)) {
+        hideInput();
+      }
+    }, 120);
   });
   document.getElementById("ambientBtn")?.addEventListener("click", toggleRain);
 
@@ -419,12 +546,8 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
         activeMasterGain.gain.value = Math.max(0.1, ambientVolPct / 100);
       } catch {}
     }
-    if (
-      !router.state.pomoRunning ||
-      prevDef !== defaultMin ||
-      prevBr !== breakMin
-    ) {
-      setMode(defaultMin, "focus");
+    if (prevDef !== defaultMin || prevBr !== breakMin) {
+      setMode(currentMode === "break" ? breakMin : defaultMin, currentMode);
     } else {
       refreshLanguage();
     }
@@ -433,6 +556,9 @@ export function createPomoModule({ router, mascot, playChime, getAudioCtx }) {
   return {
     onConfig,
     refreshLanguage,
+    resetTimer,
+    hideInput,
+    isInputOpen: () => editorOpen,
     getLiveState: () => ({ remSec, totalSec }),
   };
 }

@@ -7,6 +7,7 @@ import {
   createSegmented,
   createSelect,
   createSwitch,
+  showToast,
 } from "../ui.js";
 
 function numInput(val, min, max, step, onChange, disabled = false) {
@@ -69,9 +70,35 @@ export function renderProductivityTab(ctx) {
     ),
   );
 
+  const pomoResetBtns = document.createElement("div");
+  pomoResetBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+  const resetLiveBtn = document.createElement("button");
+  resetLiveBtn.type = "button";
+  resetLiveBtn.className = "g-btn accent";
+  resetLiveBtn.textContent = t("prod.pomo_reset_btn");
+  resetLiveBtn.addEventListener("click", () => {
+    window.__TAURI__?.core
+      ?.invoke("reset_pomo_timer", { restoreDefaults: false })
+      .then(() => showToast(t("prod.pomo_reset_done")))
+      .catch(() => {});
+  });
+  const resetDefBtn = document.createElement("button");
+  resetDefBtn.type = "button";
+  resetDefBtn.className = "g-btn";
+  resetDefBtn.textContent = t("prod.pomo_reset_def");
+  resetDefBtn.addEventListener("click", () => {
+    updateConfig({ pomo_minutes: 25, pomo_break_minutes: 5 }, { rerender: true });
+    window.__TAURI__?.core
+      ?.invoke("reset_pomo_timer", { restoreDefaults: false })
+      .then(() => showToast(t("prod.pomo_reset_done")))
+      .catch(() => {});
+  });
+  pomoResetBtns.append(resetLiveBtn, resetDefBtn);
+
   frag.appendChild(
     createCard([
       createRow(t("prod.pomo_dur"), t("prod.pomo_dur_desc"), pomoPair),
+      createRow(t("prod.pomo_reset"), t("prod.pomo_reset_desc"), pomoResetBtns),
       createRow(
         t("prod.pomo_auto"),
         t("prod.pomo_auto_desc"),

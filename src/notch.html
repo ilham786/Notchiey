@@ -407,22 +407,34 @@
           </svg>
         </div>
 
-        <span class="a b c" id="pomoTime" style="left:236px;top:48px;font-size:30px;letter-spacing:-.5px">25:00</span>
-        <span class="a c dim" id="pomoLabel" style="left:236px;top:73px;font-size:11.5px">Focus Session</span>
+        <span class="a b c pomo-time-btn" id="pomoTime" title="Double-click to edit timer" style="left:226px;top:48px;font-size:30px;letter-spacing:-.5px">25:00</span>
+        <div class="a c pomo-edit" id="pomoEditBox" style="left:214px;top:48px">
+          <button type="button" class="pomo-nudge" id="pomoMinDec" title="-1 min (Shift: -5)" aria-label="Decrease minutes">−</button>
+          <input type="number" id="pomoMinInput" class="pomo-min-inp" min="1" max="180" value="25" aria-label="Minutes">
+          <span class="pomo-unit">m</span>
+          <button type="button" class="pomo-nudge" id="pomoMinInc" title="+1 min (Shift: +5)" aria-label="Increase minutes">+</button>
+          <button type="button" class="pomo-save" id="pomoMinSave" title="Save &amp; Apply" aria-label="Apply">
+            <svg viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.2"/></svg>
+          </button>
+        </div>
+        <span class="a c dim" id="pomoLabel" style="left:226px;top:73px;font-size:11.5px">Focus Session</span>
 
-        <span class="a pill c" id="ambientBtn" style="left:336px;top:52px;height:24px;padding:0 9px;font-size:10.5px">
+        <span class="a pill c" id="ambientBtn" style="left:344px;top:52px;height:24px;padding:0 9px;font-size:10.5px">
           <svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
           <span id="ambientTxt">Rain</span>
         </span>
 
-        <span class="a pill" id="pomoBreakBtn" style="left:138px;top:92px;width:84px">
+        <span class="a pill" id="pomoBreakBtn" style="left:132px;top:92px;width:74px">
           <svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg>
           <span id="pomoBreakTxt">Break</span>
         </span>
-        <span class="a pill primary" id="pomoToggleBtn" style="left:228px;top:92px;width:58px">
+        <span class="a pill primary" id="pomoToggleBtn" style="left:212px;top:92px;width:54px">
           <svg id="pomoPlaySvg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </span>
-        <span class="a pill" id="pomoFocusBtn" style="left:292px;top:92px;width:86px">
+        <button type="button" class="a pill pomo-reset-btn" id="pomoResetBtn" title="Reset Timer" aria-label="Reset Timer" style="left:272px;top:92px;width:28px;padding:0">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <span class="a pill" id="pomoFocusBtn" style="left:306px;top:92px;width:76px">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
           <span id="pomoFocusTxt">Focus</span>
         </span>

@@ -1234,6 +1234,42 @@ fn sync_widget_data(
 }
 
 #[tauri::command]
+fn set_pomo_durations(
+    app: AppHandle,
+    state: State<'_, SharedState>,
+    focus_min: Option<u32>,
+    break_min: Option<u32>,
+) {
+    let snapshot = {
+        let mut cfg = state.0.config.lock().unwrap();
+        if let Some(f) = focus_min {
+            cfg.pomo_minutes = f.clamp(1, 180);
+        }
+        if let Some(b) = break_min {
+            cfg.pomo_break_minutes = b.clamp(1, 60);
+        }
+        save_config_to_disk(&cfg);
+        cfg.clone()
+    };
+    let _ = app.emit("config-updated", snapshot);
+}
+
+#[tauri::command]
+fn reset_pomo_timer(app: AppHandle, state: State<'_, SharedState>, restore_defaults: Option<bool>) {
+    if restore_defaults.unwrap_or(false) {
+        let snapshot = {
+            let mut cfg = state.0.config.lock().unwrap();
+            cfg.pomo_minutes = 25;
+            cfg.pomo_break_minutes = 5;
+            save_config_to_disk(&cfg);
+            cfg.clone()
+        };
+        let _ = app.emit("config-updated", snapshot);
+    }
+    let _ = app.emit("pomo-reset", ());
+}
+
+#[tauri::command]
 fn set_lyrics_pinned(app: AppHandle, state: State<'_, SharedState>, pinned: bool) {
     let snapshot = {
         let mut cfg = state.0.config.lock().unwrap();
@@ -2465,6 +2501,8 @@ pub fn run() {
             set_notch_text_input,
             sync_widget_data,
             set_lyrics_pinned,
+            set_pomo_durations,
+            reset_pomo_timer,
             set_calendar_data,
             get_current_media,
             media_action,

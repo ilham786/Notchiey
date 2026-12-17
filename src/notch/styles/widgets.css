@@ -162,7 +162,63 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
 
 /* POMODORO & WATER */
 .pomo-wrap { left: 82px; top: 76px; width: 72px; height: 72px; transform: translate(-50%, -50%); display: grid; place-items: center; }
-#pomoTime { font-family: var(--ui-display); font-variant-numeric: tabular-nums; }
+#pomoTime {
+  font-family: var(--ui-display); font-variant-numeric: tabular-nums;
+  cursor: pointer; padding: 2px 10px; border-radius: 12px;
+  transition: background-color .16s ease, transform .18s var(--spring-pop), text-shadow .18s ease;
+}
+#pomoTime:hover {
+  background-color: rgba(255, 255, 255, .07);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c1) 45%, transparent);
+}
+#pomoTime:active { transform: translate(-50%, -50%) scale(.96); }
+.l-pomo.is-editing #pomoTime { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.9); }
+
+.pomo-edit {
+  display: flex; align-items: center; gap: 4px;
+  height: 32px; padding: 0 5px; border-radius: 99px;
+  background: var(--well-bg);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c1) 45%, rgba(255, 255, 255, .14)),
+    0 6px 16px -6px rgba(0, 0, 0, .55);
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, -50%) scale(.9);
+  transition: opacity .16s ease, transform .2s var(--spring-pop);
+  z-index: 6;
+}
+.l-pomo.is-editing .pomo-edit {
+  opacity: 1; pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.pomo-nudge {
+  border: 0; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; padding: 0;
+  font: 700 13px/1 var(--ui); color: var(--ink);
+  background: rgba(255, 255, 255, .09);
+  transition: background-color .14s ease, transform .14s ease;
+}
+.pomo-nudge:hover { background: rgba(255, 255, 255, .2); }
+.pomo-nudge:active { transform: scale(.9); }
+.pomo-min-inp {
+  width: 38px; height: 22px; border: 0; outline: none; background: transparent;
+  text-align: center; color: #fff; user-select: text;
+  font: 700 14px/1 var(--ui-display); font-variant-numeric: tabular-nums;
+}
+.pomo-min-inp::-webkit-outer-spin-button,
+.pomo-min-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pomo-unit { font: 600 10.5px/1 var(--ui); color: var(--ink-3); margin-left: -3px; margin-right: 2px; }
+.pomo-save {
+  border: 0; width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; padding: 0;
+  background: var(--hy-milk); color: var(--hy-ink);
+  transition: transform .16s var(--spring-pop);
+}
+.pomo-save:hover { transform: scale(1.06); }
+.pomo-save svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+
+.pomo-reset-btn { border: 0; }
+.pomo-reset-btn svg { transition: transform .36s var(--spring-pop); }
+.pomo-reset-btn.spin svg { transform: rotate(-360deg); }
 #pomoRingArc { transition: stroke-dashoffset .8s linear; }
 
 .pill, .wbtn {
@@ -1153,6 +1209,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 4.5px;
@@ -1161,6 +1218,7 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   scrollbar-color: rgba(255, 255, 255, .22) transparent;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+  transition: transform .14s cubic-bezier(.22, 1, .36, 1);
 }
 .notif-list::-webkit-scrollbar { width: 3px; }
 .notif-list::-webkit-scrollbar-thumb {
@@ -1735,9 +1793,11 @@ svg.ctl.js-play-icon.pop { animation: mmPop .38s var(--spring-pop); }
   gap: 5px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 1px 2px 4px 0;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, .2) transparent;
+  transition: transform .14s cubic-bezier(.22, 1, .36, 1);
 }
 .sc-grid::-webkit-scrollbar { width: 3px; }
 .sc-grid::-webkit-scrollbar-thumb {
