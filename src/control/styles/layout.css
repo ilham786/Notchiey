@@ -153,6 +153,39 @@ html.ctrl-maximized .win-resize-edge { display: none; }
 }
 .nav-ico svg { width: 13px; height: 13px; stroke: rgba(255, 255, 255, .86); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-item.active .nav-ico svg { stroke: var(--hy-ink-accent); }
+.nav-upd-dot {
+  margin-left: auto; padding: 2px 6.5px; border-radius: 99px;
+  font: 750 8.5px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase;
+  background: var(--c1); color: var(--on-accent);
+  box-shadow: 0 0 10px -2px color-mix(in srgb, var(--c1) 65%, transparent);
+}
+.nav-item.active .nav-upd-dot {
+  background: var(--on-accent); color: #f1f5f9;
+}
+.ver-pill.has-upd {
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--c1), var(--c3));
+  box-shadow: 0 0 12px -3px color-mix(in srgb, var(--c1) 65%, transparent);
+  font-weight: 700;
+}
+.hdr-upd-btn {
+  gap: 7px !important;
+  background: color-mix(in srgb, var(--c1) 20%, var(--btn-surface)) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c1) 48%, rgba(255, 255, 255, .14)),
+    0 4px 14px -6px color-mix(in srgb, var(--c1) 55%, transparent) !important;
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+}
+.hdr-upd-btn:hover {
+  background: color-mix(in srgb, var(--c1) 30%, var(--btn-surface-hover)) !important;
+}
+.hdr-upd-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+  flex-shrink: 0;
+}
 
 .sidebar-footer {
   margin-top: auto; padding: 10px 6px 2px;

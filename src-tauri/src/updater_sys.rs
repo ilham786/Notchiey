@@ -10,7 +10,19 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 #[cfg(windows)]
 use crate::config::is_packaged_app;
 #[cfg(windows)]
-use crate::window_manager::{restore_all_notch_wndprocs, show_control_center_safe};
+use crate::window_manager::{
+    restore_all_notch_wndprocs, show_control_center_safe, UPDATE_POPUP_OPEN,
+};
+
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetTickCount64() -> u64;
+}
+
+const AUTO_CHECK_INTERVAL_SECS: u64 = 24 * 3600;
+const BOOT_QUIET_UPTIME_MS: u64 = 10 * 60 * 1000;
+const POST_LAUNCH_SETTLE_SECS: u64 = 120;
 
 #[derive(Clone, Serialize, Debug)]
 pub struct UpdateStatusPayload {
@@ -171,17 +183,18 @@ pub async fn run_check(
                 .date
                 .map(|d| format!("{:04}-{:02}-{:02}", d.year(), d.month() as u8, d.day()))
                 .unwrap_or_default();
+            let now_ts = unix_now();
 
             if let Ok(mut cache) = updater_state.0.pending_update.lock() {
                 *cache = Some(update);
             }
 
-            let skipped_ver = shared_cfg
-                .0
-                .config
-                .lock()
-                .map(|c| c.skipped_update_version.clone())
-                .unwrap_or_default();
+            let (skipped_ver, dismissed_ts) = {
+                let mut cfg = shared_cfg.0.config.lock().unwrap();
+                cfg.last_auto_update_check_ts = now_ts;
+                save_config_to_disk(&cfg);
+                (cfg.skipped_update_version.clone(), cfg.last_update_dismissed_ts)
+            };
 
             let payload = {
                 let mut st = updater_state.0.status.lock().unwrap();
@@ -194,20 +207,29 @@ pub async fn run_check(
                 st.total_bytes = 0;
                 st.progress_pct = 0;
                 st.error.clear();
-                st.last_checked_ts = unix_now();
+                st.last_checked_ts = now_ts;
                 st.clone()
             };
 
             emit_status(&app, &payload);
-            if manual || skipped_ver != latest_ver {
+            let dismissed_recently =
+                dismissed_ts > 0 && now_ts.saturating_sub(dismissed_ts) < AUTO_CHECK_INTERVAL_SECS;
+            if manual || (skipped_ver != latest_ver && !dismissed_recently) {
+                #[cfg(windows)]
+                UPDATE_POPUP_OPEN.store(true, Ordering::SeqCst);
                 let _ = app.emit("notch-update-available", &payload);
             }
             debug_log(&format!("[updater] Update available: v{}", latest_ver));
             Ok(payload)
         }
         Ok(None) => {
+            let now_ts = unix_now();
             if let Ok(mut cache) = updater_state.0.pending_update.lock() {
                 *cache = None;
+            }
+            if let Ok(mut cfg) = shared_cfg.0.config.lock() {
+                cfg.last_auto_update_check_ts = now_ts;
+                save_config_to_disk(&cfg);
             }
             let payload = {
                 let mut st = updater_state.0.status.lock().unwrap();
@@ -220,7 +242,7 @@ pub async fn run_check(
                 st.total_bytes = 0;
                 st.progress_pct = 0;
                 st.error.clear();
-                st.last_checked_ts = unix_now();
+                st.last_checked_ts = now_ts;
                 st.clone()
             };
             emit_status(&app, &payload);
@@ -315,11 +337,13 @@ pub async fn run_install(
     emit_status(&app, &start_payload);
 
     let downloaded_acc = Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let last_pct = Arc::new(std::sync::atomic::AtomicU8::new(255));
     let last_emit = Arc::new(Mutex::new(Instant::now() - Duration::from_secs(1)));
 
     let app_p = app.clone();
     let st_p = updater_state.clone();
     let acc_p = downloaded_acc.clone();
+    let pct_p = last_pct.clone();
     let last_p = last_emit.clone();
 
     let app_f = app.clone();
@@ -336,18 +360,20 @@ pub async fn run_install(
                 } else {
                     0
                 };
+                let prev_pct = pct_p.load(Ordering::Relaxed);
                 let should_emit = last_p
                     .lock()
                     .map(|mut t| {
-                        if t.elapsed() >= Duration::from_millis(110) || pct == 100 {
+                        if pct == 100 || (pct != prev_pct && t.elapsed() >= Duration::from_millis(200)) {
                             *t = Instant::now();
                             true
                         } else {
                             false
                         }
                     })
-                    .unwrap_or(true);
+                    .unwrap_or(false);
                 if should_emit {
+                    pct_p.store(pct, Ordering::Relaxed);
                     let snap = {
                         let mut st = st_p.0.status.lock().unwrap();
                         st.downloaded_bytes = total_dl;
@@ -374,6 +400,10 @@ pub async fn run_install(
     updater_state.0.busy.store(false, Ordering::SeqCst);
 
     if let Err(err) = res {
+        // Clear stale cached handle so a retry cleanly fetches fresh metadata
+        if let Ok(mut cache) = updater_state.0.pending_update.lock() {
+            *cache = None;
+        }
         let msg = friendly_update_error(&err.to_string());
         debug_log(&format!("[updater] Install failed: {}", err));
         let payload = {
@@ -390,8 +420,17 @@ pub async fn run_install(
 }
 
 #[tauri::command]
-pub fn get_update_status(updater_state: State<'_, SharedUpdaterState>) -> UpdateStatusPayload {
-    updater_state.0.status.lock().unwrap().clone()
+pub fn get_update_status(
+    shared_cfg: State<'_, SharedState>,
+    updater_state: State<'_, SharedUpdaterState>,
+) -> UpdateStatusPayload {
+    let mut snap = updater_state.0.status.lock().unwrap().clone();
+    if snap.last_checked_ts == 0 {
+        if let Ok(cfg) = shared_cfg.0.config.lock() {
+            snap.last_checked_ts = cfg.last_auto_update_check_ts;
+        }
+    }
+    snap
 }
 
 #[tauri::command]
@@ -419,14 +458,23 @@ pub async fn install_app_update(
 }
 
 #[tauri::command]
+pub fn set_update_popup_open(open: bool) {
+    #[cfg(windows)]
+    UPDATE_POPUP_OPEN.store(open, Ordering::SeqCst);
+}
+
+#[tauri::command]
 pub fn skip_update_version(
     app: AppHandle,
     shared_cfg: State<'_, SharedState>,
     version: String,
 ) {
+    #[cfg(windows)]
+    UPDATE_POPUP_OPEN.store(false, Ordering::SeqCst);
     let snapshot = {
         let mut cfg = shared_cfg.0.config.lock().unwrap();
         cfg.skipped_update_version = version.trim().to_string();
+        cfg.last_update_dismissed_ts = unix_now();
         save_config_to_disk(&cfg);
         cfg.clone()
     };
@@ -435,7 +483,13 @@ pub fn skip_update_version(
 }
 
 #[tauri::command]
-pub fn dismiss_update_popup(app: AppHandle) {
+pub fn dismiss_update_popup(app: AppHandle, shared_cfg: State<'_, SharedState>) {
+    #[cfg(windows)]
+    UPDATE_POPUP_OPEN.store(false, Ordering::SeqCst);
+    if let Ok(mut cfg) = shared_cfg.0.config.lock() {
+        cfg.last_update_dismissed_ts = unix_now();
+        save_config_to_disk(&cfg);
+    }
     let _ = app.emit("notch-update-dismiss", ());
 }
 
@@ -445,26 +499,56 @@ pub fn spawn_auto_update_checker(
     updater_state: SharedUpdaterState,
 ) {
     std::thread::spawn(move || {
-        // Wait cleanly after cold-start so animations & media hydrate with 0 startup lag
-        std::thread::sleep(Duration::from_secs(14));
+        // After PC boot: stay quiet at least until 10 minutes of OS uptime (min 2 min after app launch)
+        // so Windows startup remains zero-lag and non-intrusive.
+        let initial_wait_secs = {
+            #[cfg(windows)]
+            {
+                let uptime_ms = unsafe { GetTickCount64() };
+                if uptime_ms < BOOT_QUIET_UPTIME_MS {
+                    ((BOOT_QUIET_UPTIME_MS - uptime_ms) / 1000).max(POST_LAUNCH_SETTLE_SECS)
+                } else {
+                    POST_LAUNCH_SETTLE_SECS
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                POST_LAUNCH_SETTLE_SECS
+            }
+        };
+        std::thread::sleep(Duration::from_secs(initial_wait_secs));
 
         loop {
-            let enabled = shared_cfg
+            if crate::UNINSTALLING.load(Ordering::SeqCst) {
+                break;
+            }
+            let (enabled, last_ts) = shared_cfg
                 .0
                 .config
                 .lock()
-                .map(|c| c.auto_check_updates && !crate::UNINSTALLING.load(Ordering::SeqCst))
-                .unwrap_or(false);
-            if enabled {
-                let _ = tauri::async_runtime::block_on(run_check(
+                .map(|c| (c.auto_check_updates, c.last_auto_update_check_ts))
+                .unwrap_or((false, 0));
+
+            if !enabled {
+                std::thread::sleep(Duration::from_secs(4 * 3600));
+                continue;
+            }
+
+            let elapsed = unix_now().saturating_sub(last_ts);
+            if last_ts == 0 || elapsed >= AUTO_CHECK_INTERVAL_SECS {
+                let res = tauri::async_runtime::block_on(run_check(
                     app.clone(),
                     shared_cfg.clone(),
                     updater_state.clone(),
                     false,
                 ));
+                // If offline/transient error, silently retry after 30 minutes; once checked today, sleep up to 6h slices.
+                let next_wait = if res.is_ok() { 6 * 3600 } else { 1800 };
+                std::thread::sleep(Duration::from_secs(next_wait));
+            } else {
+                let remaining = AUTO_CHECK_INTERVAL_SECS.saturating_sub(elapsed);
+                std::thread::sleep(Duration::from_secs(remaining.clamp(60, 6 * 3600)));
             }
-            // Re-check quietly every 12 hours while running in tray
-            std::thread::sleep(Duration::from_secs(12 * 3600));
         }
     });
 }
@@ -478,7 +562,7 @@ pub fn spawn_tray_update_check(app: &AppHandle) {
     let app_f = app_c.clone();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(240));
-        let _ = app_f.emit("control-focus-tab", "about".to_string());
+        let _ = app_f.emit("control-focus-tab", "updates".to_string());
         let _ = tauri::async_runtime::block_on(run_check(app_c, cfg_c, upd_c, true));
     });
 }

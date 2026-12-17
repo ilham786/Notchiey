@@ -109,7 +109,14 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
 .mn[data-s="idle-lyrics"] { --w: var(--dyn-idle-lyr-w, 340px); --h: 32px; --r: 15px; --e: 10px; }
 .mn[data-s="peek"]        { --w: 320px; --h: 62px; --r: 19px; --e: 13px; }
 .mn[data-s="notif-peek"]  { --w: 352px; --h: 68px; --r: 22px; --e: 14px; }
-.mn[data-s="update"]      { --w: 406px; --h: 112px; --r: 26px; --e: 16px; }
+.mn[data-s="update"]      {
+  --w: 406px; --h: 112px; --r: 26px; --e: 16px;
+  transition:
+    width .22s cubic-bezier(.22, 1, .36, 1),
+    height .22s cubic-bezier(.22, 1, .36, 1),
+    border-radius .18s ease,
+    margin-top .18s ease;
+}
 .mn[data-s="position"]    { --w: 344px; --h: 92px; --r: 22px; --e: 14px; }
 .mn[data-s="home"]        { --w: 500px; --h: 192px; --r: 30px; --e: 18px; }
 .mn[data-s="home"].home-no-quote                { --w: 500px; --h: 158px; }
@@ -236,7 +243,7 @@ html.mm-paused *, html.mm-paused *::before, html.mm-paused *::after {
   pointer-events: auto;
 }
 .mn[data-s="minimal"] * { animation-play-state: paused !important; }
-.mn:is([data-s="pet"], [data-s="idle"], [data-s="live"], [data-s="idle-lyrics"]) :is(.l-home, .l-music, .l-lyrics, .l-water, .l-system, .l-shelf, .l-shortcuts) * {
+.mn:is([data-s="pet"], [data-s="idle"], [data-s="live"], [data-s="idle-lyrics"], [data-s="update"], [data-s="position"]) :is(.l-home, .l-music, .l-lyrics, .l-water, .l-system, .l-shelf, .l-shortcuts) * {
   animation-play-state: paused !important;
 }
 

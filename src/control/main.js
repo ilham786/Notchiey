@@ -17,7 +17,7 @@ const VERSION_MANIFEST_URL =
 
 let currentCfg = null;
 let monitors = [];
-let appVersion = "3.1.3";
+let appVersion = "3.1.4";
 let logoDataUrl = "";
 let selfSaveTimer = null;
 let ignoreNextExternal = 0;
@@ -316,6 +316,33 @@ function applyBannerFromStatus(p) {
   const titleEl = document.getElementById("updateBannerTitle");
   const subEl = document.getElementById("updateBannerSub");
   const btn = document.getElementById("updateBannerBtn");
+  const hdrBtn = document.getElementById("hdrUpdateBtn");
+  const hdrTxt = document.getElementById("hdrUpdateTxt");
+  const navDot = document.getElementById("navUpdDot");
+  const verPill = document.getElementById("hdrVerPill");
+
+  const hasAvail = !!(p && !p.is_msix && (p.status === "available" || p.status === "downloading" || p.status === "installing") && p.latest_version);
+  if (hdrBtn) {
+    if (hasAvail) {
+      const pct = Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
+      hdrTxt.textContent =
+        p.status === "installing"
+          ? t("upd.installing")
+          : p.status === "downloading"
+            ? `${t("upd.downloading")} ${pct}%`
+            : `${t("upd.hdr_badge")} · v${p.latest_version}`;
+      hdrBtn.style.display = "inline-flex";
+      hdrBtn.onclick = () => router.focusTab("updates");
+    } else {
+      hdrBtn.style.display = "none";
+    }
+  }
+  if (navDot) navDot.style.display = hasAvail ? "inline-flex" : "none";
+  if (verPill) {
+    verPill.classList.toggle("has-upd", hasAvail);
+    verPill.textContent = hasAvail ? `v${appVersion} → v${p.latest_version}` : `v${appVersion}`;
+  }
+
   document.querySelectorAll(".js-upd-card").forEach((card) => {
     if (typeof card._syncUpdUI === "function") {
       card._syncUpdUI(p);

@@ -2511,6 +2511,7 @@ pub fn run() {
             updater_sys::install_app_update,
             updater_sys::skip_update_version,
             updater_sys::dismiss_update_popup,
+            updater_sys::set_update_popup_open,
         ])
         .run(tauri::generate_context!());
 

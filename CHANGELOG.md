@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.4] — 2026-12-17
+### Fixed & Improved
+- **Instant Clickable & Lag-Free Notch Update Popup (`UPDATE_POPUP_OPEN` + GPU Bar):** Fixed click-through (`WS_EX_TRANSPARENT`) trap & hover capture conflicts in `poller.rs` so **Update Now**, **Later**, and **Skip** work cleanly on the very first click; paused background page animations during update popups, switched progress fill to GPU `transform: scaleX(...)`, and surfaced clear errors instead of silent hangs.
+- **Settings Topbar & Sidebar Update Indicators:** Added `#hdrUpdateBtn` (**Update Available · vX.Y.Z**) right in the Control Center topbar, a **New** badge on the **Updates** nav item, and live highlighting on the sidebar version pill whenever a newer published release is ready.
+- **Smart Non-Intrusive Background Check Schedule:** After PC boot, Notchiey waits quietly until ~10 minutes of OS uptime (or 2 minutes after late app launch), checks GitHub Releases silently at most **once every 24 hours** (`last_auto_update_check_ts`), and respects **Later** (`last_update_dismissed_ts`) for 24 hours so you're never nagged repeatedly.
+
+---
+
 ## [v3.1.3] — 2026-12-17
 ### Added & Improved
 - **Eye-Comfort `Minimal Slate` Default Palette & Balanced Glass (`0.78` Acrylic):** Replaced the high-glare pink/lavender washed-out defaults with calm brushed slate-silver (`#8FA8C8`, `#A7B5C9`, `#7EB8DA`), softened text/card contrast, neutralized card frost, and added `ui_comfort_migrated` so legacy untouched `0.42` dusk configs upgrade cleanly.

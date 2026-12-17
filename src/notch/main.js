@@ -661,9 +661,10 @@ async function applyConfigData(cfg) {
 appWin.listen("notch-hover", (ev) => {
   mascot.bumpActivity();
   router.state.isHovered = !!ev.payload;
+  if (router.state.isUpdatePopup || router.state.isRepositioning) return;
   if (!router.state.isHovered) {
     router.state.isExpandedByClick = false;
-  } else if (router.state.interactionMode === "hover" && !router.state.isUpdatePopup) {
+  } else if (router.state.interactionMode === "hover") {
     router.clearPeek();
     media.syncVolumeFromSystem();
   }
@@ -680,20 +681,29 @@ const notchUpdInstallBtn = document.getElementById("notchUpdInstallBtn");
 const notchUpdProgFill = document.getElementById("notchUpdProgFill");
 const notchUpdProgTxt = document.getElementById("notchUpdProgTxt");
 let activeUpdateVer = "";
+let updLabelsSynced = false;
 
 function syncUpdatePopupLabels() {
+  updLabelsSynced = true;
   if (notchUpdKicker) notchUpdKicker.textContent = t("upd.kicker");
   if (notchUpdSkipBtn) notchUpdSkipBtn.textContent = t("upd.skip");
   if (notchUpdLaterBtn) notchUpdLaterBtn.textContent = t("upd.later");
   if (notchUpdInstallBtn) notchUpdInstallBtn.textContent = t("app.update_now");
 }
 
+function setUpdBarPct(pct) {
+  if (!notchUpdProgFill) return;
+  const ratio = Math.max(0, Math.min(1, Number(pct || 0) / 100));
+  notchUpdProgFill.style.transform = `scaleX(${ratio.toFixed(3)})`;
+}
+
 function renderNotchUpdateStatus(p) {
   if (!p) return;
-  syncUpdatePopupLabels();
+  if (!updLabelsSynced) syncUpdatePopupLabels();
   if (p.latest_version) activeUpdateVer = p.latest_version;
   if (notchUpdVer) {
-    notchUpdVer.textContent = activeUpdateVer ? `v${activeUpdateVer}` : "";
+    const verTxt = activeUpdateVer ? `v${activeUpdateVer}` : "";
+    if (notchUpdVer.textContent !== verTxt) notchUpdVer.textContent = verTxt;
   }
   const st = p.status || "idle";
   const busy = st === "downloading" || st === "installing";
@@ -701,14 +711,15 @@ function renderNotchUpdateStatus(p) {
 
   if (st === "downloading") {
     const pct = Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
-    if (notchUpdProgFill) notchUpdProgFill.style.width = `${pct}%`;
+    setUpdBarPct(Math.max(4, pct));
     if (notchUpdProgTxt) notchUpdProgTxt.textContent = `${t("upd.downloading")} ${pct}%`;
     if (notchUpdNotes) notchUpdNotes.textContent = t("upd.verifying_sub");
   } else if (st === "installing") {
-    if (notchUpdProgFill) notchUpdProgFill.style.width = "100%";
+    setUpdBarPct(100);
     if (notchUpdProgTxt) notchUpdProgTxt.textContent = t("upd.installing");
     if (notchUpdNotes) notchUpdNotes.textContent = t("upd.restarting_sub");
   } else if (st === "error") {
+    setUpdBarPct(0);
     if (notchUpdNotes) notchUpdNotes.textContent = p.error || t("upd.err_generic");
   } else if (st === "available") {
     if (notchUpdNotes) {
@@ -720,26 +731,31 @@ function renderNotchUpdateStatus(p) {
 notchUpdLaterBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
   playChime?.("water_tap");
-  invoke("dismiss_update_popup").catch(() => {});
   router.hideUpdatePopup();
+  invoke("dismiss_update_popup").catch(() => {});
 });
 
 notchUpdSkipBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
   playChime?.("water_tap");
-  if (activeUpdateVer) {
-    invoke("skip_update_version", { version: activeUpdateVer }).catch(() => {});
-  }
+  const ver = activeUpdateVer;
   router.hideUpdatePopup();
+  if (ver) {
+    invoke("skip_update_version", { version: ver }).catch(() => {});
+  }
 });
 
 notchUpdInstallBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
   playChime?.("water_tap");
   mn.classList.add("upd-busy");
-  if (notchUpdProgFill) notchUpdProgFill.style.width = "4%";
+  setUpdBarPct(4);
   if (notchUpdProgTxt) notchUpdProgTxt.textContent = `${t("upd.downloading")} 0%`;
-  invoke("install_app_update").catch(() => {});
+  invoke("install_app_update").catch((err) => {
+    mn.classList.remove("upd-busy");
+    setUpdBarPct(0);
+    if (notchUpdNotes) notchUpdNotes.textContent = String(err || t("upd.err_generic"));
+  });
 });
 
 listen("notch-update-available", (ev) => {

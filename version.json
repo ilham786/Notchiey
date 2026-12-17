@@ -1,9 +1,9 @@
 {
-    "latest_version":  "3.1.3",
+    "latest_version":  "3.1.4",
     "min_supported_version":  "1.3.0",
-    "store_latest_version":  "3.1.3",
+    "store_latest_version":  "3.1.4",
     "store_min_supported_version":  "1.3.0",
-    "release_notes":  "Update v3.1.3: Eye-comfort Minimal Slate default palette, balanced 78% Acrylic glass defaults, smooth 60fps zero-disk-write Glass slider sync, and live Notch Shell Opacity updates.",
+    "release_notes":  "Update v3.1.4: Instant clickable Notch update popup with zero hover lag, GPU progress bar, topbar/sidebar Update Ready indicator buttons in Settings, and smart 10-min boot delay + once-per-day background checks.",
     "github_download_url":  "https://github.com/ilham786/Notchiey/releases/latest",
     "store_url":  "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
 }

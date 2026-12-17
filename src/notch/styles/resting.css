@@ -577,9 +577,12 @@
   background: rgba(255, 255, 255, .12);
 }
 .upd-prog-fill {
-  display: block; height: 100%; width: 0%; border-radius: 99px;
+  display: block; height: 100%; width: 100%; border-radius: 99px;
   background: linear-gradient(90deg, var(--c1), var(--c3));
-  transition: width .14s ease-out;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform .18s ease-out;
 }
 .upd-prog-txt {
   font: 700 10.5px/1 var(--ui); font-variant-numeric: tabular-nums;

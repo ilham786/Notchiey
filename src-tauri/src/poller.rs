@@ -4,7 +4,7 @@ use crate::state::SharedState;
 use crate::window_manager::{
     set_hwnd_click_through, set_text_input_for_window, CONTROL_HWND, NOTCH_USER_HIDDEN,
     PINNED_NOTCH_HWND, SHELF_DRAG_OUT_ACTIVE, SHELF_PICKER_ACTIVE, TEXT_INPUT_HWND,
-    TEXT_INPUT_PIN_OPEN,
+    TEXT_INPUT_PIN_OPEN, UPDATE_POPUP_OPEN,
 };
 use serde::Serialize;
 use std::collections::HashMap;
@@ -1203,20 +1203,25 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                 }));
                         let hold_shelf_open = is_dragging_shelf || shelf_busy;
 
+                        let upd_popup = UPDATE_POPUP_OPEN.load(Ordering::Relaxed);
                         let expanding_hover = poll.is_hovered
                             && (!rt.interaction_mode_click
                                 || is_mouse_dragging
                                 || poll.hotkey_pinned_open);
 
                         // Pakai dimensi asli yang dikirim frontend begitu sudah masuk mode expand (>= 90px)
-                        let effective_w = if is_dragging_shelf {
+                        let effective_w = if upd_popup {
+                            inst.hitbox.active_width.max(406)
+                        } else if is_dragging_shelf {
                             inst.hitbox.active_width.max(420)
                         } else if expanding_hover && inst.hitbox.active_height < 90 {
                             inst.hitbox.active_width.max(420)
                         } else {
                             inst.hitbox.active_width
                         };
-                        let effective_h = if is_dragging_shelf {
+                        let effective_h = if upd_popup {
+                            inst.hitbox.active_height.max(120)
+                        } else if is_dragging_shelf {
                             inst.hitbox.active_height.max(140)
                         } else if expanding_hover && inst.hitbox.active_height < 90 {
                             inst.hitbox.active_height.max(140)
@@ -1374,14 +1379,16 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                         false,
                                     );
                                 }
-                                if let Ok(mut map) = state.0.notches.lock() {
-                                    if let Some(entry) = map.get_mut(&inst.label) {
-                                        entry.hitbox.active_width =
-                                            entry.hitbox.resting_width.max(155);
-                                        entry.hitbox.active_height = 32;
+                                if !upd_popup {
+                                    if let Ok(mut map) = state.0.notches.lock() {
+                                        if let Some(entry) = map.get_mut(&inst.label) {
+                                            entry.hitbox.active_width =
+                                                entry.hitbox.resting_width.max(155);
+                                            entry.hitbox.active_height = 32;
+                                        }
                                     }
+                                    let _ = app.emit_to(&inst.label, "notch-hover", false);
                                 }
-                                let _ = app.emit_to(&inst.label, "notch-hover", false);
                             }
                         }
 
@@ -1393,13 +1400,14 @@ pub fn start_poller(app: AppHandle, state: SharedState) {
                                     <= notch_center_x + scale_px(effective_w / 2 + CAPTURE_PAD_X)
                                 && pt.y >= win_rect.top - scale_px(CAPTURE_PAD_TOP)
                                 && pt.y <= win_rect.top + scale_px(effective_h + CAPTURE_PAD_BOTTOM);
-                        let want_capture = poll.is_hovered
-                            && !picker_active
-                            && (over_notch
-                                || (!drag_out_active && is_mouse_dragging)
-                                || is_dragging_shelf
-                                || typing_here
-                                || poll.hotkey_pinned_open);
+                        let want_capture = !picker_active
+                            && ((upd_popup && over_notch)
+                                || (poll.is_hovered
+                                    && (over_notch
+                                        || (!drag_out_active && is_mouse_dragging)
+                                        || is_dragging_shelf
+                                        || typing_here
+                                        || poll.hotkey_pinned_open)));
                         if want_capture != poll.captured {
                             poll.captured = want_capture;
                             set_hwnd_click_through(hwnd, !want_capture);

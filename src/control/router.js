@@ -272,6 +272,7 @@ export function createRouter(getContext) {
       btn.innerHTML = `
         <span class="nav-ico"><svg viewBox="0 0 24 24">${route.icon}</svg></span>
         <span>${t(route.titleKey)}</span>
+        ${route.id === "updates" ? `<span class="nav-upd-dot" id="navUpdDot" style="display:none">New</span>` : ""}
       `;
       btn.addEventListener("click", () => {
         if (route.id === activeId && !searchQuery) return;

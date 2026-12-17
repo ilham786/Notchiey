@@ -671,6 +671,7 @@ export function createNotchRouter(mn) {
     }
     state.isExpandedByClick = false;
     state.isUpdatePopup = true;
+    invoke("set_update_popup_open", { open: true }).catch(() => {});
     clearPeek();
     renderActivePage();
   }
@@ -678,6 +679,7 @@ export function createNotchRouter(mn) {
   function hideUpdatePopup() {
     if (!state.isUpdatePopup) return;
     state.isUpdatePopup = false;
+    invoke("set_update_popup_open", { open: false }).catch(() => {});
     renderActivePage();
   }
 

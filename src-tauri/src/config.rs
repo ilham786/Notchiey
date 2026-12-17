@@ -273,6 +273,10 @@ pub struct AppConfig {
     pub skipped_update_version: String,
     #[serde(default)]
     pub ui_comfort_migrated: bool,
+    #[serde(default)]
+    pub last_auto_update_check_ts: u64,
+    #[serde(default)]
+    pub last_update_dismissed_ts: u64,
 }
 
 impl Default for AppConfig {
@@ -395,6 +399,8 @@ impl Default for AppConfig {
             auto_check_updates: true,
             skipped_update_version: String::new(),
             ui_comfort_migrated: true,
+            last_auto_update_check_ts: 0,
+            last_update_dismissed_ts: 0,
         }
     }
 }
