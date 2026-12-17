@@ -1,6 +1,6 @@
 # Notchiey — Project Memory & Architecture Map
 
-> **Current Version:** `3.1.5` (tag `v3.1.5`, released `2026-12-18`)
+> **Current Version:** `3.1.6` (tag `v3.1.6`, released `2026-12-18`)
 > **Repository:** `https://github.com/ilham786/Notchiey` | **Website:** `https://notchiey.vercel.app`
 > **Stack:** Tauri v2 (`2.x`) · Rust (`edition 2021`) · Windows Win32 (`windows` crate) · Vanilla ES Modules (zero frontend bundler)
 
@@ -56,7 +56,9 @@
 ### Auto-Updater Architecture (`v3.1.1+`)
 1. **Plugin:** `tauri-plugin-updater` (`"2"`) + `@tauri-apps/plugin-updater`, permission `"updater:default"` in `src-tauri/capabilities/default.json` (covering `"notch*"` and `"control"`). No unused `desktop.json` targeting `"main"`.
 2. **Endpoint & Security:**
-   - `endpoints`: `["https://github.com/ilham786/Notchiey/releases/latest/download/latest.json"]`
+   - `endpoints`: `["https://notchiey.vercel.app/latest.json", "https://github.com/ilham786/Notchiey/releases/latest/download/latest.json"]`
+   - `Notchiey website/api/latest.js` + `vercel.json` rewrite serve the latest signed release asset from Vercel Edge with zero GH bot commits.
+   - `updater_sys.rs` binds IPv4 sockets first (`12s` connect, `45s` idle read, `1800s` download cap) with dual-stack fallback so ISP IPv6 blackholes never stall checks or kill `288 MB` downloads.
    - `requireSignedVersion: true` (prevents downgrade attacks via signed version metadata).
    - `windows.installMode: "passive"` (runs NSIS silently `/P /UPDATE /R`).
    - Private Ed25519 key lives **outside** repo at `C:\Users\Lenovo\.tauri\notchiey.key` and in GitHub Secret `TAURI_SIGNING_PRIVATE_KEY`.

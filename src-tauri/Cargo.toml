@@ -1,6 +1,6 @@
 [package]
 name = "notchiey"
-version = "3.1.5"
+version = "3.1.6"
 license = "MIT"
 description = "Notchiey - Living Notch for Windows"
 authors = ["ILHAM FAROOQUE <ilhamfarooque786@gmail.com>"]

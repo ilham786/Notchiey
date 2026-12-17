@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build & publish (e.g. v3.1.5)"
+        description: "Release tag to build & publish (e.g. v3.1.6)"
         required: false
-        default: "v3.1.5"
+        default: "v3.1.6"
 
 permissions:
   contents: write
@@ -136,6 +136,7 @@ jobs:
           body: |
             ### What's New in Notchiey ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
+            - **Rock-Solid Updater Networking & 30-Min Download Window:** Fixed `error sending request` timeouts and stalled IPv6 routes via IPv4-first sockets (with dual-stack fallback), added fast `notchiey.vercel.app/latest.json` Edge relay, and removed the 20s full-download timeout cap.
             - **Double-Click Pomodoro Editor & Reset:** Double-click the Notch timer (`25:00`) to adjust Focus/Break minutes inline (`−` / numeric entry / `+` / `✓`) synced straight to Settings, plus quick **Reset Timer** controls in both the Notch (`↺`) and **Settings → Productivity**.
             - **Smart Scroll-Lock (Notifications & Shortcuts):** Vertical wheel scrolling stays locked inside the Notifications list and Shortcuts grid until your cursor moves outside, preventing accidental section jumps.
             - **Snappy, Clickable Notch Update Popup & GPU Progress Bar:** Fixed click-through hit-testing (`UPDATE_POPUP_OPEN`) so **Update Now**, **Later**, and **Skip** respond instantly with zero hover lag, GPU-accelerated `scaleX` progress bar, and clean retry/error feedback.

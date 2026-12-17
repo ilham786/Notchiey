@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.6] — 2026-12-18
+### Fixed & Improved
+- **IPv4-First Updater + Dual-Stack Fallback (`updater_sys.rs`):** Fixed `error sending request for url` caused by stalled ISP IPv6 routing to `release-assets.githubusercontent.com` by binding IPv4 sockets cleanly (`12s` connect / `45s` idle read) with automatic dual-stack fallback.
+- **30-Minute Download Window (Fixed 20s Timeout Abort):** Separated connect/idle timeouts from total request duration (`1800s` max), ensuring `288 MB` installers complete downloading over any connection speed before Ed25519 signature verification.
+- **Fast Vercel CDN `/latest.json` Relay (`Notchiey website/api/latest.js`):** Added `https://notchiey.vercel.app/latest.json` as primary manifest endpoint (backed by Vercel Edge cache) with GitHub Releases `latest.json` as fallback.
+
+---
+
 ## [v3.1.5] — 2026-12-18
 ### Added & Improved
 - **Double-Click Pomodoro Duration Editor & Reset Control:** Double-clicking `#pomoTime` opens a tactile inline pill editor (`−` / minutes / `+` / `✓`) supporting keyboard entry (`set_notch_text_input`), `Shift` `±5m` nudges, and persistent sync to Settings via `set_pomo_durations`.

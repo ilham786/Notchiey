@@ -111,6 +111,30 @@ fn friendly_update_error(raw: &str) -> String {
     raw.chars().take(160).collect()
 }
 
+fn build_updater_instance(
+    app: &AppHandle,
+    force_ipv4: bool,
+    total_timeout_secs: u64,
+) -> Result<tauri_plugin_updater::Updater, String> {
+    app.updater_builder()
+        .timeout(Duration::from_secs(total_timeout_secs))
+        .configure_client(move |mut cb| {
+            cb = cb
+                .connect_timeout(Duration::from_secs(12))
+                .read_timeout(Duration::from_secs(45));
+            if force_ipv4 {
+                cb = cb.local_address(Some(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED)));
+            }
+            cb
+        })
+        .on_before_exit(|| {
+            #[cfg(windows)]
+            restore_all_notch_wndprocs();
+        })
+        .build()
+        .map_err(|e| format!("{:#}", e))
+}
+
 pub async fn run_check(
     app: AppHandle,
     shared_cfg: SharedState,
@@ -160,18 +184,20 @@ pub async fn run_check(
     };
     emit_status(&app, &checking_payload);
 
-    let builder = app
-        .updater_builder()
-        .timeout(Duration::from_secs(20))
-        .on_before_exit(|| {
-            #[cfg(windows)]
-            restore_all_notch_wndprocs();
-        });
-
-    let check_res = match builder.build() {
-        Ok(updater) => updater.check().await,
+    // Try IPv4 first (bypasses stalled ISP IPv6 routes on release-assets.githubusercontent.com),
+    // falling back automatically to default dual-stack networking if needed.
+    // Note: total timeout applies ONLY to metadata check here; run_install uses a generous 30m cap.
+    let mut check_res = match build_updater_instance(&app, true, 1800) {
+        Ok(updater) => updater.check().await.map_err(|e| format!("{:#}", e)),
         Err(e) => Err(e),
     };
+    if check_res.is_err() {
+        if let Ok(fallback_updater) = build_updater_instance(&app, false, 1800) {
+            if let Ok(res_dual) = fallback_updater.check().await {
+                check_res = Ok(res_dual);
+            }
+        }
+    }
 
     updater_state.0.busy.store(false, Ordering::SeqCst);
 
@@ -249,7 +275,7 @@ pub async fn run_check(
             Ok(payload)
         }
         Err(err) => {
-            let raw = err.to_string();
+            let raw = err;
             debug_log(&format!("[updater] Check error (manual={}): {}", manual, raw));
             let msg = friendly_update_error(&raw);
             let payload = {
@@ -291,17 +317,18 @@ pub async fn run_install(
     let update = match cached_update {
         Some(u) => u,
         None => {
-            let updater = app
-                .updater_builder()
-                .timeout(Duration::from_secs(20))
-                .on_before_exit(|| {
-                    #[cfg(windows)]
-                    restore_all_notch_wndprocs();
-                })
-                .build()
-                .map_err(|e| friendly_update_error(&e.to_string()))?;
-
-            match updater.check().await {
+            let mut res = match build_updater_instance(&app, true, 1800) {
+                Ok(updater) => updater.check().await.map_err(|e| format!("{:#}", e)),
+                Err(e) => Err(e),
+            };
+            if res.is_err() {
+                if let Ok(fallback_updater) = build_updater_instance(&app, false, 1800) {
+                    if let Ok(res_dual) = fallback_updater.check().await {
+                        res = Ok(res_dual);
+                    }
+                }
+            }
+            match res {
                 Ok(Some(u)) => u,
                 Ok(None) => {
                     updater_state.0.busy.store(false, Ordering::SeqCst);
@@ -309,7 +336,7 @@ pub async fn run_install(
                 }
                 Err(e) => {
                     updater_state.0.busy.store(false, Ordering::SeqCst);
-                    let msg = friendly_update_error(&e.to_string());
+                    let msg = friendly_update_error(&e);
                     let payload = {
                         let mut st = updater_state.0.status.lock().unwrap();
                         st.status = "error".to_string();

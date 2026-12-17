@@ -4,5 +4,11 @@
   "buildCommand": "",
   "outputDirectory": "Notchiey website",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/latest.json",
+      "destination": "/api/latest"
+    }
+  ]
 }

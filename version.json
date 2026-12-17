@@ -1,9 +1,9 @@
 {
-    "latest_version":  "3.1.5",
+    "latest_version":  "3.1.6",
     "min_supported_version":  "1.3.0",
-    "store_latest_version":  "3.1.5",
+    "store_latest_version":  "3.1.6",
     "store_min_supported_version":  "1.3.0",
-    "release_notes":  "Update v3.1.5: Double-click Pomodoro timer to edit durations inline, Reset Timer button in Notch \u0026 Productivity settings, and smart Scroll-Lock for Notifications \u0026 Shortcuts lists.",
+    "release_notes":  "Update v3.1.6: Fixed updater network timeout \u0026 ISP IPv6 stalls using IPv4-first sockets, 30-minute download window, and Vercel CDN /latest.json relay.",
     "github_download_url":  "https://github.com/ilham786/Notchiey/releases/latest",
     "store_url":  "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
 }
