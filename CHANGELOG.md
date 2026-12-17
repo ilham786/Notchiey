@@ -1,0 +1,65 @@
+# Changelog
+
+All notable releases of **Notchiey** are documented in this file.
+
+---
+
+## [v3.1.1] — 2026-12-17
+### Added
+- **Cryptographically Signed In-App Auto-Updater (`tauri-plugin-updater` v2):**
+  - Automatic staggered background update check (~14s after startup + every 12 hours), configurable via **Auto-Check for Updates**.
+  - Dedicated interactive **Notch Update Popup** (`.l-update` / `data-s="update"`) with version badge, release notes, **Update Now**, **Later**, **Skip**, and live download/install percentage bar.
+  - **Control Center → About → Software Updates** card (`#aboutUpdateCard`) synced in real time with the top update banner.
+  - System Tray **Check for Updates** menu item (multilingual fallback ready).
+  - Ed25519 signature + `requireSignedVersion` verification, MSIX packaging guard, and clean pre-exit Win32 `WndProc` restoration.
+- **Automated Signed CI Releases:** Updated `.github/workflows/release.yml` to sign NSIS installers and publish BOM-free `latest.json`, `*_x64-setup.exe.sig`, `*_x64-setup.exe`, and `SHA256SUMS.txt`.
+- **AI Agent Context & Release Tooling:** Added `AGENTS.md`, `.agent/MEMORY.md`, `CHANGELOG.md`, and `.agent/bump-version.ps1`.
+
+---
+
+## [v3.1.0] — 2026-12-16
+### Added & Improved
+- **5-Second Hold-to-Dock (Left · Center · Right):** Synchronized OS placement without config-rebuild stutter.
+- **Minimal `4.5px` Stealth Hide & Adaptive Home Hub:** Minimal sliver collapse plus centered middle Recent Windows Apps bar when the motivational quote is hidden.
+- **4-Step Interactive Onboarding Tour & Larger Control Center:** First-launch customization tour (`980×680` default Settings size).
+- **Celestial File Shelf Overhaul:** Multi-file OLE drag-in/out (`SHDoDragDrop`), STA native File Picker, `Add` & `Paste` pills, Explorer `Copy as path` support, `Ctrl+A` / `Delete`.
+- **Optional Cursor Eye-Tracking & Compositor Optimization:** Real-time cursor tracking for Neko, Mochi, and Kitsune mascots (off by default), boot `t()` initialization fix, paused hidden keyframes, and `WHY_NOTCHIEY.md`.
+
+---
+
+## [v3.0.2] — 2026-12-14
+### Fixed
+- Fixed GitHub Actions release workflow conditional step syntax in `.github/workflows/release.yml`.
+
+---
+
+## [v3.0.1] — 2026-12-14
+### Changed & Fixed
+- Enabled **Start with Windows** by default (respecting user toggle off) and defaulted calendar year display to off.
+- Fixed Windows uninstaller backend execution reliability.
+- Updated repository docs and Showcase website (`Notchiey website/`) for `v3.0.1`.
+
+---
+
+## [v3.0.0] — 2026-12-14
+### Added
+- Automated Windows x64 NSIS release workflow via GitHub Actions (`softprops/action-gh-release`) with SHA-256 verification and direct installer CTA on `https://notchiey.vercel.app`.
+- Liquid Glass Control Center, MIT `LICENSE`, English `PRIVACY.md`, and refreshed brand logo/icon assets.
+
+---
+
+## [v2.1.2] — 2026-12-13
+### Added
+- Initial public baseline of Notchiey on Windows (Tauri v2 + Rust + Liquid Glass UI, media/lyrics, notifications, peeks, mascots, file shelf, and shortcuts).
+
+---
+
+<!-- Release Template for Next Versions:
+## [vX.Y.Z] — YYYY-MM-DD
+### Added
+- 
+### Changed
+- 
+### Fixed
+- 
+-->
