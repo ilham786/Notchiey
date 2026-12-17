@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build & publish (e.g. v3.1.2)"
+        description: "Release tag to build & publish (e.g. v3.1.3)"
         required: false
-        default: "v3.1.2"
+        default: "v3.1.3"
 
 permissions:
   contents: write
@@ -136,6 +136,8 @@ jobs:
           body: |
             ### What's New in Notchiey ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
+            - **Eye-Comfort `Minimal Slate` Default Palette & Balanced Glass:** Replaced high-glare washed-out defaults with calm brushed slate-silver (`Minimal Slate`), deep `78%` Acrylic glass, neutral card frost, and readable matte contrast for `Backdrop: None`.
+            - **60fps Zero-Disk-Spam Glass Sliders & Fixed Notch Opacity Sync:** Lightweight `preview_glass_live` IPC (`"glass-preview"`) eliminates slider lag and fixes live **Notch Shell Opacity** updates across the Notch and Control Center.
             - **Dedicated Settings → Updates Section & Release-Only Detection:** New **Updates** tab in Control Center clearly shows whether you're running the latest published version, **Last Checked** timestamp, 1-click **Check for Updates**, and strictly verifies against published GitHub Releases (`latest.json`).
             - **Seamless Upgrades Keeping Your Data (`NSIS` Hooks):** Installer cleanly stops running instances, removes the older version without file locks, and preserves 100% of your settings, shortcuts, tasks, and File Shelf in `%AppData%\Notchiey`.
             - **Cryptographically Signed In-App Auto-Updater:** Official Ed25519-verified Tauri v2 updater with a sleek in-Notch update popup (**Update Now**, **Later**, **Skip**), live download/install progress bar, **About → Software Updates** panel, Tray **Check for Updates**, and optional automatic background checks.

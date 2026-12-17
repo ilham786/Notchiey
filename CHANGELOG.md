@@ -4,6 +4,14 @@ All notable releases of **Notchiey** are documented in this file.
 
 ---
 
+## [v3.1.3] — 2026-12-17
+### Added & Improved
+- **Eye-Comfort `Minimal Slate` Default Palette & Balanced Glass (`0.78` Acrylic):** Replaced the high-glare pink/lavender washed-out defaults with calm brushed slate-silver (`#8FA8C8`, `#A7B5C9`, `#7EB8DA`), softened text/card contrast, neutralized card frost, and added `ui_comfort_migrated` so legacy untouched `0.42` dusk configs upgrade cleanly.
+- **Zero-Disk-Write 60fps Glass Slider Preview (`preview_glass_live`):** Slider drags and custom color pickers now stream lightweight memory-only `"glass-preview"` updates at `24ms` and commit to disk once on release.
+- **Fixed Notch Shell Opacity & Backdrop Live Sync:** Added missing `notch_bg_opacity` / `bg_backdrop` tracking to `notch/main.js` (`glassSig`), added matte `data-backdrop="none"` fallback contrast, and dimmed overridden controls in **Appearance & Glass** when Solid Dark is active.
+
+---
+
 ## [v3.1.2] — 2026-12-17
 ### Added & Improved
 - **Dedicated Settings → Updates Tab & Version Pill Shortcut:** Added a clear **Updates** section in Settings (plus clickable `v3.1.2` version badge) showing whether Notchiey is **Updated / Latest Version**, **Last Checked** time, **Check for Updates**, **Update Now**, and release notes.
