@@ -26,6 +26,8 @@ $msixVersion = if ($Version -match '^\d+\.\d+\.\d+\.\d+$') { $Version } else { "
 $tauriDir = Join-Path $root "src-tauri"
 if (-not $SkipBuild) {
     Write-Host "Building Store-clean release binary (--no-default-features --features store)..."
+    $prevTauriCfg = $env:TAURI_CONFIG
+    $env:TAURI_CONFIG = '{"bundle":{"createUpdaterArtifacts":false},"plugins":{"updater":null}}'
     Push-Location $tauriDir
     try {
         & cargo build --release --no-default-features --features store
@@ -33,6 +35,7 @@ if (-not $SkipBuild) {
             throw "Store cargo build failed with exit code $LASTEXITCODE"
         }
     } finally {
+        $env:TAURI_CONFIG = $prevTauriCfg
         Pop-Location
     }
 }
