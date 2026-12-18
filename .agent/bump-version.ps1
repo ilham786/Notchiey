@@ -55,6 +55,7 @@ function Replace-InFile([string]$RelPath, [scriptblock]$Transform) {
 $escOld = [regex]::Escape($OldVersion)
 
 Replace-InFile "src-tauri\tauri.conf.json" { param($s) $s -replace """version""\s*:\s*""$escOld""", """version"": ""$Version""" }
+Replace-InFile "src-tauri\msix\Package.appxmanifest" { param($s) $s -replace "Version=""$escOld\.0""", "Version=""$Version.0""" }
 Replace-InFile "src-tauri\Cargo.toml" { param($s) $s -replace "version\s*=\s*""$escOld""", "version = ""$Version""" }
 Replace-InFile "package.json" { param($s) $s -replace """version""\s*:\s*""$escOld""", """version"": ""$Version""" }
 Replace-InFile "src\control.html" { param($s) $s -replace "v$escOld", "v$Version" }

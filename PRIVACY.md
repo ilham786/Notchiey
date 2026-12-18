@@ -1,8 +1,8 @@
 # Privacy Policy — Notchiey
 
-**Effective Date:** December 14, 2026  
+**Effective Date:** December 18, 2026  
 **Developer:** ILHAM FAROOQUE  
-**Application:** Notchiey v3.0.1 (Windows Desktop Application)
+**Application:** Notchiey v3.1.7 (Windows Desktop Application · Microsoft Store & Direct Releases)
 
 ---
 
@@ -31,7 +31,7 @@ None of the local telemetry, notification text, clipboard triggers, file shelf p
 Notchiey connects to the internet **only** for user-facing utility features when enabled:
 - **Synchronized Lyrics (`LRCLIB` & optional lyric providers):** When media is playing and lyrics are active, Notchiey sends only the **Song Title** and **Artist Name** over HTTPS (`https://lrclib.net/...`) to fetch synced lyrics.
 - **Home Hub Weather (`Open-Meteo`):** When the Home Weather widget is enabled, Notchiey queries Open-Meteo (`geocoding-api.open-meteo.com`, `api.open-meteo.com`) for your configured city, or performs a coarse city-level IP lookup (`ipwho.is` / `get.geojs.io` / `ipapi.co`) if set to automatic location. Turning off Weather in Home Screen settings disables all weather lookups.
-- **App Update Check (GitHub):** Periodically fetches `https://raw.githubusercontent.com/ilham786/Notchiey/main/version.json` to check if a newer release is available on GitHub Releases.
+- **App Update Check (Website/GitHub Builds):** Standalone desktop builds check `https://notchiey.vercel.app/latest.json` (and GitHub Releases fallback) to see if a newer signed version is published. Microsoft Store editions receive updates directly through Windows Update and the Microsoft Store with no external update checks.
 
 ### 5. Open Source Transparency & Contact
 You can audit Notchiey's entire source code on GitHub:

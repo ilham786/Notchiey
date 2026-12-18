@@ -80,6 +80,10 @@ jobs:
           }
           Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
 
+      - name: Build Unsigned Microsoft Store MSIX
+        shell: pwsh
+        run: .\.agent\build-msix.ps1
+
       - name: Generate SHA-256 Checksum & Tauri Updater Manifest
         shell: pwsh
         env:
@@ -164,3 +168,4 @@ jobs:
             src-tauri/target/release/bundle/nsis/*_x64-setup.exe.sig
             src-tauri/target/release/bundle/nsis/latest.json
             src-tauri/target/release/bundle/nsis/SHA256SUMS.txt
+            src-tauri/target/release/bundle/msix/*_x64.msix
