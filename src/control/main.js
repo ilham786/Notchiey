@@ -385,20 +385,21 @@ listen("update-status-changed", (ev) => {
 async function checkAppUpdate() {
   try {
     const channel = await invoke("get_install_channel");
+    if (channel === "msix") {
+      const st = await invoke("get_update_status");
+      applyBannerFromStatus(st);
+      return;
+    }
+
     const res = await fetch(`${VERSION_MANIFEST_URL}?t=${Date.now()}`, {
       cache: "no-store",
     });
     if (res.ok) {
       const data = await res.json();
       const targetUrl =
-        channel === "msix"
-          ? data.store_url || "ms-windows-store://pdp/?ProductId=9PNWT253Z5RL"
-          : data.github_download_url ||
-            "https://github.com/ilham786/Notchiey/releases/latest";
-      const minVer =
-        channel === "msix"
-          ? data.store_min_supported_version || "1.0.0"
-          : data.min_supported_version || "1.0.0";
+        data.github_download_url ||
+        "https://github.com/ilham786/Notchiey/releases/latest";
+      const minVer = data.min_supported_version || "1.0.0";
 
       // Only trigger forced emergency lockout from version.json; normal updates come
       // strictly from signed published GitHub Releases via updater_sys (latest.json).

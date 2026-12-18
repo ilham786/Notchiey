@@ -71,6 +71,7 @@ export function createUpdateStatusCard(ctx) {
     const progEl = updCard.querySelector(".js-upd-prog");
     const fillEl = updCard.querySelector(".js-upd-fill");
     const pctEl = updCard.querySelector(".js-upd-pct");
+    const autoRowEl = updCard.querySelector(".about-upd-auto-row");
 
     const st = p.status || "idle";
     const checkedWhen = formatCheckedTime(p.last_checked_ts);
@@ -85,8 +86,12 @@ export function createUpdateStatusCard(ctx) {
       installBtn.style.display = "none";
       notesEl.style.display = "none";
       progEl.style.display = "none";
+      if (autoRowEl) autoRowEl.style.display = "none";
+      if (typeof updCard._onMsixSync === "function") updCard._onMsixSync(true);
       return;
     }
+    if (autoRowEl) autoRowEl.style.display = "";
+    if (typeof updCard._onMsixSync === "function") updCard._onMsixSync(false);
 
     checkBtn.disabled = st === "checking" || st === "downloading" || st === "installing";
     checkBtn.textContent = st === "checking" ? t("about.upd_checking") : t("about.upd_check_btn");
@@ -172,19 +177,45 @@ export function renderUpdatesTab(ctx) {
   const frag = document.createDocumentFragment();
 
   frag.appendChild(createSectionTitle(t("about.sec_updates")));
-  frag.appendChild(createUpdateStatusCard(ctx));
+  const statusCard = createUpdateStatusCard(ctx);
+  frag.appendChild(statusCard);
 
   const releasesBtn = document.createElement("button");
   releasesBtn.type = "button";
-  releasesBtn.className = "g-btn";
+  releasesBtn.className = "g-btn js-upd-feed-btn";
   releasesBtn.textContent = "GitHub Releases";
   releasesBtn.addEventListener("click", () => {
-    openUrl?.("https://github.com/ilham786/Notchiey/releases");
+    const target =
+      releasesBtn.dataset.storeOnly === "1"
+        ? "ms-windows-store://pdp/?ProductId=9P6PMN7JSFVT"
+        : "https://github.com/ilham786/Notchiey/releases";
+    openUrl?.(target);
   });
 
+  const feedRow = createRow(
+    "Official Release Feed",
+    "Published releases are verified with Ed25519 signatures from github.com/ilham786/Notchiey.",
+    releasesBtn,
+  );
+  feedRow.classList.add("js-upd-feed-row");
+  statusCard._onMsixSync = (isMsix) => {
+    const b = feedRow.querySelector("b");
+    const sm = feedRow.querySelector("small");
+    if (isMsix) {
+      if (b) b.textContent = "Microsoft Store Updates";
+      if (sm) sm.textContent = "Updates are delivered and verified automatically through the Microsoft Store.";
+      releasesBtn.textContent = "Microsoft Store";
+      releasesBtn.dataset.storeOnly = "1";
+    } else {
+      if (b) b.textContent = "Official Release Feed";
+      if (sm) sm.textContent = "Published releases are verified with Ed25519 signatures from github.com/ilham786/Notchiey.";
+      releasesBtn.textContent = "GitHub Releases";
+      releasesBtn.dataset.storeOnly = "";
+    }
+  };
   const infoCard = createCard([
     createRow(t("upd.data_safe_t"), t("upd.data_safe_d"), null),
-    createRow("Official Release Feed", "Published releases are verified with Ed25519 signatures from github.com/ilham786/Notchiey.", releasesBtn),
+    feedRow,
   ]);
   frag.appendChild(createSectionTitle("Upgrade & Data Safety"));
   frag.appendChild(infoCard);

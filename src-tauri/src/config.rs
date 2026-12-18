@@ -36,6 +36,15 @@ extern "system" {
 #[cfg(windows)]
 #[link(name = "kernel32")]
 extern "system" {
+    fn GetCurrentPackageFullName(
+        package_full_name_length: *mut u32,
+        package_full_name: *mut u16,
+    ) -> i32;
+}
+
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
     fn GetUserDefaultLocaleName(lp_locale_name: *mut u16, cch_locale_name: i32) -> i32;
 }
 
@@ -619,6 +628,11 @@ pub fn wide(s: &str) -> Vec<u16> {
 
 #[cfg(windows)]
 pub fn is_packaged_app() -> bool {
+    let mut len: u32 = 0;
+    let rc = unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) };
+    if rc == 0 || rc == 122 {
+        return true;
+    }
     std::env::current_exe()
         .map(|p| p.to_string_lossy().contains("WindowsApps"))
         .unwrap_or(false)

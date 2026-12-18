@@ -268,12 +268,16 @@ fn tray_update_label(lang: &str) -> &'static str {
 fn build_tray_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry>> {
     let hidden = NOTCH_USER_HIDDEN.load(Ordering::SeqCst);
     let (lbl_toggle, lbl_open, lbl_quit) = tray_labels(lang, hidden);
-    let lbl_upd = tray_update_label(lang);
     let toggle_item = MenuItem::with_id(app, "toggle_notch", lbl_toggle, true, None::<&str>)?;
     let open_item = MenuItem::with_id(app, "open_ctrl", lbl_open, true, None::<&str>)?;
-    let upd_item = MenuItem::with_id(app, "check_updates", lbl_upd, true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", lbl_quit, true, None::<&str>)?;
+    #[cfg(windows)]
+    if is_packaged_app() {
+        return Menu::with_items(app, &[&toggle_item, &open_item, &sep, &quit_item]);
+    }
+    let lbl_upd = tray_update_label(lang);
+    let upd_item = MenuItem::with_id(app, "check_updates", lbl_upd, true, None::<&str>)?;
     Menu::with_items(app, &[&toggle_item, &open_item, &upd_item, &sep, &quit_item])
 }
 
@@ -713,7 +717,7 @@ fn get_uninstall_info(state: State<'_, SharedState>) -> UninstallInfo {
             (
                 "msix".to_string(),
                 true,
-                "Windows Store AppX Package (com.notchiey.app)".to_string(),
+                "Microsoft Store AppX Package (ILHAMFAROOQUE.Notchiey)".to_string(),
                 cfg_autostart || reg_active,
             )
         } else if cfg!(debug_assertions) {
@@ -870,6 +874,24 @@ fn uninstall_execute_removal(
     silent: bool,
 ) -> Result<String, String> {
     UNINSTALLING.store(true, Ordering::SeqCst);
+
+    #[cfg(windows)]
+    if is_packaged_app() {
+        let _ = (clear_cache, silent);
+        if remove_data {
+            let dir = get_config_dir();
+            if dir.exists() {
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+        }
+        shell_open("ms-settings:installed-apps");
+        let app_exit = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(260));
+            app_exit.exit(0);
+        });
+        return Ok("store_uninstall_opened".to_string());
+    }
 
     #[cfg(windows)]
     {
