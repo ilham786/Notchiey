@@ -121,6 +121,8 @@ export function renderUninstallTab(ctx) {
   actionCard.appendChild(flowWrap);
   frag.appendChild(actionCard);
 
+  let isMsixChannel = false;
+
   const channelPill = heroCard.querySelector("#uninstChannelPill");
   const rescanBtn = heroCard.querySelector("#uninstRescanBtn");
   const installDirEl = heroCard.querySelector("#uninstInstallDir");
@@ -154,8 +156,12 @@ export function renderUninstallTab(ctx) {
     }
     execBtn.classList.remove("is-armed");
     if (!running) {
-      execLbl.textContent = t("uninst.exec_btn");
-      flowMsgEl.textContent = t("uninst.simple_ready");
+      execLbl.textContent = isMsixChannel
+        ? "Open Windows Installed Apps"
+        : t("uninst.exec_btn");
+      flowMsgEl.textContent = isMsixChannel
+        ? "Microsoft Store apps are cleanly removed from Windows Installed Apps."
+        : t("uninst.simple_ready");
     }
   }
 
@@ -165,6 +171,7 @@ export function renderUninstallTab(ctx) {
     try {
       const info = await getUninstallInfo?.();
       if (info) {
+        isMsixChannel = info.channel === "msix";
         channelPill.textContent = channelLabel(info.channel);
         installDirEl.textContent = info.install_dir || "—";
         installDirEl.title = info.exe_path || info.install_dir || "";
@@ -176,6 +183,19 @@ export function renderUninstallTab(ctx) {
           ? t("uninst.startup_on")
           : t("uninst.startup_off");
         autostartEl.classList.toggle("is-on", !!info.autostart_enabled);
+
+        const stepsEl = flowWrap.querySelector(".uninst-mini-steps");
+        const railEl = flowWrap.querySelector(".uninst-rail");
+        if (stepsEl) stepsEl.style.display = isMsixChannel ? "none" : "";
+        if (railEl) railEl.style.display = isMsixChannel ? "none" : "";
+        if (!running && !confirmArmed) {
+          execLbl.textContent = isMsixChannel
+            ? "Open Windows Installed Apps"
+            : t("uninst.exec_btn");
+          flowMsgEl.textContent = isMsixChannel
+            ? "Microsoft Store apps are cleanly removed from Windows Installed Apps."
+            : t("uninst.simple_ready");
+        }
       }
     } catch {
       channelPill.textContent = channelLabel("portable");
@@ -249,7 +269,9 @@ export function renderUninstallTab(ctx) {
       railFill.style.width = "0%";
       statusBadge.textContent = t("uninst.state_error");
       statusBadge.dataset.state = "error";
-      execLbl.textContent = t("uninst.exec_btn");
+      execLbl.textContent = isMsixChannel
+        ? "Open Windows Installed Apps"
+        : t("uninst.exec_btn");
       flowMsgEl.textContent = t("about.uninst_fail");
       errEl.textContent = String(err || t("about.uninst_fail"));
       errEl.style.display = "block";

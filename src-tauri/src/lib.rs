@@ -247,6 +247,7 @@ fn tray_labels(lang: &str, hidden: bool) -> (&'static str, &'static str, &'stati
     }
 }
 
+#[cfg(feature = "self-updater")]
 fn tray_update_label(lang: &str) -> &'static str {
     match resolve_language(lang).as_str() {
         "id" => "Cek Pembaruan",
@@ -272,13 +273,13 @@ fn build_tray_menu(app: &AppHandle, lang: &str) -> tauri::Result<Menu<tauri::Wry
     let open_item = MenuItem::with_id(app, "open_ctrl", lbl_open, true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_item = MenuItem::with_id(app, "quit", lbl_quit, true, None::<&str>)?;
-    #[cfg(windows)]
-    if is_packaged_app() {
-        return Menu::with_items(app, &[&toggle_item, &open_item, &sep, &quit_item]);
+    #[cfg(all(windows, feature = "self-updater"))]
+    if !is_packaged_app() {
+        let lbl_upd = tray_update_label(lang);
+        let upd_item = MenuItem::with_id(app, "check_updates", lbl_upd, true, None::<&str>)?;
+        return Menu::with_items(app, &[&toggle_item, &open_item, &upd_item, &sep, &quit_item]);
     }
-    let lbl_upd = tray_update_label(lang);
-    let upd_item = MenuItem::with_id(app, "check_updates", lbl_upd, true, None::<&str>)?;
-    Menu::with_items(app, &[&toggle_item, &open_item, &upd_item, &sep, &quit_item])
+    Menu::with_items(app, &[&toggle_item, &open_item, &sep, &quit_item])
 }
 
 fn apply_tray_language(app: &AppHandle, lang: &str) {
@@ -518,14 +519,18 @@ fn open_config_folder() {
 
 #[tauri::command]
 fn launch_update_and_exit(app: AppHandle, url: String) {
-    #[cfg(windows)]
-    shell_open(&url);
-    #[cfg(not(windows))]
-    let _ = url;
-    app.exit(0);
+    #[cfg(all(windows, feature = "self-updater"))]
+    {
+        if !is_packaged_app() {
+            shell_open(&url);
+            app.exit(0);
+            return;
+        }
+    }
+    let _ = (&app, &url);
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn find_local_uninstaller(exe_dir: &std::path::Path) -> Option<std::path::PathBuf> {
     for name in [
         "uninstall.exe",
@@ -541,7 +546,7 @@ fn find_local_uninstaller(exe_dir: &std::path::Path) -> Option<std::path::PathBu
     None
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn extract_reg_str(txt: &str) -> Option<String> {
     for ql in txt.lines() {
         if let Some(pos) = ql.find("REG_EXPAND_SZ") {
@@ -559,7 +564,7 @@ fn extract_reg_str(txt: &str) -> Option<String> {
     None
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn query_registry_uninstall_string() -> Option<String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -630,47 +635,54 @@ fn query_registry_uninstall_string() -> Option<String> {
 
 #[cfg(windows)]
 fn is_autostart_registered() -> bool {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     if is_packaged_app() {
         return query_packaged_startup().unwrap_or(false);
     }
-    let has_run = std::process::Command::new("reg.exe")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-            "/v",
-            "Notchiey",
-        ])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false);
-    if !has_run {
-        return false;
-    }
-    if let Ok(app_out) = std::process::Command::new("reg.exe")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
-            "/v",
-            "Notchiey",
-        ])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
+    #[cfg(feature = "store")]
     {
-        if app_out.status.success() {
-            let txt = String::from_utf8_lossy(&app_out.stdout).to_ascii_lowercase();
-            // First byte 03 means disabled in Windows Task Manager Startup Apps
-            if let Some(pos) = txt.find("reg_binary") {
-                let hex = txt[pos + 10..].trim();
-                if hex.starts_with("03") || hex.starts_with("01") {
-                    return false;
+        false
+    }
+    #[cfg(not(feature = "store"))]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let has_run = std::process::Command::new("reg.exe")
+            .args([
+                "query",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                "/v",
+                "Notchiey",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+        if !has_run {
+            return false;
+        }
+        if let Ok(app_out) = std::process::Command::new("reg.exe")
+            .args([
+                "query",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
+                "/v",
+                "Notchiey",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            if app_out.status.success() {
+                let txt = String::from_utf8_lossy(&app_out.stdout).to_ascii_lowercase();
+                // First byte 03 means disabled in Windows Task Manager Startup Apps
+                if let Some(pos) = txt.find("reg_binary") {
+                    let hex = txt[pos + 10..].trim();
+                    if hex.starts_with("03") || hex.starts_with("01") {
+                        return false;
+                    }
                 }
             }
         }
+        true
     }
-    true
 }
 
 fn get_cache_dir() -> PathBuf {
@@ -710,7 +722,17 @@ fn get_uninstall_info(state: State<'_, SharedState>) -> UninstallInfo {
         .map(|c| c.start_with_windows)
         .unwrap_or(false);
 
-    #[cfg(windows)]
+    #[cfg(all(windows, feature = "store"))]
+    let (channel, uninstaller_found, uninstaller_target, autostart_enabled) = {
+        let reg_active = is_autostart_registered();
+        (
+            "msix".to_string(),
+            true,
+            "Microsoft Store AppX Package (ILHAMFAROOQUE.Notchiey)".to_string(),
+            cfg_autostart || reg_active,
+        )
+    };
+    #[cfg(all(windows, not(feature = "store")))]
     let (channel, uninstaller_found, uninstaller_target, autostart_enabled) = {
         let reg_active = is_autostart_registered();
         if is_packaged_app() {
@@ -788,33 +810,36 @@ fn uninstall_cleanup_startup(
 
     #[cfg(windows)]
     {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        #[cfg(not(feature = "store"))]
+        if !is_packaged_app() {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-        let _ = std::process::Command::new("reg.exe")
-            .args([
-                "delete",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
-                "/v",
-                "Notchiey",
-                "/f",
-            ])
-            .creation_flags(CREATE_NO_WINDOW)
-            .output();
+            let _ = std::process::Command::new("reg.exe")
+                .args([
+                    "delete",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
+                    "/v",
+                    "Notchiey",
+                    "/f",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
 
-        // Remove Desktop and Start Menu shortcuts belonging to Notchiey
-        if let Ok(up) = std::env::var("USERPROFILE") {
-            let desk = PathBuf::from(&up).join("Desktop").join("Notchiey.lnk");
-            let _ = std::fs::remove_file(desk);
-        }
-        if let Ok(appd) = std::env::var("APPDATA") {
-            let sm_root = PathBuf::from(&appd)
-                .join("Microsoft")
-                .join("Windows")
-                .join("Start Menu")
-                .join("Programs");
-            let _ = std::fs::remove_file(sm_root.join("Notchiey.lnk"));
-            let _ = std::fs::remove_dir_all(sm_root.join("Notchiey"));
+            // Remove Desktop and Start Menu shortcuts belonging to Notchiey
+            if let Ok(up) = std::env::var("USERPROFILE") {
+                let desk = PathBuf::from(&up).join("Desktop").join("Notchiey.lnk");
+                let _ = std::fs::remove_file(desk);
+            }
+            if let Ok(appd) = std::env::var("APPDATA") {
+                let sm_root = PathBuf::from(&appd)
+                    .join("Microsoft")
+                    .join("Windows")
+                    .join("Start Menu")
+                    .join("Programs");
+                let _ = std::fs::remove_file(sm_root.join("Notchiey.lnk"));
+                let _ = std::fs::remove_dir_all(sm_root.join("Notchiey"));
+            }
         }
 
         restore_all_notch_wndprocs();
@@ -861,7 +886,7 @@ fn uninstall_cleanup_data(remove_data: bool, clear_cache: bool) -> Result<String
     Ok("data_step_done".to_string())
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(feature = "store")))]
 fn ps_sq(s: &str) -> String {
     format!("'{}'", s.replace('\'', "''"))
 }
@@ -893,7 +918,7 @@ fn uninstall_execute_removal(
         return Ok("store_uninstall_opened".to_string());
     }
 
-    #[cfg(windows)]
+    #[cfg(all(windows, not(feature = "store")))]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -1020,7 +1045,7 @@ foreach ($lt in $lnkTargets) { if (Test-Path -LiteralPath $lt) { Remove-Item -Li
             .map_err(|e| format!("Failed to start removal worker: {e}"))?;
     }
 
-    #[cfg(not(windows))]
+    #[cfg(any(not(windows), feature = "store"))]
     let _ = (remove_data, clear_cache, silent);
 
     let app_exit = app.clone();
@@ -2197,7 +2222,10 @@ fn make_tray(app: &AppHandle, lang: &str) -> tauri::Result<()> {
                 show_control_center_safe(app, st.inner());
             }
             "check_updates" => {
+                #[cfg(feature = "self-updater")]
                 updater_sys::spawn_tray_update_check(app);
+                #[cfg(not(feature = "self-updater"))]
+                let _ = app;
             }
             "quit" => {
                 quit_notch_app(app.clone());
@@ -2253,8 +2281,13 @@ fn start_runtime_services(app: AppHandle, state: SharedState) {
     media::spawn_media_poller(app.clone(), state.clone());
     system_stats::spawn_stats_poller(app.clone(), state.clone());
     notifications::spawn_windows_notification_watcher(app.clone(), state.clone());
-    let upd_state = app.state::<updater_sys::SharedUpdaterState>().inner().clone();
-    updater_sys::spawn_auto_update_checker(app, state, upd_state);
+    #[cfg(feature = "self-updater")]
+    if !is_packaged_app() {
+        let upd_state = app.state::<updater_sys::SharedUpdaterState>().inner().clone();
+        updater_sys::spawn_auto_update_checker(app, state, upd_state);
+    }
+    #[cfg(not(feature = "self-updater"))]
+    let _ = (&app, &state);
 }
 
 /// Kalau frontend tidak pernah memanggil notch_ready (JS error / renderer mati),
@@ -2365,8 +2398,11 @@ pub fn run() {
         );
     }
 
-    let run_result = tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
+    #[cfg(feature = "self-updater")]
+    let builder = tauri::Builder::default().plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(not(feature = "self-updater"))]
+    let builder = tauri::Builder::default();
+    let run_result = builder
         .setup(move |app| {
             let mut cfg = load_config_from_disk();
             #[cfg(windows)]

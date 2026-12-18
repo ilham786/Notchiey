@@ -80,7 +80,7 @@ jobs:
           }
           Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
 
-      - name: Build Unsigned Microsoft Store MSIX
+      - name: Build Unsigned Microsoft Store MSIX (Store Profile)
         shell: pwsh
         run: .\.agent\build-msix.ps1
 

@@ -9,7 +9,8 @@
     Leave the output UNSIGNED for Microsoft Partner Center uploads (Microsoft Store signs it).
 #>
 param(
-    [string]$Version = ""
+    [string]$Version = "",
+    [switch]$SkipBuild = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,7 +23,21 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 $msixVersion = if ($Version -match '^\d+\.\d+\.\d+\.\d+$') { $Version } else { "$Version.0" }
 
-$exePath = Join-Path $root "src-tauri\target\release\notchiey.exe"
+$tauriDir = Join-Path $root "src-tauri"
+if (-not $SkipBuild) {
+    Write-Host "Building Store-clean release binary (--no-default-features --features store)..."
+    Push-Location $tauriDir
+    try {
+        & cargo build --release --no-default-features --features store
+        if ($LASTEXITCODE -ne 0) {
+            throw "Store cargo build failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
+}
+
+$exePath = Join-Path $tauriDir "target\release\notchiey.exe"
 if (-not (Test-Path $exePath)) {
     throw "Release binary not found at $exePath. Run 'cargo build --release' (or 'pnpm tauri build') first."
 }

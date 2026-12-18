@@ -1,27 +1,39 @@
-use crate::config::{debug_log, save_config_to_disk};
+use crate::config::save_config_to_disk;
+#[cfg(feature = "self-updater")]
+use crate::config::debug_log;
 use crate::state::SharedState;
 use serde::Serialize;
-use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(feature = "self-updater")]
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter, Manager, State};
+#[cfg(feature = "self-updater")]
+use std::time::{Duration, Instant};
+use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, Emitter, State};
+#[cfg(feature = "self-updater")]
+use tauri::Manager;
+#[cfg(feature = "self-updater")]
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 #[cfg(windows)]
 use crate::config::is_packaged_app;
 #[cfg(windows)]
-use crate::window_manager::{
-    restore_all_notch_wndprocs, show_control_center_safe, UPDATE_POPUP_OPEN,
-};
+use crate::window_manager::UPDATE_POPUP_OPEN;
+#[cfg(all(windows, feature = "self-updater"))]
+use crate::window_manager::{restore_all_notch_wndprocs, show_control_center_safe};
 
-#[cfg(windows)]
+#[cfg(all(windows, feature = "self-updater"))]
 #[link(name = "kernel32")]
 extern "system" {
     fn GetTickCount64() -> u64;
 }
 
+#[cfg(feature = "self-updater")]
 const AUTO_CHECK_INTERVAL_SECS: u64 = 24 * 3600;
+#[cfg(feature = "self-updater")]
 const BOOT_QUIET_UPTIME_MS: u64 = 10 * 60 * 1000;
+#[cfg(feature = "self-updater")]
 const POST_LAUNCH_SETTLE_SECS: u64 = 120;
 
 #[derive(Clone, Serialize, Debug)]
@@ -59,7 +71,9 @@ impl UpdateStatusPayload {
 
 pub struct UpdaterInner {
     pub status: Mutex<UpdateStatusPayload>,
+    #[cfg(feature = "self-updater")]
     pub pending_update: Mutex<Option<Update>>,
+    #[cfg(feature = "self-updater")]
     pub busy: AtomicBool,
 }
 
@@ -69,13 +83,15 @@ pub struct SharedUpdaterState(pub Arc<UpdaterInner>);
 impl SharedUpdaterState {
     pub fn new(current_version: String) -> Self {
         #[cfg(windows)]
-        let packaged = is_packaged_app();
+        let packaged = is_packaged_app() || cfg!(feature = "store");
         #[cfg(not(windows))]
-        let packaged = false;
+        let packaged = cfg!(feature = "store");
 
         Self(Arc::new(UpdaterInner {
             status: Mutex::new(UpdateStatusPayload::new(current_version, packaged)),
+            #[cfg(feature = "self-updater")]
             pending_update: Mutex::new(None),
+            #[cfg(feature = "self-updater")]
             busy: AtomicBool::new(false),
         }))
     }
@@ -92,6 +108,7 @@ fn emit_status(app: &AppHandle, payload: &UpdateStatusPayload) {
     let _ = app.emit("update-status-changed", payload);
 }
 
+#[cfg(feature = "self-updater")]
 fn friendly_update_error(raw: &str) -> String {
     let lower = raw.to_ascii_lowercase();
     if lower.contains("timeout")
@@ -111,6 +128,7 @@ fn friendly_update_error(raw: &str) -> String {
     raw.chars().take(160).collect()
 }
 
+#[cfg(feature = "self-updater")]
 fn build_updater_instance(
     app: &AppHandle,
     force_ipv4: bool,
@@ -135,6 +153,35 @@ fn build_updater_instance(
         .map_err(|e| format!("{:#}", e))
 }
 
+#[cfg(not(feature = "self-updater"))]
+pub async fn run_check(
+    app: AppHandle,
+    _shared_cfg: SharedState,
+    updater_state: SharedUpdaterState,
+    _manual: bool,
+) -> Result<UpdateStatusPayload, String> {
+    let cur = app.package_info().version.to_string();
+    let snap = UpdateStatusPayload {
+        status: "up_to_date".to_string(),
+        current_version: cur,
+        latest_version: String::new(),
+        release_notes: String::new(),
+        release_date: String::new(),
+        downloaded_bytes: 0,
+        total_bytes: 0,
+        progress_pct: 0,
+        is_msix: true,
+        error: String::new(),
+        last_checked_ts: unix_now(),
+    };
+    if let Ok(mut st) = updater_state.0.status.lock() {
+        *st = snap.clone();
+    }
+    emit_status(&app, &snap);
+    Ok(snap)
+}
+
+#[cfg(feature = "self-updater")]
 pub async fn run_check(
     app: AppHandle,
     shared_cfg: SharedState,
@@ -299,6 +346,15 @@ pub async fn run_check(
     }
 }
 
+#[cfg(not(feature = "self-updater"))]
+pub async fn run_install(
+    _app: AppHandle,
+    _updater_state: SharedUpdaterState,
+) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(feature = "self-updater")]
 pub async fn run_install(
     app: AppHandle,
     updater_state: SharedUpdaterState,
@@ -520,6 +576,7 @@ pub fn dismiss_update_popup(app: AppHandle, shared_cfg: State<'_, SharedState>) 
     let _ = app.emit("notch-update-dismiss", ());
 }
 
+#[cfg(feature = "self-updater")]
 pub fn spawn_auto_update_checker(
     app: AppHandle,
     shared_cfg: SharedState,
@@ -580,6 +637,7 @@ pub fn spawn_auto_update_checker(
     });
 }
 
+#[cfg(feature = "self-updater")]
 pub fn spawn_tray_update_check(app: &AppHandle) {
     let app_c = app.clone();
     let cfg_c = app.state::<SharedState>().inner().clone();

@@ -628,6 +628,9 @@ pub fn wide(s: &str) -> Vec<u16> {
 
 #[cfg(windows)]
 pub fn is_packaged_app() -> bool {
+    if cfg!(feature = "store") {
+        return true;
+    }
     let mut len: u32 = 0;
     let rc = unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) };
     if rc == 0 || rc == 122 {

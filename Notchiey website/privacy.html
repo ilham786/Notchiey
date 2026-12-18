@@ -71,7 +71,7 @@
       <h2 class="h5 fw-semibold mt-4">4. Optional On-Demand Network Requests</h2>
       <ul style="opacity: 0.9; line-height: 1.7;">
         <li><strong>Synchronized Lyrics (LRCLIB):</strong> Sends only track title and artist over HTTPS when music is playing and lyrics are enabled.</li>
-        <li><strong>Home Weather (Open-Meteo):</strong> Sends configured city or coarse IP location request only when the Weather widget is turned on.</li>
+        <li><strong>Home Weather (Open-Meteo):</strong> Sends only your configured city name or—when automatic location is active—performs a coarse IP-based city lookup via <code>ipwho.is</code> / <code>get.geojs.io</code> / <code>ipapi.co</code> strictly when the Weather widget is enabled. Disabling Weather stops all location and weather requests.</li>
         <li><strong>Updates:</strong> Microsoft Store installations update directly via the Microsoft Store. Standalone website installers check <code>https://notchiey.vercel.app/latest.json</code> and GitHub Releases for signed updates.</li>
       </ul>
 
