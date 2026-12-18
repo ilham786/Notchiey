@@ -97,7 +97,7 @@ Copy-Item $exePath (Join-Path $stageDir "notchiey.exe") -Force
 
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 $manifestXml = [System.IO.File]::ReadAllText($manifestSrc, $utf8NoBom)
-$manifestXml = [regex]::Replace($manifestXml, 'Version="\d+\.\d+\.\d+\.\d+"', "Version=""$msixVersion""")
+$manifestXml = [regex]::Replace($manifestXml, '(?<=\s)Version="\d+\.\d+\.\d+\.\d+"', "Version=""$msixVersion""")
 [System.IO.File]::WriteAllText((Join-Path $stageDir "AppxManifest.xml"), $manifestXml, $utf8NoBom)
 
 # Generate all Store tiles and unplated Taskbar/Start sizes cleanly from logo.png
