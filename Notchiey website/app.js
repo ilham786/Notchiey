@@ -176,11 +176,19 @@
   const navLinks = Array.from(document.querySelectorAll("#navLinks a"));
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
 
+  const navToggler = document.querySelector(".navbar-toggler");
+  const navCollapse = document.getElementById("mainNavCollapse");
+  navToggler?.addEventListener("click", () => {
+    if (!navCollapse) return;
+    const isOpen = navCollapse.classList.toggle("show");
+    navToggler.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
   navLinks.forEach((link) => {
     link.addEventListener("click", () => {
-      const colEl = document.getElementById("mainNavCollapse");
-      if (colEl?.classList.contains("show") && window.bootstrap?.Collapse) {
-        window.bootstrap.Collapse.getOrCreateInstance(colEl).hide();
+      if (navCollapse?.classList.contains("show")) {
+        navCollapse.classList.remove("show");
+        navToggler?.setAttribute("aria-expanded", "false");
       }
     });
   });
@@ -188,8 +196,18 @@
   let scrollRaf = 0;
   function updateScrollEffects() {
     scrollRaf = 0;
+    // Batch ALL layout reads BEFORE any DOM writes to prevent forced reflow
     const y = window.scrollY || 0;
-    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const vh = window.innerHeight || 1;
+    const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    const stageRect = !reducedMotion && simStage ? simStage.getBoundingClientRect() : null;
+    const triggerY = vh * 0.36;
+    let currentId = sections[0]?.id || "";
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= triggerY) currentId = sections[i].id;
+    }
+
+    // Batch ALL DOM writes
     const pct = Math.min(1, Math.max(0, y / docH));
     if (scrollBar) scrollBar.style.transform = `scaleX(${pct.toFixed(4)})`;
     if (navWrap) navWrap.classList.toggle("scrolled", y > 24);
@@ -201,19 +219,13 @@
         const sc = Math.max(0.86, 1 - y * 0.00045);
         heroEmblem.style.transform = `translate3d(0, ${(y * 0.08).toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
       }
-      if (simStage) {
-        const rect = simStage.getBoundingClientRect();
-        const midDelta = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+      if (simStage && stageRect) {
+        const midDelta = (stageRect.top + stageRect.height / 2 - vh / 2) / vh;
         const stageScale = 1 - Math.abs(Math.max(-0.5, Math.min(0.5, midDelta))) * 0.025;
         simStage.style.transform = `scale(${stageScale.toFixed(4)})`;
       }
     }
 
-    let currentId = sections[0]?.id || "";
-    const triggerY = window.innerHeight * 0.36;
-    for (const sec of sections) {
-      if (sec.getBoundingClientRect().top <= triggerY) currentId = sec.id;
-    }
     navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
   }
 
