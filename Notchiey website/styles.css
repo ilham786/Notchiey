@@ -39,16 +39,16 @@
 }
 
 :root.theme-obsidian {
-  --bg-page: #07090e;
+  --bg-page: #0d0e12;
   --bg-radial-1: rgba(var(--accent-rgb), 0.14);
-  --bg-radial-2: rgba(var(--accent-2-rgb), 0.14);
-  --surface-sculpt: #10131a;
-  --surface-glass: rgba(18, 22, 31, 0.72);
-  --surface-glass-strong: rgba(22, 27, 38, 0.86);
-  --surface-pill: rgba(255, 255, 255, 0.08);
-  --rim-top: rgba(255, 255, 255, 0.18);
-  --rim-border: rgba(255, 255, 255, 0.12);
-  --hairline: rgba(255, 255, 255, 0.09);
+  --bg-radial-2: rgba(var(--accent-2-rgb), 0.12);
+  --surface-sculpt: #14161c;
+  --surface-glass: rgba(20, 22, 29, 0.72);
+  --surface-glass-strong: rgba(25, 28, 36, 0.88);
+  --surface-pill: rgba(255, 255, 255, 0.065);
+  --rim-top: rgba(255, 255, 255, 0.16);
+  --rim-border: rgba(255, 255, 255, 0.095);
+  --hairline: rgba(255, 255, 255, 0.08);
 
   --text: #f5f7fa;
   --text-soft: #b6bfce;
@@ -81,7 +81,7 @@ body {
     radial-gradient(75% 55% at 15% 0%, var(--bg-radial-1), transparent 62%),
     radial-gradient(65% 50% at 88% 18%, var(--bg-radial-2), transparent 60%),
     var(--bg-page);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", system-ui, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -89,7 +89,7 @@ body {
 }
 
 .mono {
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 }
 
 .sr-svg-defs {
@@ -99,13 +99,132 @@ body {
   pointer-events: none;
 }
 
-/* ── Ambient liquid scroll orbs ── */
+/* ── Ambient liquid scroll orbs & subtle ExpoKit-style studio dot grid ── */
 .ambient-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+}
+
+.surface-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.10) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 18%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 18%, #000 18%, transparent 82%);
+  opacity: 0.7;
+}
+:root.theme-obsidian .surface-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+  opacity: 0.52;
+}
+
+/* ── ExpoKit-inspired Bento Metrics Strip ── */
+.bento-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 960px;
+  margin: 34px auto 0;
+}
+@media (max-width: 767px) {
+  .bento-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.bento-stat {
+  border-radius: 22px;
+  padding: 16px 18px;
+  text-align: left;
+  transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.bento-stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.36);
+}
+.bento-stat-num {
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--text);
+}
+.bento-stat-num span {
+  font-size: 0.62em;
+  color: var(--accent);
+  margin-left: 2px;
+}
+.bento-stat-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 6px;
+}
+.bento-stat-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── ExpoKit-inspired Seamless Capabilities Marquee ── */
+.ek-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 18px 0;
+  margin: 12px 0 8px;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.ek-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  animation: ekMarquee 36s linear infinite;
+}
+.ek-marquee:hover .ek-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ek-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+}
+@keyframes ekMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ek-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface-glass);
+  border: 1px solid var(--rim-border);
+  box-shadow: inset 0 1px 0 var(--rim-top);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.ek-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.65);
+  flex-shrink: 0;
 }
 
 .orb {
@@ -1460,6 +1579,34 @@ body {
 .feat-card {
   padding: 22px;
   height: 100%;
+  transition: transform 0.24s var(--ease-spring), border-color 0.22s ease;
+}
+
+.feat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--accent-rgb), 0.34);
+}
+
+.feat-card:active {
+  transform: scale(0.985);
+}
+
+.feat-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.feat-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-pill);
+  border: 1px solid var(--rim-border);
+  color: var(--accent);
 }
 
 .feat-icon {
