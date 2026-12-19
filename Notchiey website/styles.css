@@ -1609,6 +1609,76 @@ body {
   color: var(--accent);
 }
 
+/* ── GEO Comparison Table ── */
+.seo-compare-card {
+  padding: 20px 24px 16px;
+}
+
+.seo-compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  min-width: 560px;
+}
+
+.seo-compare-table th,
+.seo-compare-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-soft);
+}
+
+.seo-compare-table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.seo-compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.seo-compare-table .col-notchiey {
+  color: var(--text);
+  background: rgba(var(--accent-rgb), 0.07);
+}
+
+.seo-compare-table thead .col-notchiey {
+  color: var(--accent);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.seo-compare-table tbody tr:last-child .col-notchiey {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.seo-compare-table td a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seo-compare-table td a:hover {
+  text-decoration: underline;
+}
+
+.seo-cite-note {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.seo-cite-note a {
+  color: var(--text-soft);
+  text-decoration: underline;
+}
+
 .feat-icon {
   width: 40px;
   height: 40px;

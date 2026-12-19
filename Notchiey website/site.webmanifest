@@ -1,0 +1,16 @@
+{
+  "name": "Notchiey — Living Windows Screen Notch",
+  "short_name": "Notchiey",
+  "description": "Free, open-source Dynamic Island and living screen notch companion for Windows 10 & 11.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e8eaee",
+  "theme_color": "#007aff",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

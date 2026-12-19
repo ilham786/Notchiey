@@ -4,10 +4,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notchiey — Living Windows Screen Notch &amp; Liquid Glass Companion</title>
+  <title>Notchiey — Free Dynamic Island &amp; Screen Notch App for Windows 10/11</title>
   <meta name="description"
-    content="Notchiey brings a living macOS/Apple-inspired Liquid Glass notch companion to Windows 10 &amp; 11 with synchronized lyrics, live notifications, system stats, file shelf, and interactive 1:1 simulator." />
+    content="Free, MIT open-source Dynamic Island and living screen notch for Windows 10 &amp; 11. Media controls, synced lyrics, file shelf, Pomodoro &amp; 12 peeks. On Microsoft Store." />
+  <meta name="keywords"
+    content="Notchiey, dynamic island for Windows 11, Windows screen notch app, free notch app Windows, Microsoft Store notch app, synced lyrics Windows, Liquid Glass Windows, open source dynamic island, Windows productivity widget" />
+  <meta name="author" content="ILHAM FAROOQUE" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#007aff" />
+  <link rel="canonical" href="https://notchiey.vercel.app/" />
+  <link rel="alternate" hreflang="en" href="https://notchiey.vercel.app/" />
+  <link rel="alternate" hreflang="x-default" href="https://notchiey.vercel.app/" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Open Graph (Google, Discord, LinkedIn, WhatsApp, Facebook) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Notchiey" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://notchiey.vercel.app/" />
+  <meta property="og:title" content="Notchiey — Free Dynamic Island &amp; Living Notch for Windows 10/11" />
+  <meta property="og:description"
+    content="Bring a ~33 MB Rust-powered Dynamic Island &amp; Liquid Glass screen notch to Windows 10/11 with synced LRCLIB lyrics, file shelf, Pomodoro, and 12 native peeks. Free on Microsoft Store." />
+  <meta property="og:image" content="https://notchiey.vercel.app/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Notchiey free Dynamic Island and living screen notch for Windows 10 and 11" />
+
+  <!-- Twitter / X Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Notchiey — Free Dynamic Island &amp; Screen Notch for Windows" />
+  <meta name="twitter:description"
+    content="Free MIT open-source Windows 10/11 notch with synced lyrics, mascots, file shelf, calendar, and 12 live peeks. Microsoft Store ID: 9P6PMN7JSFVT." />
+  <meta name="twitter:image" content="https://notchiey.vercel.app/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="Notchiey Dynamic Island and Liquid Glass screen notch for Windows" />
+
+  <!-- Structured Data (JSON-LD @graph for Google Rich Results & AI Search Citations) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://notchiey.vercel.app/#website",
+          "url": "https://notchiey.vercel.app/",
+          "name": "Notchiey",
+          "description": "Free, MIT open-source Dynamic Island and living screen notch companion for Windows 10 and Windows 11.",
+          "inLanguage": "en-US",
+          "publisher": { "@id": "https://notchiey.vercel.app/#author" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://notchiey.vercel.app/#author",
+          "name": "ILHAM FAROOQUE",
+          "url": "https://github.com/ilham786",
+          "sameAs": [
+            "https://github.com/ilham786",
+            "https://www.instagram.com/relativistic.dev/",
+            "https://www.youtube.com/@ilhamfarooque"
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://notchiey.vercel.app/#software",
+          "name": "Notchiey",
+          "alternateName": ["Notchiey for Windows", "Notchiey Dynamic Island"],
+          "applicationCategory": "UtilitiesApplication",
+          "applicationSubCategory": "Desktop Enhancement & Productivity",
+          "operatingSystem": "Windows 10, Windows 11 (x64)",
+          "softwareVersion": "3.1.7",
+          "fileSize": "2.4 MB",
+          "license": "https://github.com/ilham786/Notchiey/blob/main/LICENSE",
+          "isAccessibleForFree": true,
+          "url": "https://notchiey.vercel.app/",
+          "downloadUrl": "https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS",
+          "installUrl": "https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS",
+          "image": "https://notchiey.vercel.app/assets/og-image.png",
+          "screenshot": [
+            "https://notchiey.vercel.app/assets/home-hub.jpg",
+            "https://notchiey.vercel.app/assets/file-shelf.jpg",
+            "https://notchiey.vercel.app/assets/mascot-chrono.png"
+          ],
+          "description": "Notchiey is a free, MIT open-source Rust and Tauri v2 Dynamic Island and living screen notch for Windows 10 and 11 featuring ~33 MB idle RAM usage, synced LRCLIB karaoke lyrics, reactive mascots, drag-and-drop File Shelf, Pomodoro timer, Water Tracker, To-Do, Calendar reminders, 12 native hardware peeks, and 16 languages.",
+          "featureList": [
+            "Top-edge living screen notch and floating Dynamic Island mode",
+            "Left, Center, and Right multi-monitor docking with Alt+N hotkey",
+            "Windows GSMTC media controls and synced LRCLIB karaoke lyrics",
+            "Local Windows notification center and 12 native hardware peeks",
+            "Celestial drag-and-drop File Shelf with Ctrl+V support",
+            "Pomodoro focus timer, Water Tracker, To-Do list, and Calendar reminders",
+            "Reactive Neko, Mochi, and Kitsune mascots with optional cursor eye tracking",
+            "Windows Acrylic, Mica, Mica Alt, Clear, and Solid OLED Dark Mode",
+            "16 languages with automatic Windows locale detection"
+          ],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS"
+          },
+          "author": { "@id": "https://notchiey.vercel.app/#author" },
+          "sameAs": [
+            "https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS",
+            "https://github.com/ilham786/Notchiey"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://notchiey.vercel.app/#faq-schema",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How much RAM and CPU does Notchiey use in the background?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Notchiey compiles to a native Rust binary paired with Tauri v2 WebView2, idling around ~33 MB RAM on Windows 11 with deferred post-boot initialization so cold start never lags your desktop. The Microsoft Store MSIX package is ~2.4 MB."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does Notchiey block browser tabs or fullscreen games?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Win32 WM_NCHITTEST Smart Proximity monitors top-edge chrome per display—keeping the resting mascot clear over empty titlebars while shrinking automatically over crowded tabs, and hiding cleanly during fullscreen video or games."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are my Windows notifications, recent apps, or files uploaded anywhere?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Never. Notifications, GSMTC media metadata, system hardware stats, file shelf paths, and recent app icons are processed 100% in local RAM and stored in %AppData%\\Notchiey\\config.json. Only optional weather (Open-Meteo) and song lyrics (LRCLIB) use HTTPS."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does Windows show 'Windows protected your PC' (SmartScreen)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The official Microsoft Store edition (Store ID: 9P6PMN7JSFVT) is signed by Microsoft and installs with zero SmartScreen warnings and automatic background updates. Only the optional direct GitHub .exe installer shows SmartScreen because it is an unsigned MIT open-source build; you can verify its SHA-256 checksum on the Direct Installer tab before running."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use Solid OLED Dark Mode without changing Control Center?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Solid OLED Dark Mode can be toggled independently for the top Notch and the Control Center window, or mixed with native Windows 11 Acrylic, Mica, Mica Alt, and Clear glass effects."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I uninstall Notchiey cleanly?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Microsoft Store installs remove cleanly from Windows Settings -> Installed Apps. Standalone GitHub installer builds include a built-in uninstaller inside Control Center -> Uninstall to remove files, cache, and startup registration."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
@@ -411,7 +572,79 @@
       </div>
     </section>
 
-    <!-- 4. FAQ SECTION -->
+    <!-- 4. ANSWER-FIRST COMPARISON SECTION (GEO & HIGH-INTENT SEARCH) -->
+    <section class="container-xxl px-3 px-md-4 section" id="compare">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Why Notchiey</div>
+        <h2 class="section-title">How Notchiey compares to Windows notch alternatives.</h2>
+        <p class="section-sub">Notchiey is a free, MIT open-source Rust &amp; Tauri v2 desktop notch on the official
+          Microsoft Store (<code>9P6PMN7JSFVT</code>)—combining ~2.4&nbsp;MB MSIX delivery, ~33&nbsp;MB idle RAM,
+          synced lyrics, and zero telemetry without paywalls.</p>
+      </div>
+
+      <div class="sculpt-card seo-compare-card" data-reveal>
+        <div class="table-responsive">
+          <table class="seo-compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="col-notchiey">Notchiey</th>
+                <th scope="col">Paid Notch Apps</th>
+                <th scope="col">Mod-Only Tweaks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Price &amp; License</td>
+                <td class="col-notchiey"><strong>Free · MIT Open Source</strong></td>
+                <td>Trial / Paid license</td>
+                <td>Free community mod</td>
+              </tr>
+              <tr>
+                <td>Microsoft Store Verified</td>
+                <td class="col-notchiey"><strong>Yes</strong> (ID <code>9P6PMN7JSFVT</code>, 0 SmartScreen)</td>
+                <td>Varies by vendor</td>
+                <td>Requires engine install</td>
+              </tr>
+              <tr>
+                <td>Store Package / Idle RAM</td>
+                <td class="col-notchiey"><strong>~2.4 MB MSIX · ~33 MB RAM</strong></td>
+                <td>Typically 60–180 MB+</td>
+                <td>Minimal (limited UI)</td>
+              </tr>
+              <tr>
+                <td>Lyrics, Mascots &amp; File Shelf</td>
+                <td class="col-notchiey"><strong>All included</strong> (10 modules + 12 peeks)</td>
+                <td>Often Pro-tier gated</td>
+                <td>Media pill only</td>
+              </tr>
+              <tr>
+                <td>Privacy &amp; Telemetry</td>
+                <td class="col-notchiey"><strong>Zero tracking</strong> (<a href="/privacy">local-first</a>)</td>
+                <td>Closed source</td>
+                <td>Depends on mod code</td>
+              </tr>
+              <tr>
+                <td>Languages</td>
+                <td class="col-notchiey"><strong>16 auto-detected locales</strong></td>
+                <td>Usually 1–3 languages</td>
+                <td>English mostly</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="seo-cite-note">
+          Sources: <a href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS" target="_blank"
+            rel="noopener noreferrer">Microsoft Store listing</a> &middot;
+          <a href="https://github.com/ilham786/Notchiey/blob/main/LICENSE" target="_blank"
+            rel="noopener noreferrer">MIT License on GitHub</a> &middot;
+          <a href="/privacy">Privacy Policy</a> &middot;
+          <a href="/llms.txt">Structured summary (llms.txt)</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. FAQ SECTION -->
     <section class="container-xxl px-3 px-md-4 section" id="faq">
       <div class="section-head" data-reveal>
         <div class="eyebrow"><span class="eyebrow-dot"></span> FAQ</div>
