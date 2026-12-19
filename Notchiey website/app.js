@@ -121,6 +121,35 @@
     };
   }
 
+  // Authentic crisp Lucide-style SVG icons matching real Notchiey Windows app
+  const SIM_ICO = {
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    pomo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg>',
+    water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+    shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    notif: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    batt: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="21" y1="10.5" x2="21" y2="13.5"/><path d="M10.5 9.5l-2 2.8h3l-2 2.8" fill="currentColor" stroke="none"/></svg>',
+    moon: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    share: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
+    pin: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76z"/></svg>',
+    gear: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.08H21a2 2 0 1 1 0 4h-.09c-.65.06-1.16.48-1.51 1.08z"/></svg>',
+    refresh: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+    eyeOff: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+    power: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
+    spark: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>',
+    upload: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 17v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></svg>',
+    prev: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16" rx="1"/></svg>',
+    next: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16" rx="1"/></svg>',
+    play: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    pause: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    chrome: '<svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4285F4"/><path d="M12 2a10 10 0 0 1 8.66 5H12a5 5 0 0 0-4.33 2.5L4.34 5.1A9.97 9.97 0 0 1 12 2z" fill="#EA4335"/><path d="M2.6 8.5A10 10 0 0 0 12 22l4.33-7.5A5 5 0 0 1 7.67 14.5z" fill="#34A853"/><path d="M20.66 7A10 10 0 0 1 12 22l4.33-7.5A5 5 0 0 0 12 7z" fill="#FBBC05"/><circle cx="12" cy="12" r="4.2" fill="#ffffff"/><circle cx="12" cy="12" r="3.2" fill="#4285F4"/></svg>',
+    antigravity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 17h-3.6l-1.9-4.3H9.5L7.6 20H4l8-17zm0 5.6l-1.6 3.7h3.2L12 8.6z" fill="url(#agG)"/><defs><linearGradient id="agG" x1="4" y1="20" x2="20" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>',
+    notepad: '<svg width="15" height="15" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3" fill="#38bdf8"/><rect x="4" y="4" width="16" height="4.5" rx="2" fill="#0284c7"/><line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><line x1="7.5" y1="16" x2="13.5" y2="16" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    spotify: '<svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1DB954"/><path d="M7.5 9.8c3.2-1 6.7-.8 9.6.8" stroke="#08120b" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M8.3 13c2.6-.7 5.5-.5 7.8.7" stroke="#08120b" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M9.1 15.8c2-.5 4.2-.3 6 .6" stroke="#08120b" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>',
+  };
+
   function tickClock() {
     const t = nowParts();
     const hm = document.getElementById("simLiveHm");
@@ -129,10 +158,10 @@
     const petTime = document.getElementById("simPetTime");
     const petWd = document.getElementById("simPetWd");
     const petDay = document.getElementById("simPetDay");
-    if (hm) hm.textContent = `${t.hh}:${t.mm}`;
+    if (hm) hm.innerHTML = `${t.hh}<span class="mn-clock-colon">:</span>${t.mm}`;
     if (ss) ss.textContent = `:${t.ss}`;
     if (ds) ds.textContent = `${t.wd} · ${t.mo} ${t.dy}, ${t.yr}`;
-    if (petTime) petTime.textContent = `${t.hh}:${t.mm}`;
+    if (petTime) petTime.innerHTML = `${t.hh}<span class="mn-clock-colon">:</span>${t.mm}`;
     if (petWd) petWd.textContent = t.wd;
     if (petDay) petDay.textContent = String(t.dy);
   }
@@ -283,7 +312,7 @@
             <span class="mn-ear-l"></span><span class="mn-ear-r"></span>
             <span class="mn-eye-oval l"></span><span class="mn-eye-oval r"></span>
           </div>
-          ${state.showClock ? `<span class="mn-sep-dot"></span><span class="mono" id="simPetTime" style="font-size:12px;">${t.hh}:${t.mm}</span>` : ""}
+          ${state.showClock ? `<span class="mn-sep-dot"></span><span class="mono" id="simPetTime" style="font-size:12.5px;font-weight:800;">${t.hh}<span class="mn-clock-colon">:</span>${t.mm}</span>` : ""}
         </div>`;
       return;
     }
@@ -296,94 +325,136 @@
         <div class="mn-home-top">
           <div class="mn-home-id">
             <div class="mn-mascot-tile">
-              <div class="mn-pet-eyes" style="transform:scale(.85);">
+              <div class="mn-pet-eyes" style="transform:scale(.95);">
                 <span class="mn-ear-l"></span><span class="mn-ear-r"></span>
                 <span class="mn-eye-oval l"></span><span class="mn-eye-oval r"></span>
               </div>
             </div>
             <div>
-              <div class="mn-clock-main mono"><span id="simLiveHm">${t.hh}:${t.mm}</span><span class="mn-clock-sec" id="simLiveSs">:${t.ss}</span></div>
+              <div class="mn-clock-main mono"><span id="simLiveHm">${t.hh}<span class="mn-clock-colon">:</span>${t.mm}</span><span class="mn-clock-sec" id="simLiveSs">:${t.ss}</span></div>
               <div class="mn-date-sub" id="simLiveDate">${t.wd} · ${t.mo} ${t.dy}, ${t.yr}</div>
             </div>
           </div>
           <div class="mn-top-badges">
-            <span class="mn-chip" style="color:#4ade80;">77%</span>
-            <span class="mn-chip">15°C</span>
-            <button class="mn-chip" id="simShareBtn" type="button">Share</button>
-            <button class="mn-chip icon" id="simPinBtn" type="button" title="Pin expanded" style="${state.pinned ? "border-color:var(--accent);color:var(--accent);" : ""}">P</button>
-            <button class="mn-chip icon" id="simCfgBtn" type="button" title="Jump to Control Center">⚙</button>
+            <span class="mn-chip batt">${SIM_ICO.batt}77%</span>
+            <span class="mn-chip">${SIM_ICO.moon}15°C</span>
+            <button class="mn-chip" id="simShareBtn" type="button">${SIM_ICO.share}Share</button>
+            <button class="mn-chip icon" id="simPinBtn" type="button" title="Pin expanded" style="${state.pinned ? "border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),0.18);" : ""}">${SIM_ICO.pin}</button>
+            <button class="mn-chip icon" id="simCfgBtn" type="button" title="Cycle Accent Palette">${SIM_ICO.gear}</button>
           </div>
         </div>
         <div class="mn-glow-line"></div>
         <div class="mn-quote-box">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span class="mn-quote-spark">✦</span>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="mn-quote-spark">${SIM_ICO.spark}</span>
             <span style="white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${QUOTES[state.quoteIndex]}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-            <span class="mono" style="font-size:9px;opacity:.65;">27m</span>
-            <button class="mn-chip icon" id="simNextQuote" type="button" title="Next quote">↻</button>
+          <div class="mn-quote-meta">
+            <span class="mono" style="font-size:9.5px;opacity:.68;">27m</span>
+            <button class="mn-chip icon" id="simNextQuote" type="button" title="Next quote" style="width:22px;height:22px;">${SIM_ICO.refresh}</button>
           </div>
         </div>
         <div class="mn-glow-line"></div>
         <div class="mn-home-bottom">
           <div class="mn-sec-icons">
-            ${[1, 2, 3, 4, 5, 6, 7].map((i) => `<button class="mn-ico-btn" data-jump="${i}" type="button" title="${NOTCH_PAGES[i].label}">${i === 1 ? "♪" : i === 2 ? "◷" : i === 3 ? "💧" : i === 4 ? "▢" : i === 5 ? "✓" : i === 6 ? "▤" : "🔔"}</button>`).join("")}
+            ${[
+              [1, SIM_ICO.music],
+              [2, SIM_ICO.pomo],
+              [3, SIM_ICO.water],
+              [4, SIM_ICO.shelf],
+              [5, SIM_ICO.todo],
+              [6, SIM_ICO.calendar],
+              [7, SIM_ICO.notif],
+            ].map(([i, svg]) => `<button class="mn-ico-btn" data-jump="${i}" type="button" title="${NOTCH_PAGES[i].label}">${svg}</button>`).join("")}
           </div>
+          <span class="mn-dock-sep" aria-hidden="true"></span>
           <div class="mn-recent-apps">
-            <span class="mn-app-ico" title="Google Chrome" style="color:#60a5fa;">G</span>
-            <span class="mn-app-ico" title="VS Code" style="color:#38bdf8;">VS</span>
-            <span class="mn-app-ico" title="Notepad" style="color:#93c5fd;">N</span>
-            <span class="mn-app-ico" title="Spotify" style="color:#4ade80;">S</span>
+            <span class="mn-app-ico" title="Google Chrome">${SIM_ICO.chrome}</span>
+            <span class="mn-app-ico" title="Antigravity">${SIM_ICO.antigravity}</span>
+            <span class="mn-app-ico" title="Notepad">${SIM_ICO.notepad}</span>
+            <span class="mn-app-ico" title="Spotify">${SIM_ICO.spotify}</span>
           </div>
+          <span class="mn-dock-sep" aria-hidden="true"></span>
           <div style="display:flex;gap:5px;">
-            <button class="mn-hide-btn" id="simHideBtn" type="button">Hide</button>
-            <button class="mn-off-btn" type="button" id="simOffBtn">Off</button>
+            <button class="mn-hide-btn" id="simHideBtn" type="button">${SIM_ICO.eyeOff}<span>Hide</span></button>
+            <button class="mn-off-btn" type="button" id="simOffBtn">${SIM_ICO.power}<span>Off</span></button>
           </div>
         </div>`;
     } else if (page.id === "music") {
       bodyHtml = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:auto 0;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:52px;height:52px;border-radius:14px;background:radial-gradient(circle at 30% 30%, var(--accent), #1e1b4b);box-shadow:0 0 24px -4px rgba(var(--accent-rgb),0.75);display:grid;place-items:center;font-size:20px;">♪</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:750;">Starlight Nocturne</div>
+          <div style="display:flex;align-items:center;gap:13px;min-width:0;">
+            <div style="width:58px;height:58px;border-radius:15px;flex-shrink:0;background:radial-gradient(circle at 30% 25%, var(--accent), #1e1b4b 72%);box-shadow:0 0 26px -4px rgba(var(--accent-rgb),0.8),inset 0 1px 0 rgba(255,255,255,0.28);display:grid;place-items:center;color:#fff;">${SIM_ICO.music}</div>
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;">Starlight Nocturne <span class="mn-eq-bars ${state.playing ? "" : "paused"}"><i></i><i></i><i></i></span></div>
               <div style="font-size:11px;color:rgba(226,232,240,0.68);">Midnight Waves · LRCLIB Synced</div>
-              <div style="font-size:10.5px;color:var(--accent);margin-top:4px;">"Drifting over silver clouds above..."</div>
+              <div style="font-size:11px;color:var(--accent);font-weight:650;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">"Drifting over silver clouds above..."</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button class="mn-chip icon" type="button">⏮</button>
-            <button class="mn-chip" id="simPlayBtn" type="button" style="background:rgba(var(--accent-rgb),0.26);border-color:var(--accent);">${state.playing ? "Pause" : "Play"}</button>
-            <button class="mn-chip icon" type="button">⏭</button>
+          <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+            <button class="mn-chip icon" type="button" aria-label="Previous">${SIM_ICO.prev}</button>
+            <button class="mn-chip icon" id="simPlayBtn" type="button" style="width:34px;height:34px;background:rgba(var(--accent-rgb),0.28);border-color:var(--accent);color:#fff;" aria-label="${state.playing ? "Pause" : "Play"}">${state.playing ? SIM_ICO.pause : SIM_ICO.play}</button>
+            <button class="mn-chip icon" type="button" aria-label="Next">${SIM_ICO.next}</button>
           </div>
         </div>`;
     } else if (page.id === "shelf") {
       bodyHtml = `
-        <div style="font-size:11.5px;font-weight:750;margin-bottom:6px;display:flex;justify-content:space-between;">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
           <span>File <span style="color:var(--accent);">Shelf</span></span>
-          <span class="mono" style="font-size:9.5px;opacity:.62;">Celestial Wave Ready</span>
+          <span class="mono" style="font-size:9px;opacity:.68;color:var(--accent);">CELESTIAL READY</span>
         </div>
         <div class="mn-shelf-wave">
-          <div style="font-size:12px;font-weight:700;">Drop files, click Select, or press Ctrl+V</div>
-          <div style="font-size:9.5px;opacity:.75;margin-top:2px;">Click = select &middot; Double-click = open &middot; Drag = move out</div>
+          <div style="margin-bottom:4px;opacity:.96;">${SIM_ICO.upload}</div>
+          <div style="font-size:12.5px;font-weight:750;">Drop files, click Select, or press Ctrl+V</div>
+          <div style="font-size:10px;opacity:.76;margin-top:2px;">Click = select &middot; Double-click = open &middot; Drag = move out</div>
         </div>`;
     } else if (page.id === "notifications") {
       const notifs = [
         { cat: "social", app: "WhatsApp", text: "Ilham: New v3.1.7 notch feels unreal!" },
         { cat: "system", app: "Windows", text: "Battery health check completed" },
-        { cat: "apps", app: "GitHub", text: "v3.1.7 release workflow passed" },
+        { cat: "apps", app: "Microsoft Store", text: "Notchiey is now live!" },
         { cat: "network", app: "Wi-Fi 6E", text: "Connected · 866 Mbps" },
       ].filter((n) => state.notifCat === "all" || n.cat === state.notifCat);
       bodyHtml = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:10px;font-weight:800;letter-spacing:.08em;">NOTIFICATIONS</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px;">${SIM_ICO.notif} NOTIFICATIONS</span>
           <div style="display:flex;gap:4px;">
-            ${["all", "social", "apps", "system", "network"].map((c) => `<button class="mn-chip" data-ncat="${c}" type="button" style="height:19px;font-size:9px;${state.notifCat === c ? "background:rgba(var(--accent-rgb),0.28);border-color:var(--accent);" : ""}">${c.toUpperCase()}</button>`).join("")}
+            ${["all", "social", "apps", "system", "network"].map((c) => `<button class="mn-chip" data-ncat="${c}" type="button" style="height:20px;padding:0 8px;font-size:9px;${state.notifCat === c ? "background:rgba(var(--accent-rgb),0.28);border-color:var(--accent);color:#fff;" : ""}">${c.toUpperCase()}</button>`).join("")}
           </div>
         </div>
         <div style="display:grid;gap:6px;margin-bottom:4px;">
-          ${notifs.slice(0, 3).map((n) => `<div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);font-size:11px;"><b>${n.app}</b><span style="opacity:.78;">${n.text}</span></div>`).join("")}
+          ${notifs.slice(0, 3).map((n) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);font-size:11px;"><b>${n.app}</b><span style="opacity:.78;">${n.text}</span></div>`).join("")}
+        </div>`;
+    } else if (page.id === "pomo") {
+      bodyHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:auto 0;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <svg width="56" height="56" viewBox="0 0 60 60" style="flex-shrink:0;">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5"/>
+              <circle cx="30" cy="30" r="24" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="36" transform="rotate(-90 30 30)"/>
+            </svg>
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--accent);">POMODORO FOCUS</div>
+              <div class="mono" style="font-size:25px;font-weight:800;line-height:1.1;">24:18</div>
+              <div style="font-size:10.5px;opacity:.7;">Double-click timer to edit · 25/5 Preset</div>
+            </div>
+          </div>
+          <span class="mn-chip" style="height:28px;border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),0.14);">Running</span>
+        </div>`;
+    } else if (page.id === "calendar") {
+      const days = ["M", "T", "W", "T", "F", "S", "S"];
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:8px;margin:auto 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);">CALENDAR · ${t.mo} ${t.dy}</span>
+            <div style="display:flex;gap:4px;">
+              ${days.map((d, i) => `<span style="width:20px;height:20px;border-radius:7px;font-size:9.5px;font-weight:750;display:grid;place-items:center;${i === 4 ? "background:rgba(var(--accent-rgb),0.3);border:1px solid var(--accent);color:#fff;" : "background:rgba(255,255,255,0.05);color:rgba(226,232,240,0.65);"}">${d}</span>`).join("")}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);">
+            <div><div style="font-size:13px;font-weight:750;">Notchiey Launch Review · 14:00</div><div style="font-size:10px;opacity:.68;">Reminder 10m before · Scroll-lock enabled</div></div>
+            <span class="mn-chip" style="height:22px;font-size:9.5px;">Today</span>
+          </div>
         </div>`;
     } else if (page.id === "system") {
       bodyHtml = `
@@ -470,7 +541,10 @@
     });
     simNotch.querySelector("#simCfgBtn")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      document.getElementById("control-center")?.scrollIntoView({ behavior: "smooth" });
+      const idx = (PALETTES.findIndex((p) => p.name === state.palette.name) + 1) % PALETTES.length;
+      applyPalette(PALETTES[idx]);
+      renderPaletteDock();
+      renderSimNotch();
     });
     simNotch.querySelector("#simShareBtn")?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -499,6 +573,41 @@
         e.stopPropagation();
         const i = Number(b.dataset.todo);
         state.todos[i].done = !state.todos[i].done;
+        renderSimNotch();
+      });
+    });
+  }
+
+  // Smooth cursor eye tracking for Neko mascot inside Simulator desktop stage
+  simStage?.addEventListener("pointermove", (e) => {
+    const eyes = simNotch?.querySelectorAll(".mn-eye-oval");
+    if (!eyes || !eyes.length) return;
+    const r = simStage.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    eyes.forEach((eye) => {
+      const baseRot = eye.classList.contains("l") ? "12deg" : "-12deg";
+      eye.style.transform = `translate(${(nx * 2.6).toFixed(1)}px, ${(ny * 2.0).toFixed(1)}px) rotate(${baseRot})`;
+    });
+  });
+  simStage?.addEventListener("pointerleave", () => {
+    simNotch?.querySelectorAll(".mn-eye-oval").forEach((eye) => {
+      eye.style.transform = "";
+    });
+  });
+
+  // Compact Palette Switcher Dock inside Simulator toolbar
+  const simPaletteDock = document.getElementById("simPaletteDock");
+  function renderPaletteDock() {
+    if (!simPaletteDock) return;
+    simPaletteDock.innerHTML = PALETTES.map(
+      (p, i) =>
+        `<button class="sim-pal-dot ${p.name === state.palette.name ? "active" : ""}" type="button" data-simpal="${i}" title="${p.name}" aria-label="${p.name}" style="background:linear-gradient(135deg, ${p.c1}, ${p.c2});"></button>`,
+    ).join("");
+    simPaletteDock.querySelectorAll("[data-simpal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyPalette(PALETTES[Number(btn.dataset.simpal)]);
+        renderPaletteDock();
         renderSimNotch();
       });
     });
@@ -569,77 +678,8 @@
     });
   }
 
-  // ── Control Center Showcase ──
-  const ctrlMain = document.getElementById("ctrlMain");
-  function renderControlShowcase() {
-    if (!ctrlMain) return;
-    document.querySelectorAll("#ctrlSide .ctrl-tab").forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.tab === state.ctrlTab);
-    });
-
-    if (state.ctrlTab === "essentials") {
-      ctrlMain.innerHTML = `
-        <div class="onboard-mini ${state.showOnboard ? "" : "hidden"}">
-          <div class="onboard-mini-head">
-            <div>
-              <span class="eyebrow" style="margin-bottom:4px;"><span class="eyebrow-dot"></span> First-Time Setup · Quick Essentials</span>
-              <strong style="display:block;font-size:15px;">Appears once on fresh install — never intrusive</strong>
-              <small style="color:var(--text-soft);">Closes permanently on Done, Dismiss, or closing Settings.</small>
-            </div>
-            <button class="sim-chip-btn" style="color:var(--text);border-color:var(--hairline);" id="demoDismissOnb" type="button">Done ✓</button>
-          </div>
-        </div>
-        ${!state.showOnboard ? `<div class="ctrl-row"><div><b>First-Time Guide Completed</b><small>Saved locally so it never reappears automatically</small></div><button class="sim-chip-btn" style="color:var(--accent);border-color:rgba(var(--accent-rgb),0.4);" id="demoResetOnb" type="button">Preview Again</button></div>` : ""}
-        <div class="ctrl-row">
-          <div><b>Solid OLED Dark Notch</b><small>Syncs immediately with the 1:1 Notch Simulator above</small></div>
-          <button class="sw-btn ${state.oledNotch ? "on" : ""}" id="ctrlOledSw" type="button" aria-label="Solid OLED Dark"></button>
-        </div>
-        <div class="ctrl-row">
-          <div><b>Dynamic Island Floating Mode</b><small>Detaches Notch smoothly from top screen bezel</small></div>
-          <button class="sw-btn ${state.dynamicIsland ? "on" : ""}" id="ctrlIslandSw" type="button" aria-label="Dynamic Island"></button>
-        </div>
-        <div class="ctrl-row">
-          <div><b>Loop Section Ends (Wrap)</b><small>Off by default to prevent accidental page wraparound</small></div>
-          <button class="sw-btn ${state.scrollWrap ? "on" : ""}" id="ctrlWrapSw" type="button" aria-label="Scroll wrap"></button>
-        </div>
-        <div class="ctrl-row">
-          <div><b>Show Idle Clock &amp; Date Pill</b><small>Display time &amp; date alongside reactive mascot</small></div>
-          <button class="sw-btn ${state.showClock ? "on" : ""}" id="ctrlClockSw" type="button" aria-label="Show clock"></button>
-        </div>`;
-
-      ctrlMain.querySelector("#demoDismissOnb")?.addEventListener("click", () => { state.showOnboard = false; renderControlShowcase(); });
-      ctrlMain.querySelector("#demoResetOnb")?.addEventListener("click", () => { state.showOnboard = true; renderControlShowcase(); });
-      ctrlMain.querySelector("#ctrlOledSw")?.addEventListener("click", () => { state.oledNotch = !state.oledNotch; renderControlShowcase(); renderSimNotch(); });
-      ctrlMain.querySelector("#ctrlIslandSw")?.addEventListener("click", () => { state.dynamicIsland = !state.dynamicIsland; renderControlShowcase(); renderSimNotch(); });
-      ctrlMain.querySelector("#ctrlWrapSw")?.addEventListener("click", () => { state.scrollWrap = !state.scrollWrap; renderControlShowcase(); });
-      ctrlMain.querySelector("#ctrlClockSw")?.addEventListener("click", () => { state.showClock = !state.showClock; renderControlShowcase(); renderSimNotch(); });
-    } else if (state.ctrlTab === "appearance") {
-      ctrlMain.innerHTML = `
-        <div class="ctrl-row">
-          <div><b>Website &amp; Notch Accent Palette</b><small>Live color synchronization across Notch cutout and Control Center</small></div>
-          <div class="palette-swatches">
-            ${PALETTES.map((p, i) => `<button class="swatch ${p.name === state.palette.name ? "active" : ""}" data-pal="${i}" title="${p.name}" type="button" style="background:linear-gradient(135deg, ${p.c1}, ${p.c2});"></button>`).join("")}
-          </div>
-        </div>
-        <div class="ctrl-row">
-          <div><b>Obsidian Midnight Theme</b><small>Independent dark surface for Control Center &amp; Showcase</small></div>
-          <button class="sw-btn ${state.obsidianPage ? "on" : ""}" id="ctrlPageDarkSw" type="button" aria-label="Obsidian Dark"></button>
-        </div>`;
-      ctrlMain.querySelectorAll("[data-pal]").forEach((sw) => {
-        sw.addEventListener("click", () => { applyPalette(PALETTES[Number(sw.dataset.pal)]); renderControlShowcase(); renderSimNotch(); });
-      });
-      ctrlMain.querySelector("#ctrlPageDarkSw")?.addEventListener("click", () => { setObsidianTheme(!state.obsidianPage); renderControlShowcase(); });
-    } else {
-      ctrlMain.innerHTML = `
-        <div class="ctrl-row"><div><b>Install Directory</b><small class="mono">%LocalAppData%\\Notchiey\\notchiey.exe</small></div><span class="mono" style="font-size:12px;">Detected ✓</span></div>
-        <div class="ctrl-row"><div><b>User Configuration</b><small class="mono">%AppData%\\Notchiey\\config.json</small></div><span class="mono" style="font-size:12px;">Local JSON</span></div>
-        <div class="ctrl-row"><div><b>Clean Uninstaller Included</b><small>Stops background Notch overlays, clears auto-start keys &amp; removes cache cleanly</small></div><a class="sculpt-btn" style="padding:8px 16px;font-size:12px;" href="#download">Installer Ready</a></div>`;
-    }
-  }
-
-  document.querySelectorAll("#ctrlSide .ctrl-tab").forEach((btn) => {
-    btn.addEventListener("click", () => { state.ctrlTab = btn.dataset.tab; renderControlShowcase(); });
-  });
+  // Remove dead Control Center calls safely (section removed by user)
+  function renderControlShowcase() {}
 
   // ── FAQ Accordion ──
   const faqList = document.getElementById("faqList");
@@ -793,8 +833,8 @@
     .catch(() => {});
 
   applyPalette(PALETTES[0]);
+  renderPaletteDock();
   renderSimNotch();
   setInterval(tickClock, 1000);
-  renderControlShowcase();
   updateScrollEffects();
 })();
