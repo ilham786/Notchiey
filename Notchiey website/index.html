@@ -39,7 +39,7 @@
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
-          <a class="nav-cta d-none d-sm-inline-block" href="#download">Install v3.1.7</a>
+          <a class="nav-cta d-none d-sm-inline-block" href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS" target="_blank" rel="noopener">Get on Store</a>
           <button class="navbar-toggler nav-toggler-glass" type="button" data-bs-toggle="collapse"
             data-bs-target="#mainNavCollapse" aria-controls="mainNavCollapse" aria-expanded="false"
             aria-label="Toggle navigation">
@@ -98,19 +98,24 @@
       </p>
 
       <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a class="sculpt-btn primary" href="#download">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
+        <a class="sculpt-btn primary hero-store-cta"
+          href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS"
+          target="_blank" rel="noopener" id="heroStoreBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="2" width="9.2" height="9.2" rx="1.6" />
+            <rect x="12.8" y="2" width="9.2" height="9.2" rx="1.6" />
+            <rect x="2" y="12.8" width="9.2" height="9.2" rx="1.6" />
+            <rect x="12.8" y="12.8" width="9.2" height="9.2" rx="1.6" />
           </svg>
-          Download Installer · v3.1.7
+          Get it from Microsoft Store
         </a>
         <a class="sculpt-btn" href="#simulator">Try Live Notch Simulator</a>
       </div>
 
-      <div class="hero-meta mono">~33 MB RAM · Deferred Zero-Lag Boot · Crafted by ILHAM FAROOQUE</div>
+      <div class="hero-meta mono">
+        <span class="hero-verified-dot" aria-hidden="true"></span>
+        Free · Official Microsoft Store · Zero SmartScreen · <a class="hero-alt-link" href="#download">Direct .exe option</a>
+      </div>
     </section>
 
     <!-- 1. AUTHENTIC 1:1 SIMULATOR SECTION -->
@@ -369,63 +374,153 @@
       </div>
 
       <div class="sculpt-card dl-card" data-reveal>
+        <div class="dl-switcher-bar" role="tablist" aria-label="Download Channel">
+          <button class="dl-switch-tab active" type="button" role="tab" aria-selected="true"
+            aria-controls="dlPanelStore" id="dlTabStore" data-dl-tab="store">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="2" width="9.2" height="9.2" rx="1.6" />
+              <rect x="12.8" y="2" width="9.2" height="9.2" rx="1.6" />
+              <rect x="2" y="12.8" width="9.2" height="9.2" rx="1.6" />
+              <rect x="12.8" y="12.8" width="9.2" height="9.2" rx="1.6" />
+            </svg>
+            <span>Microsoft Store</span>
+            <span class="dl-rec-pill">Default</span>
+          </button>
+          <button class="dl-switch-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="dlPanelDirect" id="dlTabDirect" data-dl-tab="direct">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Direct Installer</span>
+            <span class="dl-tab-ext mono">.exe</span>
+          </button>
+        </div>
+
         <div class="row align-items-center justify-content-between g-4">
           <div class="col-12 col-md-9">
-            <h3>Installer</h3>
-            <p>Windows 10 &amp; 11 setup package straight from the official GitHub Releases page, with optional silent
-              CLI install and built-in clean uninstaller.</p>
-            <div class="d-flex flex-wrap align-items-center gap-3">
-              <a class="sculpt-btn dl-primary-btn"
-                href="https://github.com/ilham786/Notchiey/releases/latest/download/Notchiey_3.1.7_x64-setup.exe"
-                download="Notchiey_3.1.7_x64-setup.exe">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Download installer</span>
-                <span class="dl-btn-ext mono">.exe</span>
-              </a>
-              <a class="sculpt-btn" href="https://github.com/ilham786/Notchiey/releases/latest" target="_blank"
-                rel="noopener">Release &amp; SHA-256</a>
-              <button class="sculpt-btn" id="copyCloneBtn" type="button">Copy build command</button>
-            </div>
-            <div class="dl-steps">
-              <div class="dl-step"><strong>1. Download Setup</strong><span>Direct x64 Windows installer (287.2 MB)</span></div>
-              <div class="dl-step"><strong>2. First-Run SmartScreen</strong><span>Unsigned open-source build &middot; Click <em>More info &rarr; Run anyway</em></span></div>
-              <div class="dl-step"><strong>3. Tune Once &amp; Enjoy</strong><span>Quick Essentials opens once calmly after launch</span></div>
+            <!-- DEFAULT: MICROSOFT STORE PANEL -->
+            <div class="dl-panel active" id="dlPanelStore" role="tabpanel" aria-labelledby="dlTabStore">
+              <div class="dl-channel-badge">
+                <span class="dl-verified-dot" aria-hidden="true"></span>
+                Recommended · Signed by Microsoft
+              </div>
+              <h3>Microsoft Store</h3>
+              <p>Install the official Microsoft-signed Notchiey app on Windows 10 &amp; 11 with zero SmartScreen
+                warnings, one-click setup, and seamless automatic background updates.</p>
+
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <a class="sculpt-btn dl-store-btn" id="dlStorePrimaryBtn"
+                  href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS"
+                  target="_blank" rel="noopener">
+                  <svg class="dl-ms-grid" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="9.8" height="9.8" rx="1.6" fill="#F25022" />
+                    <rect x="12.7" y="1.5" width="9.8" height="9.8" rx="1.6" fill="#7FBA00" />
+                    <rect x="1.5" y="12.7" width="9.8" height="9.8" rx="1.6" fill="#00A4EF" />
+                    <rect x="12.7" y="12.7" width="9.8" height="9.8" rx="1.6" fill="#FFB900" />
+                  </svg>
+                  <span class="dl-store-btn-text">
+                    <small>Get it from</small>
+                    <strong>Microsoft Store</strong>
+                  </span>
+                  <span class="dl-btn-ext mono">FREE</span>
+                </a>
+                <a class="sculpt-btn" id="dlStoreAppBtn"
+                  href="ms-windows-store://pdp/?ProductId=9P6PMN7JSFVT">
+                  Open Store App
+                </a>
+                <button class="sculpt-btn" type="button" id="switchToDirectBtn">Direct .exe option</button>
+              </div>
+
+              <div class="dl-steps">
+                <div class="dl-step"><strong>1. Verified Safe</strong><span>Officially certified &amp; signed by Microsoft</span></div>
+                <div class="dl-step"><strong>2. Zero SmartScreen</strong><span>1-click install, ~2.4 MB ultra-light MSIX</span></div>
+                <div class="dl-step"><strong>3. Auto Updates</strong><span>Quiet updates managed by Windows Store</span></div>
+              </div>
+
+              <div class="dl-trust-box dl-trust-store">
+                <div class="dl-trust-top">
+                  <div class="dl-trust-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Official Microsoft Store Listing</span>
+                  </div>
+                  <span class="dl-trust-sub">Store-Clean Build · Zero External Telemetry</span>
+                </div>
+                <p class="dl-trust-desc">
+                  Runs the dedicated Store build with Windows-managed updates, native <code>StartupTask</code> control, and clean uninstall from Windows Installed Apps.
+                </p>
+                <div class="dl-hash-row">
+                  <span class="dl-hash-label mono">STORE ID</span>
+                  <code class="dl-hash-code mono" id="dlStoreId">9P6PMN7JSFVT</code>
+                  <div class="dl-hash-acts">
+                    <button class="dl-mini-btn" id="copyStoreIdBtn" type="button">Copy Store ID</button>
+                    <a class="dl-mini-btn" style="text-decoration:none" href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS" target="_blank" rel="noopener">View Listing &nearr;</a>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="dl-trust-box">
-              <div class="dl-trust-top">
-                <div class="dl-trust-badge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                  <span>Windows SmartScreen &amp; File Integrity</span>
-                </div>
-                <span class="dl-trust-sub">Unsigned Open-Source Build &middot; SHA-256 Verified</span>
+            <!-- ALTERNATE: DIRECT GITHUB .EXE PANEL -->
+            <div class="dl-panel" id="dlPanelDirect" role="tabpanel" aria-labelledby="dlTabDirect" hidden>
+              <h3>Direct Installer</h3>
+              <p>Windows 10 &amp; 11 standalone setup package straight from the official GitHub Releases page, with
+                built-in Ed25519 signed auto-updater and clean uninstaller.</p>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <a class="sculpt-btn dl-primary-btn"
+                  href="https://github.com/ilham786/Notchiey/releases/latest/download/Notchiey_3.1.7_x64-setup.exe"
+                  download="Notchiey_3.1.7_x64-setup.exe">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Download installer</span>
+                  <span class="dl-btn-ext mono">.exe</span>
+                </a>
+                <a class="sculpt-btn" href="https://github.com/ilham786/Notchiey/releases/latest" target="_blank"
+                  rel="noopener">Release &amp; SHA-256</a>
+                <button class="sculpt-btn" id="copyCloneBtn" type="button">Copy build command</button>
               </div>
-              <p class="dl-trust-desc">
-                Because Notchiey is an independent MIT open-source release without a commercial Authenticode certificate yet, Windows shows <strong>&ldquo;Windows protected your PC&rdquo;</strong> on browser-downloaded <code>.exe</code> installers. Verify the SHA-256 hash below, then choose <strong>More info &rarr; Run anyway</strong>.
-              </p>
-              <div class="dl-hash-row">
-                <span class="dl-hash-label mono">SHA-256</span>
-                <code class="dl-hash-code mono" id="dlSha256">66acad9285d4287dfebd2a43950e151c733158933fb3187f9dbf4b13629f8875</code>
-                <div class="dl-hash-acts">
-                  <button class="dl-mini-btn" id="copyHashBtn" type="button">Copy Hash</button>
-                  <button class="dl-mini-btn" id="copyVerifyCmdBtn" type="button">Copy PowerShell Check</button>
+              <div class="dl-steps">
+                <div class="dl-step"><strong>1. Download Setup</strong><span>Direct x64 Windows installer (288 MB)</span></div>
+                <div class="dl-step"><strong>2. First-Run SmartScreen</strong><span>Unsigned open-source build &middot; Click <em>More info &rarr; Run anyway</em></span></div>
+                <div class="dl-step"><strong>3. Tune Once &amp; Enjoy</strong><span>Quick Essentials opens once calmly after launch</span></div>
+              </div>
+
+              <div class="dl-trust-box">
+                <div class="dl-trust-top">
+                  <div class="dl-trust-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Windows SmartScreen &amp; File Integrity</span>
+                  </div>
+                  <span class="dl-trust-sub">Unsigned Open-Source Build &middot; SHA-256 Verified</span>
+                </div>
+                <p class="dl-trust-desc">
+                  Want zero SmartScreen prompts? Use the <button type="button" class="dl-inline-link" id="switchToStoreLink">Microsoft Store build</button> instead. For the direct <code>.exe</code>, verify the SHA-256 hash below, then choose <strong>More info &rarr; Run anyway</strong>.
+                </p>
+                <div class="dl-hash-row">
+                  <span class="dl-hash-label mono">SHA-256</span>
+                  <code class="dl-hash-code mono" id="dlSha256">66acad9285d4287dfebd2a43950e151c733158933fb3187f9dbf4b13629f8875</code>
+                  <div class="dl-hash-acts">
+                    <button class="dl-mini-btn" id="copyHashBtn" type="button">Copy Hash</button>
+                    <button class="dl-mini-btn" id="copyVerifyCmdBtn" type="button">Copy PowerShell Check</button>
+                  </div>
                 </div>
               </div>
             </div>
+
             <div class="dl-foot-note">
               Windows 10 and 11 (64-bit). Source code is on <a href="https://github.com/ilham786/Notchiey"
-                target="_blank" rel="noopener">GitHub</a> &middot; Licensed under <a
+                target="_blank" rel="noopener">GitHub</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; Licensed under <a
                 href="https://github.com/ilham786/Notchiey/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>.
             </div>
           </div>
 
           <div class="col-auto mx-auto mx-md-0">
-            <div class="hero-logo-box" style="width:108px;height:108px;">
+            <div class="hero-logo-box" style="width:112px;height:112px;">
               <img src="assets/logo.png" alt="Notchiey Installer Emblem" onerror="this.style.display='none'" />
             </div>
           </div>
@@ -462,8 +557,9 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
             GitHub
           </a>
+          <a class="ending-link" href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS" target="_blank" rel="noopener">Microsoft Store</a>
           <a class="ending-link" href="https://github.com/ilham786/Notchiey/releases" target="_blank" rel="noopener">Releases</a>
-          <a class="ending-link" href="https://github.com/ilham786/Notchiey/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a>
+          <a class="ending-link" href="/privacy">Privacy</a>
           <a class="ending-link" href="https://github.com/ilham786/Notchiey/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
           <a class="ending-link" href="#top" aria-label="Back to top">&uarr;</a>
         </nav>

@@ -9,6 +9,7 @@
 </p>
 
 <p>
+  <a href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS"><img src="https://img.shields.io/badge/Microsoft%20Store-Get%20It%20Free-00A4EF?style=for-the-badge&logo=windows&logoColor=white" alt="Microsoft Store" /></a>
   <a href="https://notchiey.vercel.app"><img src="https://img.shields.io/badge/Live%20Showcase-notchiey.vercel.app-FFB7C5?style=for-the-badge&logo=vercel&logoColor=140D1C" alt="Live Website" /></a>
   <a href="https://github.com/ilham786/Notchiey/releases/latest"><img src="https://img.shields.io/badge/Download-v3.1.7-A2E4F5?style=for-the-badge&logo=windows&logoColor=140D1C" alt="Release v3.1.7" /></a>
   <img src="https://img.shields.io/badge/Built%20With-Rust%20%2B%20Tauri%20v2-E2D1F9?style=for-the-badge&logo=rust&logoColor=140D1C" alt="Rust + Tauri v2" />

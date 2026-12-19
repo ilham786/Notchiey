@@ -9,8 +9,11 @@
   </p>
 
   <p>
+    <a href="https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS">
+      <img src="https://img.shields.io/badge/Microsoft%20Store-Get%20It%20Free-00A4EF?style=for-the-badge&logo=windows&logoColor=white" alt="Get Notchiey on Microsoft Store" />
+    </a>
     <a href="https://github.com/ilham786/Notchiey/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.1.7-41E0A8?style=for-the-badge&logo=windows&logoColor=07090E" alt="GitHub Releases" />
+      <img src="https://img.shields.io/badge/Release-v3.1.7-41E0A8?style=for-the-badge&logo=github&logoColor=07090E" alt="GitHub Releases" />
     </a>
     <img src="https://img.shields.io/badge/Backend-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=120F16" alt="Rust" />
     <img src="https://img.shields.io/badge/Framework-Tauri%20v2-70D6FF?style=for-the-badge&logo=tauri&logoColor=120F16" alt="Tauri v2" />
@@ -29,7 +32,12 @@
 
 Customize every detail from the **Control Center**—accessible from the **System Tray**, inside the Notch **Home Hub**, or gently introduced once on your very first launch via the inline **Quick Essentials** card.
 
-🌐 **Showcase Website:** Live at [notchiey.vercel.app](https://notchiey.vercel.app) or open [Notchiey website/index.html](Notchiey%20website/index.html) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Direct Installer page. See also [WHY_NOTCHIEY.md](WHY_NOTCHIEY.md) for a full interactive feature & customization walkthrough.
+🌐 **Showcase Website:** Live at [notchiey.vercel.app](https://notchiey.vercel.app) or open [Notchiey website/index.html](Notchiey%20website/index.html) for the interactive Liquid Glass Simulator, Gallery, Control Center Demo, FAQ, and Download hub. See also [WHY_NOTCHIEY.md](WHY_NOTCHIEY.md) for a full interactive feature & customization walkthrough.
+
+## 📥 Download & Install
+
+- **Microsoft Store *(Recommended — Zero SmartScreen, Auto Updates)*:** [Get Notchiey on Microsoft Store](https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS) (`Store ID: 9P6PMN7JSFVT`, clean `--features store` MSIX build).
+- **Direct Installer (`.exe` · GitHub):** [Latest Release on GitHub](https://github.com/ilham786/Notchiey/releases/latest) (standalone x64 NSIS setup with Ed25519 signed in-app auto-updater).
 
 ---
 

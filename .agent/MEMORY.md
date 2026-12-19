@@ -1,7 +1,8 @@
 # Notchiey — Project Memory & Architecture Map
 
 > **Current Version:** `3.1.7` (tag `v3.1.7`, released `2026-12-18`)
-> **Repository:** `https://github.com/ilham786/Notchiey` | **Website:** `https://notchiey.vercel.app`
+> **Microsoft Store:** Live · Store ID `9P6PMN7JSFVT` · PFN `ILHAMFAROOQUE.Notchiey_8h7979cje7z8m` (`--no-default-features --features store`, `https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS`)
+> **Repository:** `https://github.com/ilham786/Notchiey` | **Website:** `https://notchiey.vercel.app` (Privacy: `/privacy`)
 > **Stack:** Tauri v2 (`2.x`) · Rust (`edition 2021`) · Windows Win32 (`windows` crate) · Vanilla ES Modules (zero frontend bundler)
 
 ---

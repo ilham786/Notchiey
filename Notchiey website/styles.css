@@ -1641,6 +1641,192 @@ body {
   padding: clamp(24px, 4vw, 36px);
 }
 
+.hero-verified-dot,
+.dl-verified-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.hero-alt-link {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--rim-border);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.hero-alt-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dl-switcher-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 22px;
+  border-radius: 999px;
+  background: var(--surface-pill);
+  border: 1px solid var(--rim-border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.dl-switch-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dl-switch-tab:hover {
+  color: var(--text);
+}
+.dl-switch-tab.active {
+  background: var(--surface-glass-strong);
+  border-color: var(--rim-border);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--rim-top);
+}
+:root.theme-obsidian .dl-switch-tab.active {
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.dl-rec-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: #ffffff;
+}
+
+.dl-tab-ext {
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.dl-channel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+
+.dl-panel {
+  animation: dlPanelFade 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes dlPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dl-store-btn {
+  padding: 11px 22px 11px 16px;
+  gap: 12px;
+  color: #ffffff !important;
+  background: linear-gradient(180deg, #1b2230 0%, #0d1118 100%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 16px 32px rgba(0, 164, 239, 0.20),
+    0 6px 14px rgba(15, 23, 42, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+.dl-store-btn:hover {
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 38px rgba(0, 164, 239, 0.30),
+    0 8px 18px rgba(15, 23, 42, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+.dl-store-btn:active {
+  transform: scale(0.97);
+}
+:root.theme-obsidian .dl-store-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e5ecf5 100%);
+  color: #0b0f18 !important;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 16px 34px rgba(0, 164, 239, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+:root.theme-obsidian .dl-store-btn .dl-btn-ext {
+  background: rgba(15, 23, 42, 0.10);
+  color: #0f172a;
+}
+:root.theme-obsidian .dl-store-btn .dl-store-btn-text small {
+  color: rgba(15, 23, 42, 0.72);
+}
+
+.dl-ms-grid {
+  flex-shrink: 0;
+}
+
+.dl-store-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.08;
+  text-align: left;
+}
+.dl-store-btn-text small {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.82;
+}
+.dl-store-btn-text strong {
+  font-size: 14.5px;
+  font-weight: 780;
+  letter-spacing: -0.015em;
+}
+
+.dl-trust-store {
+  border-color: rgba(16, 185, 129, 0.24);
+}
+.dl-trust-store .dl-trust-badge svg {
+  color: #10b981;
+}
+
+.dl-inline-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .dl-card h3 {
   margin: 0 0 6px;
   font-size: 26px;

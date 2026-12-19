@@ -91,7 +91,7 @@
     },
     {
       q: "Why does Windows show 'Windows protected your PC' (SmartScreen)?",
-      a: "Windows SmartScreen warns on unsigned indie .exe installers downloaded from the web until signed with a trusted Authenticode certificate (such as Certum or Microsoft Store MSIX) or after building Microsoft cloud reputation. You can verify the installer's SHA-256 checksum on the Download card above, then click More info -> Run anyway—or build directly from the MIT open-source repository.",
+      a: "The official Microsoft Store edition is signed by Microsoft and installs with zero SmartScreen warnings and automatic background updates. Only the optional direct GitHub .exe installer shows SmartScreen because it is an unsigned MIT open-source build—you can verify its SHA-256 checksum on the Direct Installer tab before clicking More info -> Run anyway.",
     },
     {
       q: "How do I uninstall Notchiey cleanly?",
@@ -688,6 +688,49 @@
       const label = el.textContent.trim();
       if (label) trackEvent("footer_link_click", { target: label });
     });
+  });
+
+  // Download Channel Switcher (Microsoft Store Default vs Direct GitHub .exe)
+  const dlTabs = document.querySelectorAll("[data-dl-tab]");
+  const dlPanelStore = document.getElementById("dlPanelStore");
+  const dlPanelDirect = document.getElementById("dlPanelDirect");
+
+  function switchDownloadChannel(ch) {
+    const isStore = ch !== "direct";
+    dlTabs.forEach((btn) => {
+      const active = btn.dataset.dlTab === (isStore ? "store" : "direct");
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (dlPanelStore) {
+      dlPanelStore.hidden = !isStore;
+      dlPanelStore.classList.toggle("active", isStore);
+    }
+    if (dlPanelDirect) {
+      dlPanelDirect.hidden = isStore;
+      dlPanelDirect.classList.toggle("active", !isStore);
+    }
+    trackEvent("switch_dl_channel", { channel: isStore ? "store" : "direct" });
+  }
+
+  dlTabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchDownloadChannel(btn.dataset.dlTab));
+  });
+  document.getElementById("switchToDirectBtn")?.addEventListener("click", () => switchDownloadChannel("direct"));
+  document.getElementById("switchToStoreLink")?.addEventListener("click", () => switchDownloadChannel("store"));
+  document.getElementById("heroStoreBtn")?.addEventListener("click", () => trackEvent("click_microsoft_store", { src: "hero" }));
+  document.getElementById("dlStorePrimaryBtn")?.addEventListener("click", () => trackEvent("click_microsoft_store", { src: "card" }));
+  document.getElementById("dlStoreAppBtn")?.addEventListener("click", () => trackEvent("click_ms_store_deep_link"));
+
+  const copyStoreIdBtn = document.getElementById("copyStoreIdBtn");
+  copyStoreIdBtn?.addEventListener("click", async () => {
+    trackEvent("copy_store_id");
+    try {
+      await navigator.clipboard.writeText("9P6PMN7JSFVT");
+      const prev = copyStoreIdBtn.textContent;
+      copyStoreIdBtn.textContent = "Copied ✓";
+      setTimeout(() => (copyStoreIdBtn.textContent = prev), 2000);
+    } catch {}
   });
 
   const copyCloneBtn = document.getElementById("copyCloneBtn");
