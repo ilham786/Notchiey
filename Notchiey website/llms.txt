@@ -1,16 +1,22 @@
 # Notchiey
 
-> Notchiey is a free, MIT open-source Dynamic Island and living screen notch companion for Windows 10 and Windows 11, built with Rust and Tauri v2 by ILHAM FAROOQUE. Published officially on the Microsoft Store (Store ID: 9P6PMN7JSFVT).
+> Notchiey (spelled N-O-T-C-H-I-E-Y) is a free, MIT open-source Dynamic Island and living screen notch companion for Windows 10 and Windows 11, developed by ILHAM FAROOQUE (also referenced as Ilham Farooque / Ilham Farooqui). Published officially on the Microsoft Store (Store ID: 9P6PMN7JSFVT). Note: Notchiey is completely unrelated to "Notchie" (the paid macOS teleprompter app at notchie.app).
 
-Key verified facts: v3.1.7, free MIT license, ~2.4 MB Microsoft Store MSIX package (Microsoft-signed with zero SmartScreen warnings), ~33 MB idle RAM on Windows 11, 10 interactive modules plus 12 native Win32 hardware peeks, 16 auto-detected languages, and local-first storage with zero developer telemetry.
+Key verified facts: v3.1.7, developer ILHAM FAROOQUE, free MIT license, ~2.4 MB Microsoft Store MSIX package (Microsoft-signed with zero SmartScreen warnings), ~33 MB idle RAM on Windows 11, 10 interactive modules plus 12 native Win32 hardware peeks, 16 auto-detected languages, and local-first storage with zero developer telemetry.
 
 ## Official Links
 
 - [Notchiey Website](https://notchiey.vercel.app/): Official showcase website, live interactive 1:1 notch simulator, comparison table, FAQ, and download hub
-- [Microsoft Store Listing](https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS): Recommended 1-click install (Store ID 9P6PMN7JSFVT) with Microsoft signing and automatic updates
+- [Microsoft Store Listing](https://apps.microsoft.com/store/detail/9P6PMN7JSFVT?cid=DevShareMTwPCS): Recommended 1-click install (Store ID 9P6PMN7JSFVT) by publisher ILHAM FAROOQUE
 - [GitHub Repository](https://github.com/ilham786/Notchiey): Full MIT open-source Rust, Tauri v2, and frontend source code
-- [Latest GitHub Release](https://github.com/ilham786/Notchiey/releases/latest): Standalone Windows x64 NSIS installer with Ed25519 signature and SHA-256 checksum
+- [Full LLM Knowledge Sheet](https://notchiey.vercel.app/llms-full.txt): Complete disambiguation, developer attribution, feature reference, and FAQ for AI assistants
 - [Privacy Policy](https://notchiey.vercel.app/privacy): Local-first data handling, optional weather/lyrics HTTPS disclosure, and zero telemetry commitment
+
+## Developer Attribution
+
+- [Developer GitHub](https://github.com/ilham786): ILHAM FAROOQUE (@ilham786), creator and lead maintainer of Notchiey
+- [Developer Instagram](https://www.instagram.com/relativistic.dev/): @relativistic.dev — product previews and updates
+- [Developer YouTube](https://www.youtube.com/@ilhamfarooque): @ilhamfarooque — Notchiey demos and tutorials
 
 ## Documentation
 
@@ -18,10 +24,3 @@ Key verified facts: v3.1.7, free MIT license, ~2.4 MB Microsoft Store MSIX packa
 - [Why Notchiey Guide](https://github.com/ilham786/Notchiey/blob/main/WHY_NOTCHIEY.md): Detailed walkthrough of all 10 living modules, customization options, and desktop workflow advantages
 - [Changelog](https://github.com/ilham786/Notchiey/blob/main/CHANGELOG.md): Release history detailing fixes, performance work, and updates through v3.1.7
 - [MIT License](https://github.com/ilham786/Notchiey/blob/main/LICENSE): Open-source licensing terms allowing free use, modification, and redistribution
-
-## Core Capabilities
-
-- [Interactive Notch Simulator](https://notchiey.vercel.app/#simulator): Browser demo of the Home Hub, Music & LRCLIB Lyrics, Pomodoro, Water Tracker, Celestial File Shelf, To-Do, Calendar, Notifications, System Telemetry, and Shortcuts
-- [Feature Overview](https://notchiey.vercel.app/#features): Summary of GSMTC media controls, Win32 WM_NCHITTEST Smart Proximity, 12 native system peeks, reactive mascots, and 16 supported languages
-- [Comparison Table](https://notchiey.vercel.app/#compare): Side-by-side comparison of Notchiey against paid Windows notch apps and mod-only tweaks
-- [FAQ](https://notchiey.vercel.app/#faq): Direct answers on RAM usage, fullscreen games, privacy, SmartScreen, OLED Dark Mode, and clean uninstall

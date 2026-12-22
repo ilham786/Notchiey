@@ -696,13 +696,20 @@
   // ── FAQ Accordion ──
   const faqList = document.getElementById("faqList");
   if (faqList) {
-    FAQS.forEach((f, idx) => {
-      const item = document.createElement("div");
-      item.className = `faq-item ${idx === 0 ? "open" : ""}`;
-      item.innerHTML = `<button type="button" class="faq-q"><span>${f.q}</span><span class="faq-plus">+</span></button><div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">${f.a}</p></div></div>`;
-      item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
-      faqList.appendChild(item);
-    });
+    if (faqList.children.length > 0) {
+      faqList.querySelectorAll(".faq-item").forEach((item) => {
+        const btn = item.querySelector(".faq-q");
+        if (btn) btn.addEventListener("click", () => item.classList.toggle("open"));
+      });
+    } else {
+      FAQS.forEach((f, idx) => {
+        const item = document.createElement("div");
+        item.className = `faq-item ${idx === 0 ? "open" : ""}`;
+        item.innerHTML = `<button type="button" class="faq-q"><span>${f.q}</span><span class="faq-plus">+</span></button><div class="faq-a-wrap"><div class="faq-a-inner"><p class="faq-a">${f.a}</p></div></div>`;
+        item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
+        faqList.appendChild(item);
+      });
+    }
   }
 
   // ── Theme Toggle & Copy Build Command ──
